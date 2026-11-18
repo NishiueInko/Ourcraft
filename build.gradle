@@ -1,0 +1,78 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.voxelgame'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+project.ext.lwjglVersion = "3.3.3"
+project.ext.jomlVersion = "1.10.5"
+
+import org.gradle.internal.os.OperatingSystem
+
+switch (OperatingSystem.current()) {
+    case OperatingSystem.LINUX:
+        def osArch = System.getProperty("os.arch")
+        project.ext.lwjglNatives = osArch.startsWith("arm") || osArch.startsWith("aarch64")
+            ? "natives-linux-${osArch.contains("64") || osArch.startsWith("armv8") ? "arm64" : "arm32"}"
+            : "natives-linux"
+        break
+    case OperatingSystem.MAC_OS:
+        def osArch = System.getProperty("os.arch")
+        project.ext.lwjglNatives = osArch.startsWith("aarch64") ? "natives-macos-arm64" : "natives-macos"
+        break
+    case OperatingSystem.WINDOWS:
+        def osArch = System.getProperty("os.arch")
+        project.ext.lwjglNatives = osArch.contains("64")
+            ? "natives-windows${osArch.startsWith("aarch64") ? "-arm64" : ""}"
+            : "natives-windows-x86"
+        break
+}
+
+dependencies {
+    // Quản lý đồng bộ phiên bản cho toàn bộ các module LWJGL thông qua BOM (Bill of Materials)
+    implementation platform("org.lwjgl:lwjgl-bom:$lwjglVersion")
+
+    // Module cốt lõi của LWJGL (Quản lý bộ nhớ Off-heap MemoryUtil, MemoryStack)
+    implementation "org.lwjgl:lwjgl"
+    // Module GLFW (Tạo cửa sổ game, bắt sự kiện bàn phím, chuột, con lăn chuột)
+    implementation "org.lwjgl:lwjgl-glfw"
+    // Module OpenGL (Cung cấp toàn bộ các hàm đồ họa glGenBuffers, glDrawArrays, Shader...)
+    implementation "org.lwjgl:lwjgl-opengl"
+    implementation "org.lwjgl:lwjgl-stb"
+
+    // Các gói thư viện C/C++ Native đi kèm cho từng module LWJGL ở trên
+    runtimeOnly "org.lwjgl:lwjgl::$lwjglNatives"
+    runtimeOnly "org.lwjgl:lwjgl-glfw::$lwjglNatives"
+    runtimeOnly "org.lwjgl:lwjgl-opengl::$lwjglNatives"
+    runtimeOnly "org.lwjgl:lwjgl-stb::$lwjglNatives"
+
+    implementation "org.joml:joml:${jomlVersion}"
+
+    // MỚI: Thư viện JLayer (Giải mã trực tiếp luồng âm thanh nén .mp3 sang sóng âm PCM 16-bit)
+    implementation "javazoom:jlayer:1.0.1"
+}
+
+application {
+    // Chỉ định class chứa hàm main() để khởi chạy game
+    mainClass = 'com.voxelgame.Main'
+
+    if (OperatingSystem.current().isMacOsX()) {
+        applicationDefaultJvmArgs = ["-XstartOnFirstThread"]
+    }
+}
+
+java {
+    // Tương thích với JDK 17 trở lên (bao gồm JDK 17, 21, 26)
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
