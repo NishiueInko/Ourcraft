@@ -1,11 +1,25 @@
 package com.voxelgame;
 
-import com.voxelgame.engine.Window;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 
 public class Main {
 
     public static void main(String[] args) {
-        Window window = new Window("Voxel Game 3D - Minecraft OOP Edition (Java, LWJGL 3 & OpenGL 3.3)", 1280, 720);
-        window.run();
+        Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
+
+        // Tiêu đề cửa sổ game hiển thị trên thanh tiêu đề hệ điều hành
+        config.setTitle("Voxel Game 3D - Minecraft OOP Edition (Java & libGDX LWJGL3)");
+
+        // Kích thước mặc định 1280 x 720 pixel (tỷ lệ 16:9 chuẩn HD)
+        config.setWindowedMode(1280, 720);
+
+        config.useVsync(true);
+
+        config.setBackBufferConfig(8, 8, 8, 8, 24, 0, 0);
+
+        config.setResizable(true);
+
+        new Lwjgl3Application(new VoxelGameApp(), config);
     }
 }

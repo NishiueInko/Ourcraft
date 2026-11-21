@@ -1,7 +1,7 @@
 package com.voxelgame.engine;
 
+import com.badlogic.gdx.math.Vector3;
 import com.voxelgame.entity.Block;
-import org.joml.Vector3f;
 
 public class Raycast {
 
@@ -23,8 +23,7 @@ public class Raycast {
                 int prevBlockX,
                 int prevBlockY,
                 int prevBlockZ,
-                Block block
-        ) {
+                Block block) {
             this.hit = hit;
             this.blockX = blockX;
             this.blockY = blockY;
@@ -76,12 +75,12 @@ public class Raycast {
         }
     }
 
-    public static HitResult cast(World world, Vector3f origin, Vector3f direction, float maxDistance) {
-        Vector3f dir = new Vector3f(direction);
-        if (dir.lengthSquared() < 1e-8f) {
+    public static HitResult cast(World world, Vector3 origin, Vector3 direction, float maxDistance) {
+        Vector3 dir = new Vector3(direction);
+        if (dir.len2() < 1e-8f) {
             return HitResult.miss();
         }
-        dir.normalize();
+        dir.nor();
 
         int mapX = (int) Math.floor(origin.x);
         int mapY = (int) Math.floor(origin.y);

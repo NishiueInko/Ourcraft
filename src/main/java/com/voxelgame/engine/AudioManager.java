@@ -1,136 +1,102 @@
 package com.voxelgame.engine;
 
-import javazoom.jl.decoder.Bitstream;
-import javazoom.jl.decoder.Decoder;
-import javazoom.jl.decoder.Header;
-import javazoom.jl.decoder.SampleBuffer;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.utils.Disposable;
 
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.SourceDataLine;
-import java.io.BufferedInputStream;
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
-public class AudioManager implements Cleanable {
+public class AudioManager implements Disposable {
 
-    // luồng phát nhạc ngầm (bgmThread) sẽ nhận được giá trị mới ngay lập tức
-    private volatile float volume = 0.70f; // Âm lượng mặc định: 70% (0.70f)
-    private volatile boolean running = false;
+    private float volume = 0.70f;
 
-    private Thread bgmThread;
-    private final byte[] cachedMp3Bytes;
+    private boolean running = false;
+
+    private Music backgroundMusic;
+
+    private FileHandle musicFileHandle;
 
     public AudioManager() {
-        // Tự động tìm và nạp file nhạc "1-08. Minecraft.mp3" vào bộ nhớ đệm (RAM)
-        this.cachedMp3Bytes = loadMp3BytesFlexible(
+        // Tự động tìm kiếm linh hoạt file nhạc "1-08. Minecraft.mp3"
+        this.musicFileHandle = findMp3FileHandleFlexible(
                 "1-08. Minecraft.mp3",
                 "audio/1-08. Minecraft.mp3",
                 "music/1-08. Minecraft.mp3",
                 "minecraft.mp3",
                 "bgm.mp3"
         );
+
+        if (this.musicFileHandle != null) {
+            try {
+                this.backgroundMusic = Gdx.audio.newMusic(this.musicFileHandle);
+                this.backgroundMusic.setLooping(true);
+                this.backgroundMusic.setVolume(this.volume);
+            } catch (Exception e) {
+                System.err.println("[AudioManager] Không thể khởi tạo luồng âm thanh từ file: "
+                        + this.musicFileHandle.path() + " - Lỗi: " + e.getMessage());
+                this.backgroundMusic = null;
+            }
+        }
     }
 
     public void startBackgroundMusic() {
-        if (cachedMp3Bytes == null || cachedMp3Bytes.length == 0) {
+        if (backgroundMusic == null) {
+            // Thử quét lại tập tin phòng trường hợp file nhạc vừa được người dùng copy vào
+            if (musicFileHandle == null) {
+                musicFileHandle = findMp3FileHandleFlexible(
+                        "1-08. Minecraft.mp3",
+                        "audio/1-08. Minecraft.mp3",
+                        "music/1-08. Minecraft.mp3",
+                        "minecraft.mp3",
+                        "bgm.mp3"
+                );
+            }
+            if (musicFileHandle != null) {
+                try {
+                    backgroundMusic = Gdx.audio.newMusic(musicFileHandle);
+                    backgroundMusic.setLooping(true);
+                    backgroundMusic.setVolume(this.volume);
+                } catch (Exception e) {
+                    System.err.println("[AudioManager] Khởi tạo Music thất bại: " + e.getMessage());
+                    backgroundMusic = null;
+                }
+            }
+        }
+
+        if (backgroundMusic == null) {
             System.err.println("[AudioManager] Không tìm thấy file nhạc '.mp3'. "
                     + "Hãy đặt file '1-08. Minecraft.mp3' vào thư mục 'src/main/resources/audio/' hoặc thư mục gốc của project.");
             return;
         }
 
-        if (running) {
+        if (running && backgroundMusic.isPlaying()) {
             return;
         }
-        running = true;
 
-        bgmThread = new Thread(this::musicLoopWorker, "VoxelGame-BGM-Thread");
-        bgmThread.setDaemon(true);
-        bgmThread.start();
-    }
-
-    private void musicLoopWorker() {
-        while (running) {
-            SourceDataLine soundLine = null;
-            Bitstream bitstream = null;
-
-            try (InputStream bais = new BufferedInputStream(new ByteArrayInputStream(cachedMp3Bytes))) {
-                bitstream = new Bitstream(bais);
-                Decoder decoder = new Decoder();
-
-                Header frameHeader;
-                // Đọc lần lượt từng khung âm thanh (Audio Frame) trong file MP3
-                while (running && (frameHeader = bitstream.readFrame()) != null) {
-                    // Giải mã khung MP3 hiện tại thành các mẫu sóng âm PCM 16-bit
-                    SampleBuffer output = (SampleBuffer) decoder.decodeFrame(frameHeader, bitstream);
-                    short[] pcmSamples = output.getBuffer();
-                    int sampleLength = output.getBufferLength();
-
-                    // Khởi tạo đường truyền âm thanh phần cứng (SourceDataLine) ở khung đầu tiên
-                    if (soundLine == null) {
-                        int sampleRate = decoder.getOutputFrequency();
-                        int channels = decoder.getOutputChannels();
-                        // Định dạng PCM 16-bit, có dấu (signed), thứ tự byte Little-Endian
-                        AudioFormat format = new AudioFormat(sampleRate, 16, channels, true, false);
-                        soundLine = AudioSystem.getSourceDataLine(format);
-                        soundLine.open(format, 8192);
-                        soundLine.start();
-                    }
-
-                    // Lấy mức âm lượng hiện tại (0.0f -> 1.0f)
-                    float currentVol = this.volume;
-
-                    byte[] pcmBytes = new byte[sampleLength * 2];
-                    for (int i = 0; i < sampleLength; i++) {
-                        int scaledSample = Math.round(pcmSamples[i] * currentVol);
-                        if (scaledSample > Short.MAX_VALUE) {
-                            scaledSample = Short.MAX_VALUE;
-                        } else if (scaledSample < Short.MIN_VALUE) {
-                            scaledSample = Short.MIN_VALUE;
-                        }
-
-                        pcmBytes[i * 2] = (byte) (scaledSample & 0xFF);
-                        pcmBytes[i * 2 + 1] = (byte) ((scaledSample >> 8) & 0xFF);
-                    }
-
-                    // Đẩy khối dữ liệu PCM đã chỉnh âm lượng ra card âm thanh
-                    soundLine.write(pcmBytes, 0, pcmBytes.length);
-
-                    // Đánh dấu đã xử lý xong khung MP3 hiện tại để tiến tới khung kế tiếp
-                    bitstream.closeFrame();
-                }
-
-                if (soundLine != null && running) {
-                    soundLine.drain();
-                }
-            } catch (Exception e) {
-                System.err.println("[AudioManager] Lỗi khi phát nhạc nền MP3: " + e.getMessage());
-                break;
-            } finally {
-                if (soundLine != null) {
-                    try {
-                        soundLine.stop();
-                        soundLine.close();
-                    } catch (Exception ignored) {
-                    }
-                }
-                if (bitstream != null) {
-                    try {
-                        bitstream.close();
-                    } catch (Exception ignored) {
-                    }
-                }
-            }
+        try {
+            backgroundMusic.setLooping(true);
+            backgroundMusic.setVolume(this.volume);
+            backgroundMusic.play();
+            running = true;
+            System.out.println("[AudioManager] Bắt đầu phát lặp nhạc nền thành công (Âm lượng: " + getVolumePercent() + "%).");
+        } catch (Exception e) {
+            System.err.println("[AudioManager] Lỗi khi phát nhạc nền: " + e.getMessage());
         }
     }
 
     public void setVolume(float newVolume) {
         this.volume = Math.max(0.0f, Math.min(1.0f, newVolume));
+        if (backgroundMusic != null) {
+            try {
+                backgroundMusic.setVolume(this.volume);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     public void changeVolume(float delta) {
@@ -145,20 +111,31 @@ public class AudioManager implements Cleanable {
         return Math.round(volume * 100.0f);
     }
 
+    public boolean isPlaying() {
+        return backgroundMusic != null && backgroundMusic.isPlaying();
+    }
+
     @Override
-    public void cleanup() {
+    public void dispose() {
         running = false;
-        if (bgmThread != null && bgmThread.isAlive()) {
-            bgmThread.interrupt();
+        if (backgroundMusic != null) {
             try {
-                bgmThread.join(300);
-            } catch (InterruptedException ignored) {
-                Thread.currentThread().interrupt();
+                if (backgroundMusic.isPlaying()) {
+                    backgroundMusic.stop();
+                }
+                backgroundMusic.dispose();
+            } catch (Exception ignored) {
+            } finally {
+                backgroundMusic = null;
             }
         }
     }
 
-    private byte[] loadMp3BytesFlexible(String... candidateNames) {
+    public void cleanup() {
+        dispose();
+    }
+
+    private FileHandle findMp3FileHandleFlexible(String... candidateNames) {
         String[] baseDirs = {
                 "",
                 "src/main/resources/",
@@ -168,42 +145,51 @@ public class AudioManager implements Cleanable {
         };
 
         for (String name : candidateNames) {
-            String resPath = name.startsWith("/") ? name : "/" + name;
-            try (InputStream is = AudioManager.class.getResourceAsStream(resPath)) {
-                if (is != null) {
-                    System.out.println("[AudioManager] Đã nạp nhạc nền từ Classpath: " + resPath);
-                    return is.readAllBytes();
+            try {
+                FileHandle fh = Gdx.files.internal(name);
+                if (fh.exists() && !fh.isDirectory()) {
+                    System.out.println("[AudioManager] Đã tìm thấy nhạc nền qua Gdx.files.internal: " + fh.path());
+                    return fh;
                 }
-            } catch (IOException ignored) {
+            } catch (Exception ignored) {
+            }
+
+            try {
+                String cleanClasspathPath = name.startsWith("/") ? name.substring(1) : name;
+                FileHandle fh = Gdx.files.classpath(cleanClasspathPath);
+                if (fh.exists() && !fh.isDirectory()) {
+                    System.out.println("[AudioManager] Đã tìm thấy nhạc nền qua Gdx.files.classpath: " + fh.path());
+                    return fh;
+                }
+            } catch (Exception ignored) {
             }
 
             for (String dir : baseDirs) {
                 File f = new File(dir + name);
                 if (f.exists() && f.isFile()) {
-                    try {
-                        System.out.println("[AudioManager] Đã nạp nhạc nền từ ổ cứng: " + f.getPath());
-                        return Files.readAllBytes(f.toPath());
-                    } catch (IOException ignored) {
-                    }
+                    System.out.println("[AudioManager] Đã nạp nhạc nền từ ổ cứng: " + f.getPath());
+                    return Gdx.files.absolute(f.getAbsolutePath());
                 }
             }
         }
 
-        Path rootDir = Path.of(".");
-        if (Files.exists(rootDir)) {
-            try (Stream<Path> stream = Files.walk(rootDir, 4)) {
-                Path foundMp3 = stream
-                        .filter(Files::isRegularFile)
-                        .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".mp3"))
-                        .findFirst()
-                        .orElse(null);
+        try {
+            Path rootDir = Path.of(".");
+            if (Files.exists(rootDir)) {
+                try (Stream<Path> stream = Files.walk(rootDir, 4)) {
+                    Path foundMp3 = stream
+                            .filter(Files::isRegularFile)
+                            .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".mp3"))
+                            .findFirst()
+                            .orElse(null);
 
-                if (foundMp3 != null) {
-                    System.out.println("[AudioManager] Tự động phát hiện và nạp nhạc nền: " + foundMp3);
-                    return Files.readAllBytes(foundMp3);
+                    if (foundMp3 != null) {
+                        System.out.println("[AudioManager] Tự động phát hiện và nạp nhạc nền: " + foundMp3);
+                        return Gdx.files.absolute(foundMp3.toAbsolutePath().toString());
+                    }
                 }
-            } catch (IOException ignored) {
             }
+        } catch (IOException ignored) {
         }
 
         return null;

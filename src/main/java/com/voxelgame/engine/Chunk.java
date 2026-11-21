@@ -1,22 +1,27 @@
 package com.voxelgame.engine;
 
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Mesh;
+import com.badlogic.gdx.graphics.VertexAttribute;
+import com.badlogic.gdx.graphics.VertexAttributes;
+import com.badlogic.gdx.graphics.VertexAttributes.Usage;
+import com.badlogic.gdx.utils.Disposable;
 import com.voxelgame.entity.Block;
-import org.lwjgl.system.MemoryUtil;
 
-import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.lwjgl.opengl.GL11.*;
-import static org.lwjgl.opengl.GL15.*;
-import static org.lwjgl.opengl.GL20.glEnableVertexAttribArray;
-import static org.lwjgl.opengl.GL20.glVertexAttribPointer;
-import static org.lwjgl.opengl.GL30.*;
-
-public class Chunk implements Cleanable {
+public class Chunk implements Disposable {
 
     public static final int SIZE = 16;
     private static final int FLOATS_PER_VERTEX = 6; // [x, y, z, u, v, shade]
+
+    // Định nghĩa cấu trúc thuộc tính đỉnh của libGDX
+    private static final VertexAttributes VERTEX_ATTRIBUTES = new VertexAttributes(
+            new VertexAttribute(Usage.Position, 3, "aPos"),
+            new VertexAttribute(Usage.TextureCoordinates, 2, "aTexCoord"),
+            new VertexAttribute(Usage.Generic, 1, "aShade")
+    );
 
     private final int chunkX;
     private final int chunkY;
@@ -25,9 +30,8 @@ public class Chunk implements Cleanable {
     // Mảng 3D lưu trữ mã ID (1 byte/ô) của các Block trong Chunk
     private final byte[][][] blocks = new byte[SIZE][SIZE][SIZE];
 
-    private final int vaoId;
-    private final int vboId;
-    private int vertexCount;
+    private Mesh mesh;
+    private int vertexCount = 0;
     private boolean dirty = true;
 
     // Hệ số độ sáng theo hướng mặt (Directional Face Shading)
@@ -40,9 +44,6 @@ public class Chunk implements Cleanable {
         this.chunkX = chunkX;
         this.chunkY = chunkY;
         this.chunkZ = chunkZ;
-
-        this.vaoId = glGenVertexArrays();
-        this.vboId = glGenBuffers();
     }
 
     byte getBlockLocal(int x, int y, int z) {
@@ -123,34 +124,26 @@ public class Chunk implements Cleanable {
 
         this.vertexCount = vertices.size() / FLOATS_PER_VERTEX;
 
-        FloatBuffer vertexBuffer = MemoryUtil.memAllocFloat(vertices.size());
-        for (int i = 0; i < vertices.size(); i++) {
-            vertexBuffer.put(vertices.get(i));
+        if (vertexCount > 0) {
+            float[] vertexArray = new float[vertices.size()];
+            for (int i = 0; i < vertices.size(); i++) {
+                vertexArray[i] = vertices.get(i);
+            }
+
+            if (mesh == null || mesh.getMaxVertices() < vertexCount) {
+                if (mesh != null) {
+                    mesh.dispose();
+                }
+                mesh = new Mesh(true, vertexCount, 0, VERTEX_ATTRIBUTES);
+            }
+            mesh.setVertices(vertexArray, 0, vertexArray.length);
+        } else {
+            if (mesh != null) {
+                mesh.dispose();
+                mesh = null;
+            }
         }
-        vertexBuffer.flip();
 
-        glBindVertexArray(vaoId);
-        glBindBuffer(GL_ARRAY_BUFFER, vboId);
-        glBufferData(GL_ARRAY_BUFFER, vertexBuffer, GL_DYNAMIC_DRAW);
-
-        int stride = FLOATS_PER_VERTEX * Float.BYTES;
-
-        // Location 0: aPos (x, y, z)
-        glVertexAttribPointer(0, 3, GL_FLOAT, false, stride, 0L);
-        glEnableVertexAttribArray(0);
-
-        // Location 1: aTexCoord (u, v)
-        glVertexAttribPointer(1, 2, GL_FLOAT, false, stride, 3L * Float.BYTES);
-        glEnableVertexAttribArray(1);
-
-        // Location 2: aShade (shade)
-        glVertexAttribPointer(2, 1, GL_FLOAT, false, stride, 5L * Float.BYTES);
-        glEnableVertexAttribArray(2);
-
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        glBindVertexArray(0);
-
-        MemoryUtil.memFree(vertexBuffer);
         this.dirty = false;
     }
 
@@ -161,19 +154,18 @@ public class Chunk implements Cleanable {
         return !neighbor.isSolid();
     }
 
-    void render() {
-        if (vertexCount <= 0) {
-            return;
+    void render(ShaderProgram shader) {
+        if (mesh != null && vertexCount > 0) {
+            mesh.render(shader.getGdxShader(), GL20.GL_TRIANGLES, 0, vertexCount);
         }
-        glBindVertexArray(vaoId);
-        glDrawArrays(GL_TRIANGLES, 0, vertexCount);
-        glBindVertexArray(0);
     }
 
     @Override
-    public void cleanup() {
-        glDeleteBuffers(vboId);
-        glDeleteVertexArrays(vaoId);
+    public void dispose() {
+        if (mesh != null) {
+            mesh.dispose();
+            mesh = null;
+        }
     }
 
     private void putVertex(List<Float> list, float x, float y, float z, float u, float v, float shade) {

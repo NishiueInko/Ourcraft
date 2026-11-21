@@ -1,17 +1,20 @@
 package com.voxelgame.engine;
 
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Vector3;
 
 public class Camera {
 
     // Tọa độ vị trí mắt của Camera trong không gian thế giới (World Space)
-    private final Vector3f position;
+    private final Vector3 position;
 
-    private final Vector3f front; // Hướng đang nhìn thẳng tới trước
-    private final Vector3f up; // Hướng đỉnh đầu của Camera
-    private final Vector3f right; // Hướng bên tay phải của Camera
-    private final Vector3f worldUp; // Hướng thẳng đứng cố định của thế giới (0, 1, 0)
+    private final Vector3 front; // Hướng đang nhìn thẳng tới trước
+    private final Vector3 up; // Hướng đỉnh đầu của Camera
+    private final Vector3 right; // Hướng bên tay phải của Camera
+    private final Vector3 worldUp; // Hướng thẳng đứng cố định của thế giới (0, 1, 0)
+
+    // Vector đích nhìn tạm thời được tái sử dụng để tránh cấp phát rác GC trong Game Loop
+    private final Vector3 lookTarget = new Vector3();
 
     // Góc quay Euler (đơn vị: độ - Degrees)
     private float yaw = -90.0f;
@@ -19,20 +22,20 @@ public class Camera {
 
     // Các thông số ống kính 3D (Frustum)
     private static final float BASE_FOV_DEG = 70.0f;
-    private float currentFovRad = (float) Math.toRadians(BASE_FOV_DEG);
+    private float currentFovDeg = BASE_FOV_DEG;
     private static final float NEAR_PLANE = 0.08f;
     private static final float FAR_PLANE = 160.0f;
 
-    private final Matrix4f viewMatrix = new Matrix4f();
-    private final Matrix4f projectionMatrix = new Matrix4f();
-    private final Matrix4f orthoMatrix = new Matrix4f();
+    private final Matrix4 viewMatrix = new Matrix4();
+    private final Matrix4 projectionMatrix = new Matrix4();
+    private final Matrix4 orthoMatrix = new Matrix4();
 
     public Camera() {
-        this.position = new Vector3f(0.0f, 0.0f, 0.0f);
-        this.front = new Vector3f(0.0f, 0.0f, -1.0f);
-        this.up = new Vector3f(0.0f, 1.0f, 0.0f);
-        this.right = new Vector3f(1.0f, 0.0f, 0.0f);
-        this.worldUp = new Vector3f(0.0f, 1.0f, 0.0f);
+        this.position = new Vector3(0.0f, 0.0f, 0.0f);
+        this.front = new Vector3(0.0f, 0.0f, -1.0f);
+        this.up = new Vector3(0.0f, 1.0f, 0.0f);
+        this.right = new Vector3(1.0f, 0.0f, 0.0f);
+        this.worldUp = new Vector3(0.0f, 1.0f, 0.0f);
 
         updateCameraVectors();
     }
@@ -59,10 +62,10 @@ public class Camera {
         front.x = (float) (Math.cos(yawRad) * Math.cos(pitchRad));
         front.y = (float) Math.sin(pitchRad);
         front.z = (float) (Math.sin(yawRad) * Math.cos(pitchRad));
-        front.normalize();
+        front.nor();
 
-        front.cross(worldUp, right).normalize();
-        right.cross(front, up).normalize();
+        right.set(front).crs(worldUp).nor();
+        up.set(right).crs(front).nor();
     }
 
     public void updateDynamicFov(boolean isSprinting, boolean isFlying, float deltaTime) {
@@ -73,43 +76,42 @@ public class Camera {
         if (isFlying) {
             targetFovDeg += 5.0f;
         }
-        float targetFovRad = (float) Math.toRadians(targetFovDeg);
         float lerpSpeed = Math.min(1.0f, deltaTime * 10.0f);
-        currentFovRad += (targetFovRad - currentFovRad) * lerpSpeed;
+        currentFovDeg += (targetFovDeg - currentFovDeg) * lerpSpeed;
     }
 
-    public Matrix4f getViewMatrix() {
-        Vector3f target = new Vector3f(position).add(front);
-        return viewMatrix.identity().lookAt(position, target, up);
+    public Matrix4 getViewMatrix() {
+        lookTarget.set(position).add(front);
+        return viewMatrix.setToLookAt(position, lookTarget, up);
     }
 
-    public Matrix4f getProjectionMatrix(int windowWidth, int windowHeight) {
+    public Matrix4 getProjectionMatrix(int windowWidth, int windowHeight) {
         float aspectRatio = (float) windowWidth / (float) Math.max(1, windowHeight);
-        return projectionMatrix.identity().perspective(currentFovRad, aspectRatio, NEAR_PLANE, FAR_PLANE);
+        return projectionMatrix.setToProjection(NEAR_PLANE, FAR_PLANE, currentFovDeg, aspectRatio);
     }
 
-    public Matrix4f getOrthoMatrix(int windowWidth, int windowHeight) {
-        return orthoMatrix.identity().ortho(0.0f, windowWidth, windowHeight, 0.0f, -1.0f, 1.0f);
+    public Matrix4 getOrthoMatrix(int windowWidth, int windowHeight) {
+        return orthoMatrix.setToOrtho(0.0f, windowWidth, windowHeight, 0.0f, -1.0f, 1.0f);
     }
 
-    public Vector3f getPosition() {
-        return new Vector3f(position);
+    public Vector3 getPosition() {
+        return new Vector3(position);
     }
 
     public void setPosition(float x, float y, float z) {
         this.position.set(x, y, z);
     }
 
-    public Vector3f getFront() {
-        return new Vector3f(front);
+    public Vector3 getFront() {
+        return new Vector3(front);
     }
 
-    public Vector3f getRight() {
-        return new Vector3f(right);
+    public Vector3 getRight() {
+        return new Vector3(right);
     }
 
-    public Vector3f getUp() {
-        return new Vector3f(up);
+    public Vector3 getUp() {
+        return new Vector3(up);
     }
 
     public float getYaw() {

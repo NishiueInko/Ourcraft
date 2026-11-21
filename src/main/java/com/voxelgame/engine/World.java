@@ -1,17 +1,18 @@
 package com.voxelgame.engine;
 
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.utils.Disposable;
 import com.voxelgame.entity.Block;
 import com.voxelgame.entity.Entity;
 import com.voxelgame.entity.Hotbar;
 import com.voxelgame.entity.ItemEntity;
 import com.voxelgame.entity.Player;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class World implements Cleanable {
+public class World implements Disposable {
 
     // Kích thước thế giới: 20 x 2 x 20 Chunks = 320 x 32 x 320 Blocks
     public static final int WORLD_CHUNKS_X = 20;
@@ -32,7 +33,7 @@ public class World implements Cleanable {
     private Player player;
     private final List<Entity> entities = new ArrayList<>();
 
-    private final Matrix4f identityMatrix = new Matrix4f().identity();
+    private final Matrix4 identityMatrix = new Matrix4();
 
     public World() {
         for (int cx = 0; cx < WORLD_CHUNKS_X; cx++) {
@@ -395,7 +396,7 @@ public class World implements Cleanable {
         for (int cx = 0; cx < WORLD_CHUNKS_X; cx++) {
             for (int cy = 0; cy < WORLD_CHUNKS_Y; cy++) {
                 for (int cz = 0; cz < WORLD_CHUNKS_Z; cz++) {
-                    chunks[cx][cy][cz].render();
+                    chunks[cx][cy][cz].render(shader);
                 }
             }
         }
@@ -409,12 +410,12 @@ public class World implements Cleanable {
     }
 
     @Override
-    public void cleanup() {
+    public void dispose() {
         for (int cx = 0; cx < WORLD_CHUNKS_X; cx++) {
             for (int cy = 0; cy < WORLD_CHUNKS_Y; cy++) {
                 for (int cz = 0; cz < WORLD_CHUNKS_Z; cz++) {
                     if (chunks[cx][cy][cz] != null) {
-                        chunks[cx][cy][cz].cleanup();
+                        chunks[cx][cy][cz].dispose();
                     }
                 }
             }

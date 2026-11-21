@@ -1,15 +1,15 @@
 package com.voxelgame.entity;
 
+import com.badlogic.gdx.math.Vector3;
 import com.voxelgame.engine.ShaderProgram;
 import com.voxelgame.engine.World;
-import org.joml.Vector3f;
 
 public abstract class Entity {
 
-    // Tọa độ điểm chính giữa dưới đáy (Bottom-Center) của hộp va chạm AABB
-    protected final Vector3f position;
+    // Tọa độ điểm chính giữa dưới đáy (Bottom-Center) của hộp va chạm AABB (sử dụng
+    protected final Vector3 position;
     // Vector vận tốc chuyển động theo 3 trục (X, Y, Z)
-    protected final Vector3f velocity;
+    protected final Vector3 velocity;
 
     // Một nửa chiều rộng (bán kính ngang) và toàn bộ chiều cao của hộp va chạm AABB
     protected final float halfWidth;
@@ -19,8 +19,8 @@ public abstract class Entity {
     protected boolean onGround = false;
 
     protected Entity(float x, float y, float z, float halfWidth, float height) {
-        this.position = new Vector3f(x, y, z);
-        this.velocity = new Vector3f(0.0f, 0.0f, 0.0f);
+        this.position = new Vector3(x, y, z);
+        this.velocity = new Vector3(0.0f, 0.0f, 0.0f);
         this.halfWidth = halfWidth;
         this.height = height;
     }
@@ -45,24 +45,24 @@ public abstract class Entity {
         float bMaxZ = blockZ + 1.0f;
 
         return (entityMinX < bMaxX && entityMaxX > bMinX) &&
-               (entityMinY < bMaxY && entityMaxY > bMinY) &&
-               (entityMinZ < bMaxZ && entityMaxZ > bMinZ);
+                (entityMinY < bMaxY && entityMaxY > bMinY) &&
+                (entityMinZ < bMaxZ && entityMaxZ > bMinZ);
     }
 
-    public Vector3f getPosition() {
-        return new Vector3f(position);
+    public Vector3 getPosition() {
+        return new Vector3(position);
     }
 
     public void setPosition(float x, float y, float z) {
         this.position.set(x, y, z);
     }
 
-    public Vector3f getCenterPosition() {
-        return new Vector3f(position.x, position.y + height * 0.5f, position.z);
+    public Vector3 getCenterPosition() {
+        return new Vector3(position.x, position.y + height * 0.5f, position.z);
     }
 
-    public Vector3f getVelocity() {
-        return new Vector3f(velocity);
+    public Vector3 getVelocity() {
+        return new Vector3(velocity);
     }
 
     public float getHalfWidth() {
