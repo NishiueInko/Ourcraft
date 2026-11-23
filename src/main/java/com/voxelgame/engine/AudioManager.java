@@ -2,105 +2,275 @@ package com.voxelgame.engine;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Disposable;
+import com.voxelgame.entity.Block;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.stream.Stream;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class AudioManager implements Disposable {
 
-    private float volume = 0.70f;
+    private static final String[] TRACKS = {
+            "calm1.ogg", "calm3.ogg", "hal3.ogg", "piano2.ogg", "piano3.ogg"
+    };
 
-    private boolean running = false;
+    private static final long TRACK_GAP_NANOS = 3_000_000_000L;
 
-    private Music backgroundMusic;
+    private static final long RAIN_RETRY_NANOS = 200_000_000L;
 
-    private FileHandle musicFileHandle;
+    private static final String MUSIC_ROOT = "audio/music/";
+    private static final String SFX_ROOT = "audio/sfx/";
 
-    public AudioManager() {
-        // Tự động tìm kiếm linh hoạt file nhạc "1-08. Minecraft.mp3"
-        this.musicFileHandle = findMp3FileHandleFlexible(
-                "1-08. Minecraft.mp3",
-                "audio/1-08. Minecraft.mp3",
-                "music/1-08. Minecraft.mp3",
-                "minecraft.mp3",
-                "bgm.mp3"
-        );
+    public enum Effect {
+        DIG_GRASS("dig/grass", 4), DIG_GRAVEL("dig/gravel", 4), DIG_SAND("dig/sand", 4),
+        DIG_SNOW("dig/snow", 4), DIG_STONE("dig/stone", 4), DIG_WOOD("dig/wood", 4),
+        STEP_GRASS("step/grass", 6), STEP_GRAVEL("step/gravel", 4), STEP_SAND("step/sand", 5),
+        STEP_SNOW("step/snow", 4), STEP_STONE("step/stone", 6), STEP_WOOD("step/wood", 6),
+        GLASS_BREAK("random/glass", 3), PICKUP("random/pop"), CLICK("random/click"),
+        CACTUS_HURT("damage/hit", 3), SWIM("liquid/swim", 18),
+        WATER_ENTER("liquid/splash", "liquid/splash2"), DIVE("ambient/underwater/enter", 3),
+        SURFACE("ambient/underwater/exit", 3), WATER_NEARBY("liquid/water"),
+        LAVA_NEARBY("liquid/lava"), LAVA_POP("liquid/lavapop");
 
-        if (this.musicFileHandle != null) {
-            try {
-                this.backgroundMusic = Gdx.audio.newMusic(this.musicFileHandle);
-                this.backgroundMusic.setLooping(true);
-                this.backgroundMusic.setVolume(this.volume);
-            } catch (Exception e) {
-                System.err.println("[AudioManager] Không thể khởi tạo luồng âm thanh từ file: "
-                        + this.musicFileHandle.path() + " - Lỗi: " + e.getMessage());
-                this.backgroundMusic = null;
+        private final String[] paths;
+
+        Effect(String... paths) {
+            this.paths = paths;
+        }
+
+        Effect(String prefix, int count) {
+            paths = new String[count];
+            for (int i = 0; i < count; i++) {
+                paths[i] = prefix + (i + 1);
             }
         }
     }
 
-    public void startBackgroundMusic() {
-        if (backgroundMusic == null) {
-            // Thử quét lại tập tin phòng trường hợp file nhạc vừa được người dùng copy vào
-            if (musicFileHandle == null) {
-                musicFileHandle = findMp3FileHandleFlexible(
-                        "1-08. Minecraft.mp3",
-                        "audio/1-08. Minecraft.mp3",
-                        "music/1-08. Minecraft.mp3",
-                        "minecraft.mp3",
-                        "bgm.mp3"
-                );
-            }
-            if (musicFileHandle != null) {
-                try {
-                    backgroundMusic = Gdx.audio.newMusic(musicFileHandle);
-                    backgroundMusic.setLooping(true);
-                    backgroundMusic.setVolume(this.volume);
-                } catch (Exception e) {
-                    System.err.println("[AudioManager] Khởi tạo Music thất bại: " + e.getMessage());
-                    backgroundMusic = null;
+    private enum Material {
+        GRASS(Effect.DIG_GRASS, Effect.STEP_GRASS),
+        GRAVEL(Effect.DIG_GRAVEL, Effect.STEP_GRAVEL),
+        SAND(Effect.DIG_SAND, Effect.STEP_SAND),
+        SNOW(Effect.DIG_SNOW, Effect.STEP_SNOW),
+        STONE(Effect.DIG_STONE, Effect.STEP_STONE),
+        WOOD(Effect.DIG_WOOD, Effect.STEP_WOOD),
+        ICE(Effect.DIG_STONE, Effect.STEP_STONE);
+
+        private final Effect dig;
+        private final Effect step;
+
+        Material(Effect dig, Effect step) {
+            this.dig = dig;
+            this.step = step;
+        }
+    }
+
+    private final Sound[][] sounds = new Sound[Effect.values().length][];
+    private final FileHandle[] trackFiles = new FileHandle[TRACKS.length];
+    private final int[] trackOrder = new int[TRACKS.length];
+
+    private Music backgroundMusic;
+    private Music underwaterAmbience;
+    private Music rainAmbience;
+    private float rainGain;
+    private boolean rainPlaying;
+    private boolean rainPaused;
+    private long rainRetryAt;
+
+    private int nextTrack = TRACKS.length;
+    private int lastTrack = -1;
+    private long trackDeadline;
+
+    private boolean running;
+    private boolean waitingForTrack;
+    private boolean underwaterPlaying;
+    private boolean disposed;
+
+    private float volume = 0.70f;
+
+    public AudioManager() {
+        for (int i = 0; i < TRACKS.length; i++) {
+            trackFiles[i] = findAsset(MUSIC_ROOT + TRACKS[i]);
+        }
+        for (Effect effect : Effect.values()) {
+            Sound[] variants = new Sound[effect.paths.length];
+            sounds[effect.ordinal()] = variants;
+            for (int i = 0; i < variants.length; i++) {
+                FileHandle file = findAsset(SFX_ROOT + effect.paths[i] + ".ogg");
+                if (file != null) {
+                    try {
+                        variants[i] = Gdx.audio.newSound(file);
+                    } catch (RuntimeException error) {
+                        logLoadError(file, error);
+                    }
                 }
             }
         }
-
-        if (backgroundMusic == null) {
-            System.err.println("[AudioManager] Không tìm thấy file nhạc '.mp3'. "
-                    + "Hãy đặt file '1-08. Minecraft.mp3' vào thư mục 'src/main/resources/audio/' hoặc thư mục gốc của project.");
-            return;
+        FileHandle rainFile = findAsset("audio/weather/rain.wav");
+        if (rainFile != null) {
+            try {
+                rainAmbience = Gdx.audio.newMusic(rainFile);
+                rainAmbience.setLooping(true);
+                rainAmbience.setVolume(0f);
+            } catch (RuntimeException error) {
+                logLoadError(rainFile, error);
+                if (rainAmbience != null) {
+                    rainAmbience.dispose();
+                    rainAmbience = null;
+                }
+            }
         }
-
-        if (running && backgroundMusic.isPlaying()) {
-            return;
+        FileHandle underwater = findAsset(SFX_ROOT + "ambient/underwater/underwater_ambience.ogg");
+        if (underwater != null) {
+            try {
+                underwaterAmbience = Gdx.audio.newMusic(underwater);
+                underwaterAmbience.setLooping(true);
+                underwaterAmbience.setVolume(0.18f);
+            } catch (RuntimeException error) {
+                logLoadError(underwater, error);
+                if (underwaterAmbience != null) {
+                    underwaterAmbience.dispose();
+                    underwaterAmbience = null;
+                }
+            }
         }
+    }
 
-        try {
-            backgroundMusic.setLooping(true);
-            backgroundMusic.setVolume(this.volume);
-            backgroundMusic.play();
+    private static FileHandle findAsset(String path) {
+        FileHandle file = Gdx.files.classpath(path);
+        return file.exists() ? file : null;
+    }
+
+    private static void logLoadError(FileHandle file, RuntimeException error) {
+        System.err.println("[AudioManager] Không mở được " + file.path() + " - " + error.getMessage());
+    }
+
+    public void startBackgroundMusic() {
+        if (!running && !disposed) {
             running = true;
-            System.out.println("[AudioManager] Bắt đầu phát lặp nhạc nền thành công (Âm lượng: " + getVolumePercent() + "%).");
-        } catch (Exception e) {
-            System.err.println("[AudioManager] Lỗi khi phát nhạc nền: " + e.getMessage());
+            playNextTrack();
+        }
+    }
+
+    public void update() {
+        if (waitingForTrack && System.nanoTime() - trackDeadline >= 0L) {
+            waitingForTrack = false;
+            playNextTrack();
+        }
+        if (!rainPlaying && !rainPaused && rainGain > 0f) {
+            syncRainPlayback();
+        }
+    }
+
+    private void shuffleTracks() {
+        for (int i = 0; i < trackOrder.length; i++) {
+            trackOrder[i] = i;
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int i = trackOrder.length - 1; i > 0; i--) {
+            swapTracks(i, random.nextInt(i + 1));
+        }
+        if (trackOrder[0] == lastTrack) {
+            swapTracks(0, random.nextInt(1, trackOrder.length));
+        }
+        nextTrack = 0;
+    }
+
+    private void swapTracks(int first, int second) {
+        int previous = trackOrder[first];
+        trackOrder[first] = trackOrder[second];
+        trackOrder[second] = previous;
+    }
+
+    private void playNextTrack() {
+        disposeCurrentTrack();
+        int maxAttempts = trackOrder.length - nextTrack + trackOrder.length;
+        for (int attempts = 0; attempts < maxAttempts; attempts++) {
+            if (nextTrack == trackOrder.length) {
+                shuffleTracks();
+            }
+            int track = trackOrder[nextTrack++];
+            FileHandle file = trackFiles[track];
+            if (file == null) {
+                continue;
+            }
+            try {
+                backgroundMusic = Gdx.audio.newMusic(file);
+                backgroundMusic.setLooping(false);
+                backgroundMusic.setVolume(volume);
+                backgroundMusic.setOnCompletionListener(this::onTrackComplete);
+                backgroundMusic.play();
+                lastTrack = track;
+                return;
+            } catch (RuntimeException error) {
+                logLoadError(file, error);
+                disposeCurrentTrack();
+                trackFiles[track] = null;
+            }
+        }
+        running = false;
+    }
+
+    private void onTrackComplete(Music track) {
+        if (running && track == backgroundMusic) {
+            trackDeadline = System.nanoTime() + TRACK_GAP_NANOS;
+            waitingForTrack = true;
+        }
+    }
+
+    private void disposeCurrentTrack() {
+        if (backgroundMusic != null) {
+            backgroundMusic.setOnCompletionListener(null);
+            backgroundMusic.dispose();
+            backgroundMusic = null;
         }
     }
 
     public void setVolume(float newVolume) {
-        this.volume = Math.max(0.0f, Math.min(1.0f, newVolume));
+        volume = Math.max(0f, Math.min(1f, newVolume));
         if (backgroundMusic != null) {
-            try {
-                backgroundMusic.setVolume(this.volume);
-            } catch (Exception ignored) {
+            backgroundMusic.setVolume(volume);
+        }
+        if (rainAmbience != null) {
+            rainAmbience.setVolume(volume * rainGain);
+        }
+    }
+
+    public void setRainGain(float gain) {
+        if (rainGain != gain) {
+            rainGain = gain;
+            if (rainAmbience != null) {
+                rainAmbience.setVolume(volume * rainGain);
+            }
+            syncRainPlayback();
+        }
+    }
+
+    public void setRainPaused(boolean paused) {
+        rainPaused = paused;
+        syncRainPlayback();
+    }
+
+    private void syncRainPlayback() {
+        boolean shouldPlay = !rainPaused && rainGain > 0f;
+        if (rainAmbience != null && shouldPlay != rainPlaying) {
+            if (shouldPlay) {
+                long now = System.nanoTime();
+                if (rainRetryAt != 0L && now - rainRetryAt < 0L) {
+                    return;
+                }
+                rainAmbience.play();
+                rainPlaying = rainAmbience.isPlaying();
+                rainRetryAt = rainPlaying ? 0L : now + RAIN_RETRY_NANOS;
+            } else {
+                rainAmbience.pause();
+                rainPlaying = false;
             }
         }
     }
 
     public void changeVolume(float delta) {
-        setVolume(this.volume + delta);
+        setVolume(volume + delta);
     }
 
     public float getVolume() {
@@ -108,90 +278,115 @@ public class AudioManager implements Disposable {
     }
 
     public int getVolumePercent() {
-        return Math.round(volume * 100.0f);
+        return Math.round(volume * 100f);
     }
 
     public boolean isPlaying() {
         return backgroundMusic != null && backgroundMusic.isPlaying();
     }
 
+    private static Material materialOf(Block block) {
+        if (block == Block.DIRT || block == Block.GRAVEL) {
+            return Material.GRAVEL;
+        }
+        if (block == Block.SAND) {
+            return Material.SAND;
+        }
+        if (block == Block.SNOW_LAYER || block == Block.SNOW_BLOCK) {
+            return Material.SNOW;
+        }
+        if (block == Block.OAK_LOG || block == Block.SPRUCE_LOG) {
+            return Material.WOOD;
+        }
+        if (block == Block.ICE) {
+            return Material.ICE;
+        }
+        if (block == Block.STONE || block == Block.BEDROCK || block == Block.SANDSTONE) {
+            return Material.STONE;
+        }
+        return Material.GRASS;
+    }
+
+    public void playMining(Block block) {
+        playEffect(materialOf(block).step, 0.19f);
+    }
+
+    public void playBreak(Block block, float gain) {
+        Material material = materialOf(block);
+        playEffect(material == Material.ICE ? Effect.GLASS_BREAK : material.dig, 0.65f * gain);
+    }
+
+    public void playPlace(Block block) {
+        playSample(materialOf(block).dig, 0.58f, 0.8f);
+    }
+
+    public void playStep(Block block, boolean sneaking) {
+        playEffect(materialOf(block).step, sneaking ? 0.10f : 0.28f);
+    }
+
+    public void playLanding(Block block, float gain) {
+        playEffect(materialOf(block).step, 0.51f * gain);
+    }
+
+    public void playEffect(Effect effect, float gain) {
+        playSample(effect, gain, 1f);
+    }
+
+    private void playSample(Effect effect, float gain, float pitch) {
+        if (disposed || gain <= 0f) {
+            return;
+        }
+        Sound[] variants = sounds[effect.ordinal()];
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        int index = random.nextInt(variants.length);
+        for (int i = 0; i < variants.length; i++) {
+            Sound sample = variants[index];
+            if (sample != null) {
+                sample.play(gain, pitch * (0.94f + 0.12f * random.nextFloat()), 0f);
+                return;
+            }
+            index = (index + 1) % variants.length;
+        }
+    }
+
+    public void setUnderwater(boolean underwater) {
+        if (underwaterAmbience != null && underwater != underwaterPlaying) {
+            underwaterPlaying = underwater;
+            if (underwater) {
+                underwaterAmbience.play();
+            } else {
+                underwaterAmbience.stop();
+            }
+        }
+    }
+
     @Override
     public void dispose() {
+        if (disposed) {
+            return;
+        }
+        disposed = true;
         running = false;
-        if (backgroundMusic != null) {
-            try {
-                if (backgroundMusic.isPlaying()) {
-                    backgroundMusic.stop();
+        waitingForTrack = false;
+        disposeCurrentTrack();
+        if (rainAmbience != null) {
+            rainAmbience.dispose();
+            rainAmbience = null;
+        }
+        if (underwaterAmbience != null) {
+            underwaterAmbience.dispose();
+            underwaterAmbience = null;
+        }
+        for (Sound[] variants : sounds) {
+            for (Sound sound : variants) {
+                if (sound != null) {
+                    sound.dispose();
                 }
-                backgroundMusic.dispose();
-            } catch (Exception ignored) {
-            } finally {
-                backgroundMusic = null;
             }
         }
     }
 
     public void cleanup() {
         dispose();
-    }
-
-    private FileHandle findMp3FileHandleFlexible(String... candidateNames) {
-        String[] baseDirs = {
-                "",
-                "src/main/resources/",
-                "src/main/resources/audio/",
-                "audio/",
-                "music/"
-        };
-
-        for (String name : candidateNames) {
-            try {
-                FileHandle fh = Gdx.files.internal(name);
-                if (fh.exists() && !fh.isDirectory()) {
-                    System.out.println("[AudioManager] Đã tìm thấy nhạc nền qua Gdx.files.internal: " + fh.path());
-                    return fh;
-                }
-            } catch (Exception ignored) {
-            }
-
-            try {
-                String cleanClasspathPath = name.startsWith("/") ? name.substring(1) : name;
-                FileHandle fh = Gdx.files.classpath(cleanClasspathPath);
-                if (fh.exists() && !fh.isDirectory()) {
-                    System.out.println("[AudioManager] Đã tìm thấy nhạc nền qua Gdx.files.classpath: " + fh.path());
-                    return fh;
-                }
-            } catch (Exception ignored) {
-            }
-
-            for (String dir : baseDirs) {
-                File f = new File(dir + name);
-                if (f.exists() && f.isFile()) {
-                    System.out.println("[AudioManager] Đã nạp nhạc nền từ ổ cứng: " + f.getPath());
-                    return Gdx.files.absolute(f.getAbsolutePath());
-                }
-            }
-        }
-
-        try {
-            Path rootDir = Path.of(".");
-            if (Files.exists(rootDir)) {
-                try (Stream<Path> stream = Files.walk(rootDir, 4)) {
-                    Path foundMp3 = stream
-                            .filter(Files::isRegularFile)
-                            .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".mp3"))
-                            .findFirst()
-                            .orElse(null);
-
-                    if (foundMp3 != null) {
-                        System.out.println("[AudioManager] Tự động phát hiện và nạp nhạc nền: " + foundMp3);
-                        return Gdx.files.absolute(foundMp3.toAbsolutePath().toString());
-                    }
-                }
-            }
-        } catch (IOException ignored) {
-        }
-
-        return null;
     }
 }
