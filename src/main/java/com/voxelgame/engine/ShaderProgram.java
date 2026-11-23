@@ -18,7 +18,6 @@ public class ShaderProgram implements Disposable {
 
             out vec2 vTexCoord;
             out float vShade;
-            out float vFogDist;
 
             uniform mat4 uModel;
             uniform mat4 uView;
@@ -32,8 +31,6 @@ public class ShaderProgram implements Disposable {
 
                 vTexCoord = aTexCoord;
                 vShade = aShade;
-                // Khoảng cách Euclid từ mắt Camera (gốc tọa độ trong View Space) tới điểm hiện tại
-                vFogDist = length(viewPos.xyz);
             }
             """;
 
@@ -41,18 +38,12 @@ public class ShaderProgram implements Disposable {
             #version 330 core
             in vec2 vTexCoord;
             in float vShade;
-            in float vFogDist;
 
             out vec4 FragColor;
 
             uniform sampler2D uTexture;
             uniform int uUseTexture;
-            uniform int uUseFog;
             uniform vec4 uTintColor;
-
-            uniform vec3 uFogColor;
-            uniform float uFogStart;
-            uniform float uFogEnd;
 
             void main() {
                 vec4 baseColor;
@@ -69,14 +60,7 @@ public class ShaderProgram implements Disposable {
 
                 vec3 litColor = baseColor.rgb * vShade;
 
-                vec3 finalRgb = litColor;
-                if (uUseFog == 1) {
-                    float denom = max(0.0001, uFogEnd - uFogStart);
-                    float fogFactor = clamp((uFogEnd - vFogDist) / denom, 0.0, 1.0);
-                    finalRgb = mix(uFogColor, litColor, fogFactor);
-                }
-
-                FragColor = vec4(finalRgb, baseColor.a);
+                FragColor = vec4(litColor, baseColor.a);
             }
             """;
 
@@ -97,7 +81,6 @@ public class ShaderProgram implements Disposable {
         bind();
         setUniform1i("uTexture", 0);
         setUniform1i("uUseTexture", 1);
-        setUniform1i("uUseFog", 1);
         setUniformVec4("uTintColor", 1.0f, 1.0f, 1.0f, 1.0f);
         unbind();
     }
@@ -128,7 +111,6 @@ public class ShaderProgram implements Disposable {
 
     public void enable3DWorldMode() {
         setUniform1i("uUseTexture", 1);
-        setUniform1i("uUseFog", 1);
         setUniformVec4("uTintColor", 1.0f, 1.0f, 1.0f, 1.0f);
     }
 
@@ -136,7 +118,6 @@ public class ShaderProgram implements Disposable {
         setUniformMatrix4f("uProjection", orthoProjectionMatrix);
         setUniformMatrix4f("uView", identityMatrix);
         setUniformMatrix4f("uModel", identityMatrix);
-        setUniform1i("uUseFog", 0);
     }
 
     public void bind() {

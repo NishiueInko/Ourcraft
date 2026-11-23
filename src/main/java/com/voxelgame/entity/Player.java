@@ -23,12 +23,14 @@ public class Player extends Entity {
     private static final float SNEAK_MULTIPLIER = 0.5f;
     private static final float FLY_SPEED_MULTIPLIER = 1.8f;
     private static final float FLY_ASCEND_SPEED = 7.0f;
+    // Tốc độ hạ độ cao chủ động khi giữ Left Shift trong chế độ bay (block/giây)
+    private static final float FLY_DESCEND_SPEED = 4.0f;
 
     private static final float GRAVITY = -26.0f;
     private static final float JUMP_VELOCITY = 8.6f;
     private static final float TERMINAL_VELOCITY = -45.0f;
 
-    // Khoảng thời gian tối đa giữa 2 lần bấm Space để kích hoạt chế độ Bay (0.30 giây)
+    // Khoảng thời gian tối đa giữa hai lần nhấn Space hoặc Left Shift (0.30 giây)
     private static final float DOUBLE_TAP_THRESHOLD = 0.30f;
 
     // Quan hệ Hợp thành (Composition - Player "has-a" Hotbar)
@@ -44,6 +46,8 @@ public class Player extends Entity {
 
     private boolean wasSpacePressed = false;
     private float lastSpaceTapTime = -1.0f;
+    private boolean wasShiftPressed;
+    private float lastShiftTapTime = Float.NEGATIVE_INFINITY;
     private float playerElapsedTime = 0.0f;
 
     public Player(Vector3 startPosition) {
@@ -80,9 +84,10 @@ public class Player extends Entity {
 
         // Nếu rơi xuống dưới đáy bản đồ, đưa người chơi trở lại vị trí an toàn trên mặt đất
         if (position.y < -25.0f) {
-            position.set(World.WORLD_SIZE_X / 2.0f, 22.0f, World.WORLD_SIZE_Z / 2.0f);
+            position.set(World.CENTER_X, 22.0f, World.CENTER_Z);
             velocity.set(0.0f, 0.0f, 0.0f);
             isFlying = false;
+            lastShiftTapTime = Float.NEGATIVE_INFINITY;
         }
 
         float targetEye = isSneaking ? SNEAKING_EYE_HEIGHT : STANDING_EYE_HEIGHT;
@@ -109,6 +114,7 @@ public class Player extends Entity {
             if (now - lastSpaceTapTime <= DOUBLE_TAP_THRESHOLD) {
                 isFlying = !isFlying;
                 velocity.y = 0.0f;
+                lastShiftTapTime = Float.NEGATIVE_INFINITY;
                 if (isFlying) {
                     onGround = false;
                     isSneaking = false;
@@ -121,13 +127,18 @@ public class Player extends Entity {
         wasSpacePressed = spaceDown;
 
         if (isFlying) {
-            if (shiftDown) {
-                isFlying = false;
-                isSneaking = false;
+            if (shiftDown && !wasShiftPressed) {
+                if (playerElapsedTime - lastShiftTapTime <= DOUBLE_TAP_THRESHOLD) {
+                    isFlying = false;
+                    lastShiftTapTime = Float.NEGATIVE_INFINITY;
+                } else {
+                    lastShiftTapTime = playerElapsedTime;
+                }
             }
         } else {
             isSneaking = shiftDown;
         }
+        wasShiftPressed = shiftDown;
 
         double yawRad = Math.toRadians(camera.getYaw());
         Vector3 forwardXZ = new Vector3((float) Math.cos(yawRad), 0.0f, (float) Math.sin(yawRad)).nor();
@@ -178,6 +189,8 @@ public class Player extends Entity {
         if (isFlying) {
             if (spaceDown) {
                 velocity.y = FLY_ASCEND_SPEED;
+            } else if (shiftDown) {
+                velocity.y = -FLY_DESCEND_SPEED;
             } else {
                 velocity.y = 0.0f;
             }
@@ -230,6 +243,7 @@ public class Player extends Entity {
 
         if (onGround && isFlying) {
             isFlying = false;
+            lastShiftTapTime = Float.NEGATIVE_INFINITY;
         }
     }
 
