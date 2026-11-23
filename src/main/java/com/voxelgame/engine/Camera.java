@@ -99,12 +99,20 @@ public class Camera {
         return new Vector3(position);
     }
 
+    public Vector3 copyPosition(Vector3 target) {
+        return target.set(position);
+    }
+
     public void setPosition(float x, float y, float z) {
         this.position.set(x, y, z);
     }
 
     public Vector3 getFront() {
         return new Vector3(front);
+    }
+
+    public Vector3 copyFront(Vector3 target) {
+        return target.set(front);
     }
 
     public Vector3 getRight() {
