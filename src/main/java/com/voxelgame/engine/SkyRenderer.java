@@ -20,6 +20,12 @@ public final class SkyRenderer implements Disposable {
     private static final float CLOUD_PERIOD = 768f;
     private static final float CLOUD_RADIUS = 500f;
 
+    private static final float CLEAR_FOG_START = 288f;
+    private static final float CLEAR_FOG_END = 640f;
+
+    private static final float STORM_FOG_START = 96f;
+    private static final float STORM_FOG_END = 384f;
+
     private static final String[] MOON_PHASES = {
             "full_moon", "waning_gibbous", "third_quarter", "waning_crescent",
             "new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous"
@@ -115,6 +121,15 @@ public final class SkyRenderer implements Disposable {
                 MathUtils.lerp(0.25f, 1f, daylight) * dim * (1f - 0.10f * twilight),
                 MathUtils.lerp(0.34f, 1f, daylight) * dim * (1f - 0.20f * twilight));
         shader.setUniformVec3("uWorldLight", worldLight);
+    }
+
+    public float enableWorldFog(ShaderProgram shader, Vector3 eye, float storm) {
+        float end = MathUtils.lerp(CLEAR_FOG_END, STORM_FOG_END, storm);
+        shader.enableDistanceFog(eye, MathUtils.lerp(CLEAR_FOG_START, STORM_FOG_START, storm), end);
+        // Vẫn giữ depth của địa hình trước toàn bộ vòng mây còn nhìn thấy
+        float cloudDeltaY = CLOUD_HEIGHT - eye.y;
+        float cloudDistance = (float) Math.sqrt(CLOUD_RADIUS * CLOUD_RADIUS + cloudDeltaY * cloudDeltaY);
+        return Math.max(end + 2 * Chunk.SIZE, cloudDistance);
     }
 
     private void renderCelestial(ShaderProgram shader, Texture image, float x, float y,

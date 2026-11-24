@@ -37,6 +37,8 @@ public abstract class Block extends Entity {
     public static final Block SPRUCE_LOG = new SpruceLogBlock();
     public static final Block SPRUCE_LEAVES = new SpruceLeavesBlock();
 
+    public static final Block CHEST = new DecorativeChestBlock();
+
     public enum RenderLayer { OPAQUE, CUTOUT, TRANSLUCENT }
 
     public enum GeometryType { FULL_CUBE, LIQUID, CACTUS, SNOW_LAYER, CROSS_PLANT }
