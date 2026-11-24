@@ -90,10 +90,15 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor {
 
     private static final float RAYCAST_REACH = 5.0f;
 
+    private static final float MELEE_REACH = 3.0f;
+
     private final Vector3 eyePosition = new Vector3();
     private final Vector3 aimDirection = new Vector3();
     private final Raycast.HitResult renderHit = Raycast.HitResult.miss();
     private final Raycast.HitResult placementHit = Raycast.HitResult.miss();
+
+    private final Raycast.HitResult occluderHit = Raycast.HitResult.miss();
+    private final Raycast.EntityHitResult entityHit = new Raycast.EntityHitResult();
 
     @Override
     public void create() {
@@ -122,6 +127,7 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor {
 
         // Sinh địa hình và chuẩn bị mesh quanh tâm bản đồ
         world = new World();
+        world.setWeather(weather);
 
         uiRenderer = new UIRenderer();
         uiRenderer.setEnvironment(worldTime, weather);
@@ -230,7 +236,7 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor {
                 shaderProgram,
                 textureAtlas,
                 camera,
-                player.getHotbar(),
+                player,
                 audioManager,
                 screenWidth,
                 screenHeight,
@@ -399,8 +405,34 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor {
         nextMiningSoundTime = 0.0f;
     }
 
+    private Raycast.EntityHitResult aimAtEntity(float reach) {
+        camera.copyPosition(eyePosition);
+        camera.copyFront(aimDirection);
+        Raycast.castOccluder(world, eyePosition, aimDirection, reach, occluderHit);
+        return Raycast.castEntity(world, eyePosition, aimDirection, reach, occluderHit.getDistance(),
+                player, entityHit);
+    }
+
+    private void handleLeftClick() {
+        if (world == null || camera == null || player == null) {
+            return;
+        }
+        Raycast.EntityHitResult hit = aimAtEntity(MELEE_REACH);
+        isLeftMouseDown = !hit.isHit();
+        if (hit.isHit()) {
+            resetMiningProgress();
+            player.attack(world, hit.getEntity(), aimDirection);
+        }
+    }
+
     private void handleRightClickPlaceBlock() {
         if (world == null || camera == null || player == null) {
+            return;
+        }
+
+        // Tương tác thực thể được ưu tiên, kể cả khi ô Hotbar đang trống
+        Raycast.EntityHitResult target = aimAtEntity(RAYCAST_REACH);
+        if (target.isHit() && target.getEntity().onPlayerInteract(world, player)) {
             return;
         }
 
@@ -589,7 +621,7 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor {
 
         // Trạng thái chơi: xử lý đào và đặt block
         if (button == Input.Buttons.LEFT) {
-            isLeftMouseDown = true;
+            handleLeftClick();
         } else if (button == Input.Buttons.RIGHT) {
             handleRightClickPlaceBlock();
         }

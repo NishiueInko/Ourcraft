@@ -13,6 +13,7 @@ import com.voxelgame.entity.Entity;
 import com.voxelgame.entity.FallingBlockEntity;
 import com.voxelgame.entity.Hotbar;
 import com.voxelgame.entity.ItemEntity;
+import com.voxelgame.entity.LivingEntity;
 import com.voxelgame.entity.Player;
 
 import java.util.ArrayList;
@@ -57,6 +58,8 @@ public class World implements Disposable {
     private final List<Entity> entities = new ArrayList<>();
 
     private AudioManager audio;
+
+    private WeatherManager weather;
     private final Vector3 audioListener = new Vector3();
     // Các luật có thể ghi thêm ô trong lúc hàng đợi đang được xử lý
     private final BlockUpdateQueue blockUpdates = new BlockUpdateQueue();
@@ -256,6 +259,33 @@ public class World implements Disposable {
         return player;
     }
 
+    public void addLivingEntity(LivingEntity entity) {
+        if (entity != null && !entities.contains(entity)) {
+            entities.add(entity);
+        }
+    }
+
+    int entityCount() {
+        return entities.size();
+    }
+
+    Entity entityAt(int index) {
+        return entities.get(index);
+    }
+
+    public void setWeather(WeatherManager weather) {
+        this.weather = weather;
+    }
+
+    public boolean isRainingAt(float x, float y, float z) {
+        if (weather == null || weather.strength() <= 0f) {
+            return false;
+        }
+        int blockX = (int) Math.floor(x);
+        int blockZ = (int) Math.floor(z);
+        return getBiome(blockX, blockZ) == BiomeType.PLAINS && !hasWeatherRoof(blockX, y, blockZ);
+    }
+
     public void spawnDroppedItem(ItemEntity item) {
         if (item != null) {
             entities.add(item);
@@ -269,7 +299,8 @@ public class World implements Disposable {
             entity.update(this, deltaTime);
 
             if ((entity instanceof ItemEntity item && item.isCollected())
-                    || (entity instanceof FallingBlockEntity falling && falling.isFinished())) {
+                    || (entity instanceof FallingBlockEntity falling && falling.isFinished())
+                    || (entity instanceof LivingEntity living && living.isReadyToRemove())) {
                 entities.remove(i);
                 frameEntityCount--;
                 i--;

@@ -11,7 +11,7 @@ import com.voxelgame.engine.World;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-public class Player extends Entity {
+public class Player extends LivingEntity {
 
     private static final float PLAYER_HALF_WIDTH = 0.3f;
     private static final float PLAYER_HEIGHT = 1.8f;
@@ -42,6 +42,15 @@ public class Player extends Entity {
     private static final float CACTUS_FLASH_DURATION = 0.25f;
     private static final float CACTUS_PUSH = 2.0f;
 
+    private static final float PLAYER_HEALTH = 20f;
+    private static final float MAX_HUNGER = 20f;
+    private static final float MELEE_COOLDOWN = 0.6f;
+    private static final float LAVA_BURN_SECONDS = 15f;
+
+    private static final float REGEN_HUNGER_THRESHOLD = 18f;
+    private static final float REGEN_INTERVAL = 4f;
+    private static final float HUNGER_EFFECT_PER_SECOND = 0.5f;
+
     private final Vector3 forwardXZ = new Vector3();
     private final Vector3 rightXZ = new Vector3();
     private final Vector3 wishDir = new Vector3();
@@ -49,6 +58,10 @@ public class Player extends Entity {
     private float cactusFlash;
     private float pushX;
     private float pushZ;
+
+    private float hunger = MAX_HUNGER;
+    private float regenElapsed;
+    private float attackCooldown;
 
     private float stepDistance;
     private float swimDistance;
@@ -79,11 +92,11 @@ public class Player extends Entity {
     private float playerElapsedTime = 0.0f;
 
     public Player(Vector3 startPosition) {
-        super(startPosition.x, startPosition.y, startPosition.z, PLAYER_HALF_WIDTH, PLAYER_HEIGHT);
+        this(startPosition.x, startPosition.y, startPosition.z);
     }
 
     public Player(float startX, float startY, float startZ) {
-        super(startX, startY, startZ, PLAYER_HALF_WIDTH, PLAYER_HEIGHT);
+        super(startX, startY, startZ, PLAYER_HALF_WIDTH, PLAYER_HEIGHT, PLAYER_HEALTH, 0f, false);
     }
 
     public void cycleTerrainSpeed() {
@@ -97,6 +110,7 @@ public class Player extends Entity {
 
         // Xóa đà, lực đẩy, chuỗi nhấn đúp và quãng đường âm thanh ở vị trí cũ
         velocity.setZero();
+        resetFallTracking();
         pushX = pushZ = 0f;
         isFlying = false;
         onGround = true;
@@ -126,28 +140,37 @@ public class Player extends Entity {
     }
 
     @Override
-    public void update(World world, float deltaTime) {
-        if (camera == null || world == null) {
+    protected void updateLiving(World world, float deltaTime) {
+        playerElapsedTime += deltaTime;
+        attackCooldown = Math.max(0f, attackCooldown - deltaTime);
+        cactusCooldown = Math.max(0, cactusCooldown - deltaTime);
+        cactusFlash = Math.max(0, cactusFlash - deltaTime);
+        updateRegeneration(deltaTime);
+        if (camera == null) {
+            updateLavaContact(world);
             return;
         }
 
-        playerElapsedTime += deltaTime;
-
-        cactusCooldown = Math.max(0, cactusCooldown - deltaTime);
-        cactusFlash = Math.max(0, cactusFlash - deltaTime);
         float startX = position.x;
         float startY = position.y;
         float startZ = position.z;
-        handleInput(world, camera, deltaTime);
+        if (Gdx.input != null) {
+            handleInput(world, camera, deltaTime);
+        }
         Block support = applyPhysicsAndCollision(world, deltaTime);
+        if (!isAlive()) {
+            return;
+        }
 
         // Nếu rơi xuống dưới đáy bản đồ, đưa người chơi trở lại vị trí an toàn trên mặt đất
         boolean respawned = position.y < -25.0f;
         if (respawned) {
-            world.setRespawnPosition(position);
-            velocity.set(0.0f, 0.0f, 0.0f);
-            isFlying = false;
-            lastShiftTapTime = Float.NEGATIVE_INFINITY;
+            moveToRespawn(world);
+        } else {
+            updateLavaContact(world);
+            if (!isAlive()) {
+                return;
+            }
         }
 
         float targetEye = isSneaking ? SNEAKING_EYE_HEIGHT : STANDING_EYE_HEIGHT;
@@ -169,6 +192,98 @@ public class Player extends Entity {
                         position.x - startX, position.y - startY, position.z - startZ);
             }
         }
+    }
+
+    @Override
+    protected void finishLivingUpdate(World world) {
+        if (isAlive()) {
+            return;
+        }
+        resetRespawnMotion(world);
+        restoreLife();
+        hunger = MAX_HUNGER;
+        regenElapsed = attackCooldown = 0f;
+        cactusCooldown = cactusFlash = 0f;
+        if (camera != null) {
+            camera.setPosition(position.x, position.y + currentEyeHeight, position.z);
+        }
+    }
+
+    private void moveToRespawn(World world) {
+        world.setRespawnPosition(position);
+        velocity.setZero();
+        resetFallTracking();
+        isFlying = false;
+        lastShiftTapTime = Float.NEGATIVE_INFINITY;
+    }
+
+    private void resetRespawnMotion(World world) {
+        moveToRespawn(world);
+        pushX = pushZ = 0f;
+        isSprinting = false;
+        isSneaking = false;
+        onGround = false;
+        lastSpaceTapTime = Float.NEGATIVE_INFINITY;
+        airborneTime = stepDistance = swimDistance = 0f;
+        previousLiquid = Block.AIR;
+        wasUnderwater = false;
+        nearbyLiquidDelay = 0f;
+    }
+
+    private void updateLavaContact(World world) {
+        if (touchesLiquid(world, Block.LAVA)) {
+            damage(world, 4f, DamageSource.LAVA, null, 0f, 0f);
+            ignite(LAVA_BURN_SECONDS);
+        }
+    }
+
+    private void updateRegeneration(float deltaTime) {
+        if (hunger < REGEN_HUNGER_THRESHOLD || getHealth() >= getMaxHealth()) {
+            regenElapsed = 0f;
+            return;
+        }
+        regenElapsed += deltaTime;
+        if (regenElapsed >= REGEN_INTERVAL) {
+            regenElapsed -= REGEN_INTERVAL;
+            heal(1f);
+            hunger -= 1f;
+        }
+    }
+
+    @Override
+    protected void onHungerEffect(int amplifier, float activeTime) {
+        hunger = Math.max(0f, hunger - HUNGER_EFFECT_PER_SECOND * (amplifier + 1f) * activeTime);
+    }
+
+    public float getHunger() {
+        return hunger;
+    }
+
+    public float getMaxHunger() {
+        return MAX_HUNGER;
+    }
+
+    public void attack(World world, LivingEntity target, Vector3 direction) {
+        if (!isAlive() || !target.isAlive() || target == this || attackCooldown > 0.000001f) {
+            return;
+        }
+        attackCooldown = MELEE_COOLDOWN;
+        boolean critical = velocity.y < -0.1f && !onGround && !isFlying && !isInLiquid(world);
+        float amount = getMeleeDamage(1f) * (critical ? 1.5f : 1f);
+        float horizontalLength = (float) Math.sqrt(direction.x * direction.x + direction.z * direction.z);
+        float push = horizontalLength > 0.000001f ? 2f / horizontalLength : 0f;
+        target.damage(world, amount, DamageSource.MELEE, this, direction.x * push, direction.z * push);
+    }
+
+    @Override
+    protected void applyKnockback(float x, float z) {
+        pushX += x;
+        pushZ += z;
+    }
+
+    @Override
+    protected boolean ignoresFall() {
+        return isFlying || super.ignoresFall();
     }
 
     @Override
@@ -235,7 +350,7 @@ public class Player extends Entity {
         isSprinting = ctrlDown && isMovingHorizontally && !isSneaking;
 
         int terrainSpeedMultiplier = TERRAIN_SPEED_MULTIPLIERS[terrainSpeedIndex];
-        float currentSpeed = MOVE_SPEED * terrainSpeedMultiplier;
+        float currentSpeed = MOVE_SPEED * terrainSpeedMultiplier * getMovementSpeedMultiplier();
         if (isFlying) {
             currentSpeed *= FLY_SPEED_MULTIPLIER;
             if (isSprinting) {
@@ -327,6 +442,10 @@ public class Player extends Entity {
             onGround = velocity.y < 0;
             velocity.y = 0;
             if (verticalHit == Block.CACTUS) {
+                // Chốt quãng rơi tại mặt gai trước khi phản lực làm chân rời đất
+                if (onGround && !ignoresFall()) {
+                    updateFall(world);
+                }
                 touchCactus(world, 0, 0, onGround);
             }
         }
@@ -479,6 +598,7 @@ public class Player extends Entity {
         }
         pushX = x;
         pushZ = z;
+        damage(world, 1f, DamageSource.CACTUS, null, 0f, 0f);
         if (above && !isFlying) {
             velocity.y = CACTUS_PUSH;
             onGround = false;
