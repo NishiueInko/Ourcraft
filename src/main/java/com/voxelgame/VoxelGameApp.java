@@ -10,6 +10,8 @@ import com.badlogic.gdx.math.Vector3;
 import com.voxelgame.engine.AudioManager;
 import com.voxelgame.engine.BiomeType;
 import com.voxelgame.engine.Camera;
+import com.voxelgame.engine.MobRenderer;
+import com.voxelgame.engine.MobTextureManager;
 import com.voxelgame.engine.Raycast;
 import com.voxelgame.engine.ShaderProgram;
 import com.voxelgame.engine.SkyRenderer;
@@ -37,6 +39,9 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor {
     private ShaderProgram shaderProgram;
 
     private Texture textureAtlas;
+
+    private MobTextureManager mobTextures;
+    private MobRenderer mobRenderer;
 
     private AudioManager audioManager;
 
@@ -128,6 +133,14 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor {
         // Sinh địa hình và chuẩn bị mesh quanh tâm bản đồ
         world = new World();
         world.setWeather(weather);
+        mobTextures = new MobTextureManager();
+        try {
+            mobRenderer = new MobRenderer(mobTextures, textureAtlas);
+        } catch (RuntimeException | Error error) {
+            dispose();
+            throw error;
+        }
+        world.setMobRenderer(mobRenderer);
 
         uiRenderer = new UIRenderer();
         uiRenderer.setEnvironment(worldTime, weather);
@@ -504,6 +517,12 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor {
         }
         if (world != null) {
             world.dispose();
+        }
+        if (mobRenderer != null) {
+            mobRenderer.dispose();
+        }
+        if (mobTextures != null) {
+            mobTextures.dispose();
         }
         if (textureAtlas != null) {
             textureAtlas.dispose();

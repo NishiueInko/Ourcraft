@@ -59,6 +59,8 @@ public class World implements Disposable {
 
     private AudioManager audio;
 
+    private MobRenderer mobRenderer;
+
     private WeatherManager weather;
     private final Vector3 audioListener = new Vector3();
     // Các luật có thể ghi thêm ô trong lúc hàng đợi đang được xử lý
@@ -250,9 +252,8 @@ public class World implements Disposable {
 
     public void registerPlayer(Player player) {
         this.player = player;
-        if (player != null && !entities.contains(player)) {
-            entities.add(player);
-        }
+        addEntity(player);
+        syncMobListener();
     }
 
     public Player getPlayer() {
@@ -260,6 +261,10 @@ public class World implements Disposable {
     }
 
     public void addLivingEntity(LivingEntity entity) {
+        addEntity(entity);
+    }
+
+    public void addEntity(Entity entity) {
         if (entity != null && !entities.contains(entity)) {
             entities.add(entity);
         }
@@ -297,6 +302,9 @@ public class World implements Disposable {
         for (int i = 0; i < frameEntityCount; i++) {
             Entity entity = entities.get(i);
             entity.update(this, deltaTime);
+            if (entity == player) {
+                syncMobListener();
+            }
 
             if ((entity instanceof ItemEntity item && item.isCollected())
                     || (entity instanceof FallingBlockEntity falling && falling.isFinished())
@@ -310,6 +318,18 @@ public class World implements Disposable {
 
     public void setAudio(AudioManager audio) {
         this.audio = audio;
+        syncMobListener();
+    }
+
+    private void syncMobListener() {
+        if (audio != null && player != null) {
+            player.copyCenterPosition(audioListener);
+            audio.setMobListener(audioListener.x, audioListener.y, audioListener.z);
+        }
+    }
+
+    public void setMobRenderer(MobRenderer mobRenderer) {
+        this.mobRenderer = mobRenderer;
     }
 
     public AudioManager getAudio() {
@@ -743,8 +763,17 @@ public class World implements Disposable {
             }
         }
         // Thực thể đục phải ghi chiều sâu trước khi vẽ nước và băng
+        boolean hasVisualMob = false;
         for (int i = 0; i < entities.size(); i++) {
-            entities.get(i).render(shader);
+            Entity entity = entities.get(i);
+            if (mobRenderer != null && entity instanceof MobVisual) {
+                hasVisualMob = true;
+            } else {
+                entity.render(shader);
+            }
+        }
+        if (hasVisualMob) {
+            mobRenderer.render(entities, shader, frustum, eye, drawDistance);
         }
         shader.setUniformMatrix4f("uModel", identityMatrix);
         if (beforeTranslucent != null) {

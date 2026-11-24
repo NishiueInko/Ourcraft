@@ -66,8 +66,14 @@ public class AudioManager implements Disposable {
     }
 
     private final Sound[][] sounds = new Sound[Effect.values().length][];
+    private final MobSoundBank mobSounds;
     private final FileHandle[] trackFiles = new FileHandle[TRACKS.length];
     private final int[] trackOrder = new int[TRACKS.length];
+
+    private float listenerX;
+    private float listenerY;
+    private float listenerZ;
+    private boolean mobListenerReady;
 
     private Music backgroundMusic;
     private Music underwaterAmbience;
@@ -134,14 +140,15 @@ public class AudioManager implements Disposable {
                 }
             }
         }
+        mobSounds = new MobSoundBank();
     }
 
-    private static FileHandle findAsset(String path) {
+    static FileHandle findAsset(String path) {
         FileHandle file = Gdx.files.classpath(path);
         return file.exists() ? file : null;
     }
 
-    private static void logLoadError(FileHandle file, RuntimeException error) {
+    static void logLoadError(FileHandle file, RuntimeException error) {
         System.err.println("[AudioManager] Không mở được " + file.path() + " - " + error.getMessage());
     }
 
@@ -332,6 +339,46 @@ public class AudioManager implements Disposable {
         playSample(effect, gain, 1f);
     }
 
+    public void setMobListener(float x, float y, float z) {
+        listenerX = x;
+        listenerY = y;
+        listenerZ = z;
+        mobListenerReady = true;
+    }
+
+    public void playMobSound(String mobId, MobSoundEvent event, float x, float y, float z,
+                             float maxRange, float pitchMultiplier) {
+        if (disposed || !mobListenerReady || event == null) {
+            return;
+        }
+        float dx = x - listenerX;
+        float dy = y - listenerY;
+        float dz = z - listenerZ;
+        float range = maxRange > 0f ? maxRange : event.defaultRange();
+        float gain = mobGain(dx * dx + dy * dy + dz * dz, range);
+        if (gain <= 0f) {
+            return;
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        Sound sound = mobSounds.choose(mobId, event, random);
+        if (sound != null) {
+            sound.play(gain, mobPitch(pitchMultiplier, random.nextFloat()), 0f);
+        }
+    }
+
+    static float mobGain(float distanceSquared, float maxRange) {
+        if (!(distanceSquared >= 0f && distanceSquared < (double) maxRange * maxRange)
+                || !(maxRange > 0f && Float.isFinite(maxRange))) {
+            return 0f;
+        }
+        return 1f - (float) Math.sqrt(distanceSquared) / maxRange;
+    }
+
+    static float mobPitch(float pitchMultiplier, float randomUnit) {
+        float multiplier = pitchMultiplier > 0f && Float.isFinite(pitchMultiplier) ? pitchMultiplier : 1f;
+        return Math.max(0.5f, Math.min(2f, multiplier * (0.94f + 0.12f * randomUnit)));
+    }
+
     private void playSample(Effect effect, float gain, float pitch) {
         if (disposed || gain <= 0f) {
             return;
@@ -368,6 +415,7 @@ public class AudioManager implements Disposable {
         disposed = true;
         running = false;
         waitingForTrack = false;
+        mobSounds.dispose();
         disposeCurrentTrack();
         if (rainAmbience != null) {
             rainAmbience.dispose();
