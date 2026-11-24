@@ -119,6 +119,10 @@ public abstract class Entity {
         return new Vector3(position);
     }
 
+    public Vector3 copyPosition(Vector3 target) {
+        return target.set(position);
+    }
+
     public Vector3 copyCenterPosition(Vector3 target) {
         return target.set(position.x, position.y + height * 0.5f, position.z);
     }

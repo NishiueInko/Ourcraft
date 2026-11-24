@@ -1,0 +1,117 @@
+package com.voxelgame.entity.mob;
+
+import com.voxelgame.engine.MobAppearance;
+
+public enum MobType {
+    ZOMBIE("zombie", MobCategory.MONSTER, MobAttitude.HOSTILE, .6f, 1.95f, 20, true, true, MobAppearance.ZOMBIE),
+    ZOMBIE_VILLAGER("zombie_villager", MobCategory.MONSTER, MobAttitude.HOSTILE, .6f, 1.95f, 20, true, true,
+            MobAppearance.ZOMBIE_VILLAGER),
+    SKELETON("skeleton", MobCategory.MONSTER, MobAttitude.HOSTILE, .6f, 1.99f, 20, true, true, MobAppearance.SKELETON),
+    CREEPER("creeper", MobCategory.MONSTER, MobAttitude.HOSTILE, .6f, 1.7f, 20, false, false, MobAppearance.CREEPER),
+    SPIDER("spider", MobCategory.MONSTER, MobAttitude.NEUTRAL, 1.4f, .9f, 16, false, false, MobAppearance.SPIDER),
+    ENDERMAN("enderman", MobCategory.MONSTER, MobAttitude.NEUTRAL, .6f, 2.9f, 40, false, false, MobAppearance.ENDERMAN),
+    WITCH("witch", MobCategory.MONSTER, MobAttitude.HOSTILE, .6f, 1.95f, 26, false, false, MobAppearance.WITCH),
+    COW("cow", MobCategory.CREATURE, MobAttitude.PASSIVE, .9f, 1.4f, 10, false, false, MobAppearance.COW),
+    SHEEP("sheep", MobCategory.CREATURE, MobAttitude.PASSIVE, .9f, 1.3f, 8, false, false, MobAppearance.SHEEP),
+    PIG("pig", MobCategory.CREATURE, MobAttitude.PASSIVE, .9f, .9f, 10, false, false, MobAppearance.PIG),
+    CHICKEN("chicken", MobCategory.CREATURE, MobAttitude.PASSIVE, .4f, .7f, 4, false, false, MobAppearance.CHICKEN),
+    HORSE("horse", MobCategory.CREATURE, MobAttitude.PASSIVE, 1.3965f, 1.6f, 20, false, false, MobAppearance.HORSE_BROWN),
+    DONKEY("donkey", MobCategory.CREATURE, MobAttitude.PASSIVE, 1.3965f, 1.5f, 20, false, false, MobAppearance.DONKEY),
+    RABBIT("rabbit", MobCategory.CREATURE, MobAttitude.PASSIVE, .4f, .5f, 3, false, false, MobAppearance.RABBIT_GOLD),
+    CAMEL("camel", MobCategory.CREATURE, MobAttitude.PASSIVE, 1.7f, 2.375f, 32, false, false, MobAppearance.CAMEL),
+    CAMEL_HUSK("camel_husk", MobCategory.MONSTER, MobAttitude.HOSTILE, 1.7f, 2.38f, 32, true, false,
+            MobAppearance.CAMEL_HUSK),
+    HUSK("husk", MobCategory.MONSTER, MobAttitude.HOSTILE, .6f, 1.95f, 20, true, false, MobAppearance.HUSK),
+    PARCHED("parched", MobCategory.MONSTER, MobAttitude.HOSTILE, .6f, 1.99f, 16, true, false, MobAppearance.PARCHED),
+    SNOW_RABBIT("rabbit", MobCategory.CREATURE, MobAttitude.PASSIVE, .4f, .5f, 3, false, false, MobAppearance.RABBIT_WHITE),
+    GOAT("goat", MobCategory.CREATURE, MobAttitude.NEUTRAL, .9f, 1.3f, 10, false, false, MobAppearance.GOAT),
+    POLAR_BEAR("polar_bear", MobCategory.CREATURE, MobAttitude.NEUTRAL, 1.4f, 1.4f, 30, false, false,
+            MobAppearance.POLAR_BEAR),
+    WOLF("wolf", MobCategory.CREATURE, MobAttitude.NEUTRAL, .6f, .85f, 8, false, false, MobAppearance.WOLF_SNOWY),
+    SNOW_FOX("fox", MobCategory.CREATURE, MobAttitude.NEUTRAL, .6f, .7f, 10, false, false, MobAppearance.SNOW_FOX),
+    STRAY("stray", MobCategory.MONSTER, MobAttitude.HOSTILE, .6f, 1.99f, 20, true, true, MobAppearance.STRAY);
+
+    @FunctionalInterface
+    public interface Factory {
+        MobEntity create(float x, float y, float z);
+    }
+
+    private static final MobType[] TYPES = values();
+    private final String id;
+    private final MobCategory category;
+    private final MobAttitude attitude;
+    private final float width;
+    private final float height;
+    private final float health;
+    private final boolean undead;
+    private final boolean burnsInSunlight;
+    private final MobAppearance appearance;
+    private Factory factory;
+
+    static {
+        ZOMBIE.registerFactory(Zombie::new);
+        ZOMBIE_VILLAGER.registerFactory(ZombieVillager::new);
+        SKELETON.registerFactory(Skeleton::new);
+        CREEPER.registerFactory(Creeper::new);
+        SPIDER.registerFactory(Spider::new);
+        ENDERMAN.registerFactory(Enderman::new);
+        WITCH.registerFactory(Witch::new);
+        HUSK.registerFactory(Husk::new);
+        PARCHED.registerFactory(Parched::new);
+        STRAY.registerFactory(Stray::new);
+    }
+
+    MobType(String id, MobCategory category, MobAttitude attitude, float width, float height, float health,
+            boolean undead, boolean burnsInSunlight, MobAppearance appearance) {
+        this.id = id;
+        this.category = category;
+        this.attitude = attitude;
+        this.width = width;
+        this.height = height;
+        this.health = health;
+        this.undead = undead;
+        this.burnsInSunlight = burnsInSunlight;
+        this.appearance = appearance;
+    }
+
+    public Factory registerFactory(Factory factory) {
+        Factory previous = this.factory;
+        this.factory = factory;
+        return previous;
+    }
+
+    public boolean implemented() {
+        return factory != null;
+    }
+
+    public static boolean anyImplemented(MobCategory category) {
+        for (MobType type : TYPES) {
+            if (type.category == category && type.implemented()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public MobEntity create(float x, float y, float z) {
+        return factory == null ? null : factory.create(x, y, z);
+    }
+
+    public String id() { return id; }
+
+    public MobCategory category() { return category; }
+
+    public MobAttitude attitude() { return attitude; }
+
+    public float width() { return width; }
+
+    public float height() { return height; }
+
+    public float health() { return health; }
+
+    public boolean undead() { return undead; }
+
+    public boolean burnsInSunlight() { return burnsInSunlight; }
+
+    public MobAppearance appearance() { return appearance; }
+}

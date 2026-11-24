@@ -163,6 +163,10 @@ public class Chunk implements Disposable {
         return opaqueMesh != null || translucentMesh != null;
     }
 
+    boolean hasOpaqueMesh() {
+        return opaqueMesh != null;
+    }
+
     boolean hasTranslucentMesh() {
         return translucentMesh != null;
     }

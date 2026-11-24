@@ -54,6 +54,10 @@ public final class WorldTime {
         return dayCount;
     }
 
+    public int tickOfDay() {
+        return (int) tick;
+    }
+
     public int minuteOfDay() {
         return ((int) (tick * 1_440 / TICKS_PER_DAY) + 360) % 1_440;
     }

@@ -1,7 +1,7 @@
 package com.voxelgame.entity;
 
 public enum StatusEffectType {
-    HUNGER, WEAKNESS, SLOWNESS, POISON;
+    HUNGER, WEAKNESS, SLOWNESS, POISON, FIRE_RESISTANCE, WATER_BREATHING, SWIFTNESS;
 
     public static final int COUNT = values().length;
 
@@ -11,6 +11,9 @@ public enum StatusEffectType {
             case 1 -> WEAKNESS;
             case 2 -> SLOWNESS;
             case 3 -> POISON;
+            case 4 -> FIRE_RESISTANCE;
+            case 5 -> WATER_BREATHING;
+            case 6 -> SWIFTNESS;
             default -> throw new IndexOutOfBoundsException(index);
         };
     }

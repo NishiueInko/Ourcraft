@@ -134,6 +134,15 @@ public class Player extends LivingEntity {
         this.camera = camera;
     }
 
+    public boolean copyAim(Vector3 eye, Vector3 direction) {
+        if (camera == null) {
+            return false;
+        }
+        eye.set(position.x, position.y + currentEyeHeight, position.z);
+        camera.copyFront(direction);
+        return true;
+    }
+
     public void update(World world, Camera camera, float deltaTime) {
         attachControls(camera);
         update(world, deltaTime);
