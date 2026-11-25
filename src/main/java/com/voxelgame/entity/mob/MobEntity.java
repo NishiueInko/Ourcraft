@@ -188,7 +188,7 @@ public class MobEntity extends LivingEntity implements MobVisual {
             wishX = leapX;
             wishZ = leapZ;
         }
-        float speedScale = getMovementSpeedMultiplier() * (inWater ? 0.67f : 1f);
+        float speedScale = getMovementSpeedMultiplier() * (inWater ? waterSpeedMultiplier() : 1f);
         float blend = Math.min(1f, dt * 18f);
         velocity.x = wishX == 0f ? 0f : MathUtils.lerp(velocity.x, wishX * speedScale, blend);
         velocity.z = wishZ == 0f ? 0f : MathUtils.lerp(velocity.z, wishZ * speedScale, blend);
@@ -208,7 +208,7 @@ public class MobEntity extends LivingEntity implements MobVisual {
             velocity.y = rise ? Math.max(velocity.y, FLOAT_SPEED)
                     : Math.max(WATER_FALL_SPEED, velocity.y + WATER_GRAVITY * dt);
         } else {
-            velocity.y = Math.max(MAX_FALL_SPEED, velocity.y + GRAVITY * dt);
+            velocity.y = Math.max(terminalFallSpeed(), velocity.y + GRAVITY * dt);
         }
         Block hit = moveAxis(world, 1, velocity.y * dt);
         onGround = hit != null && velocity.y < 0f;
@@ -272,13 +272,34 @@ public class MobEntity extends LivingEntity implements MobVisual {
     }
 
     protected final void queueLeap(float vx, float vy, float vz) {
+        queueLeap(vx, vy, vz, 0.46f);
+    }
+
+    protected final void queueLeap(float vx, float vy, float vz, float seconds) {
         if (onGround && !inWater && vy > 0f) {
             leapX = vx;
             leapZ = vz;
-            leapRemaining = 0.46f;
+            leapRemaining = seconds;
             velocity.y = vy;
             onGround = false;
         }
+    }
+
+    protected final void steerDirect(float x, float z, float speed) {
+        float dx = x - position.x;
+        float dz = z - position.z;
+        float length = (float) Math.sqrt(dx * dx + dz * dz);
+        if (length > CONTACT_EPSILON) {
+            steer(dx / length, dz / length, speed);
+        }
+    }
+
+    protected float terminalFallSpeed() {
+        return MAX_FALL_SPEED;
+    }
+
+    protected float waterSpeedMultiplier() {
+        return 0.67f;
     }
 
     protected final void steerTowardWall(float x, float z) {

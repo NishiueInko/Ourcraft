@@ -139,6 +139,10 @@ public abstract class Entity {
         return new Vector3(velocity);
     }
 
+    public Vector3 copyVelocity(Vector3 target) {
+        return target.set(velocity);
+    }
+
     public float getHalfWidth() {
         return halfWidth;
     }

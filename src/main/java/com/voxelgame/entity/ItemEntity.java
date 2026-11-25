@@ -157,13 +157,21 @@ public class ItemEntity extends Entity {
         renderBlockMesh(shader, block, modelMatrix);
     }
 
-    static void renderBlockMesh(ShaderProgram shader, Block block, Matrix4 model) {
+    public static void renderBlockMesh(ShaderProgram shader, Block block, Matrix4 model) {
         shader.setUniformMatrix4f("uModel", model);
         getOrCreateMesh(block).render(shader.getGdxShader(), GL20.GL_TRIANGLES);
     }
 
     public boolean isCollected() {
         return collected;
+    }
+
+    public Block collectForMob() {
+        if (collected || block == Block.AIR) {
+            return null;
+        }
+        collected = true;
+        return block;
     }
 
     public Block getBlock() {

@@ -34,6 +34,10 @@ public abstract class MobModel {
         return roots;
     }
 
+    ModelPart heldBlockPart() {
+        return null;
+    }
+
     final void resetPose() {
         for (ModelPart root : roots) {
             root.resetPose();

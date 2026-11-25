@@ -1,13 +1,15 @@
 package com.voxelgame.engine;
 
 import com.badlogic.gdx.math.MathUtils;
+import com.voxelgame.entity.Block;
 
 import java.util.Objects;
 
 public final class MobVisualState {
 
     public enum Pose {
-        IDLE, UNDEAD, AIM_BOW, THRUST, GRAZE, RAM, REAR, FLAP, HOP, TILT_HEAD, POUNCE, SLEEP, SIT, ANGRY, DRINK
+        IDLE, UNDEAD, AIM_BOW, THRUST, GRAZE, RAM, REAR, FLAP, HOP, TILT_HEAD, POUNCE, SLEEP, SIT, ANGRY, DRINK,
+        SHAKE, CROUCH, FACEPLANT
     }
 
     private MobAppearance appearance;
@@ -23,6 +25,8 @@ public final class MobVisualState {
     private float ageInTicks;
     private float scale = 1f;
     private float fuseProgress;
+    private int sheepWoolColor = 0xffffff;
+    private Block heldBlock;
 
     public MobVisualState(MobAppearance appearance) {
         setAppearance(appearance);
@@ -65,6 +69,18 @@ public final class MobVisualState {
     public void setFuseProgress(float progress) {
         fuseProgress = MathUtils.clamp(progress, 0f, 1f);
     }
+
+    public void setSheepWoolColor(int rgb) {
+        sheepWoolColor = rgb & 0xffffff;
+    }
+
+    public void setHeldBlock(Block block) {
+        heldBlock = block;
+    }
+
+    public int sheepWoolColor() { return sheepWoolColor; }
+
+    public Block heldBlock() { return heldBlock; }
 
     public MobAppearance appearance() { return appearance; }
 
