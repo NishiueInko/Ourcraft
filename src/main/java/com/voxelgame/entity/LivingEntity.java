@@ -1,5 +1,7 @@
 package com.voxelgame.entity;
 
+import com.badlogic.gdx.math.Vector3;
+
 import com.voxelgame.engine.World;
 
 public abstract class LivingEntity extends Entity {
@@ -30,6 +32,8 @@ public abstract class LivingEntity extends Entity {
     private float deathTimer;
     private final StatusEffectInstance[] effects = new StatusEffectInstance[StatusEffectType.COUNT];
     private LivingEntity mount;
+
+    private int mountedSeat = -1;
     private final LivingEntity[] passengers;
 
     protected LivingEntity(float x, float y, float z, float halfWidth, float height,
@@ -346,6 +350,14 @@ public abstract class LivingEntity extends Entity {
         return mount;
     }
 
+    public final int getMountedSeat() {
+        return mountedSeat;
+    }
+
+    public Vector3 copySeatPosition(int seat, Vector3 out) {
+        return out.set(position.x, position.y + height, position.z);
+    }
+
     public final LivingEntity getPassenger(int seat) {
         return passengers[seat];
     }
@@ -365,6 +377,7 @@ public abstract class LivingEntity extends Entity {
             }
         }
         mount = vehicle;
+        mountedSeat = seat;
         vehicle.passengers[seat] = this;
         resetFallTracking();
         return true;
@@ -374,13 +387,9 @@ public abstract class LivingEntity extends Entity {
         if (mount == null) {
             return;
         }
-        for (int seat = 0; seat < mount.passengers.length; seat++) {
-            if (mount.passengers[seat] == this) {
-                mount.passengers[seat] = null;
-                break;
-            }
-        }
+        mount.passengers[mountedSeat] = null;
         mount = null;
+        mountedSeat = -1;
         resetFallTracking();
     }
 

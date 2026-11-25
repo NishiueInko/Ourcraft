@@ -1,6 +1,7 @@
 package com.voxelgame.entity.mob;
 
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector3;
 import com.voxelgame.engine.MobSoundEvent;
 import com.voxelgame.engine.MobVisualState;
 import com.voxelgame.engine.World;
@@ -17,14 +18,47 @@ public final class Husk extends Zombie {
     private static final float HUNGER_MIN_SECONDS = 7f;
     private static final float HUNGER_MAX_SECONDS = 14f;
 
+    private final boolean ironSpear;
+    private final Vector3 spearTarget;
+
     private double submergedSeconds;
     private double convertingSeconds;
     private boolean converting;
     private boolean converted;
 
     public Husk(float x, float y, float z) {
+        this(x, y, z, false);
+    }
+
+    public Husk(float x, float y, float z, boolean ironSpear) {
         super(MobType.HUSK, x, y, z, false);
+        this.ironSpear = ironSpear;
+        spearTarget = ironSpear ? new Vector3() : null;
         mobVisualState().setScale(1.06f);
+        if (ironSpear) {
+            mobVisualState().setPose(MobVisualState.Pose.THRUST, 0f);
+        }
+    }
+
+    public boolean hasIronSpear() {
+        return ironSpear;
+    }
+
+    @Override
+    protected void updateMounted(World world, float dt) {
+        if (ironSpear && getMount() instanceof CamelHusk camel && camel.activeDriver() == this) {
+            LivingEntity target = camel.target();
+            if (target != null) {
+                target.copyCenterPosition(spearTarget);
+                lookAt(spearTarget.x, spearTarget.y, spearTarget.z);
+                faceBody(spearTarget.x, spearTarget.z);
+            }
+            mobVisualState().setPose(MobVisualState.Pose.THRUST, camel.spearExtension());
+        }
+    }
+
+    boolean thrustSpear(World world, LivingEntity target, float damage, float knockbackX, float knockbackZ) {
+        return ironSpear && strikeMelee(world, target, damage, knockbackX, knockbackZ);
     }
 
     @Override
@@ -39,6 +73,9 @@ public final class Husk extends Zombie {
 
     @Override
     protected void updateLiving(World world, float dt) {
+        if (ironSpear && !(getMount() instanceof CamelHusk)) {
+            mobVisualState().setPose(MobVisualState.Pose.THRUST, 0f);
+        }
         super.updateLiving(world, dt);
         if (converted) {
             return;

@@ -192,6 +192,7 @@ public final class MobGoals {
         private static final int SEARCH_RADIUS = 7;
         private static final int CELLS_PER_SEARCH = 20;
         private static final float MAX_ROUTE_SECONDS = 5f;
+        private static final float CLOSE_COMBAT_RANGE_SQUARED = 8f * 8f;
         private static final int[] OFFSETS = sortedOffsets();
 
         private final Destination destination = new Destination();
@@ -201,7 +202,7 @@ public final class MobGoals {
         private int nextOffset;
         private float remaining;
         private boolean searching;
-        private boolean sheltered;
+        private final Vector3 combatTarget = new Vector3();
 
         public SunlightShelterGoal(int priority) {
             super(priority, 0);
@@ -231,7 +232,7 @@ public final class MobGoals {
 
         @Override
         public boolean canStart(World world, MobEntity mob) {
-            if (!mob.burnsInSunlight() || mob.getFireTimer() <= 0f || !mob.isSunExposed(world)) {
+            if (!needsShelter(world, mob)) {
                 searching = false;
                 return false;
             }
@@ -278,27 +279,25 @@ public final class MobGoals {
 
         @Override
         public boolean shouldContinue(World world, MobEntity mob) {
-            if (world.worldTime().sunY() <= 0.05f) {
+            return remaining > 0f && !destination.reached(mob) && needsShelter(world, mob);
+        }
+
+        private boolean needsShelter(World world, MobEntity mob) {
+            if (!mob.burnsInSunlight() || mob.getFireTimer() <= 0f || !mob.isSunExposed(world)) {
                 return false;
             }
-            sheltered = mob.inWater() || world.hasWeatherRoof(floor(mob.x()),
-                    mob.y() + mob.getHeight(), floor(mob.z()));
-            return sheltered || (remaining > 0f && !destination.reached(mob)
-                    && mob.getFireTimer() > 0f && mob.isSunExposed(world));
+            LivingEntity target = mob.target();
+            return !(mob instanceof Zombie) || target == null || !target.isAlive()
+                    || distanceSquared(mob, target.copyCenterPosition(combatTarget)) > CLOSE_COMBAT_RANGE_SQUARED;
         }
 
         @Override
         public void start(World world, MobEntity mob) {
             remaining = MAX_ROUTE_SECONDS;
-            sheltered = false;
         }
 
         @Override
         public void tick(World world, MobEntity mob, float dt) {
-            if (sheltered) {
-                mob.stopMoving();
-                return;
-            }
             remaining -= dt;
             destination.move(world, mob, 1.1f);
         }

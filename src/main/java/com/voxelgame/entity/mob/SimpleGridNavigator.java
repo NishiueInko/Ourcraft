@@ -122,7 +122,10 @@ public final class SimpleGridNavigator {
                 for (int blockZ = minZ; blockZ <= maxZ; blockZ++) {
                     byte id = world.getBlock(blockX, y, blockZ);
                     if (id == Block.WATER.getId()) {
-                        top = Math.max(top, y + 0.87f);
+                        // Mặt nước là điểm điều hướng của mob bơi, thú cưỡi cần nền thật
+                        if (!(mob instanceof MountableMob)) {
+                            top = Math.max(top, y + 0.87f);
+                        }
                     } else if (id != Block.AIR.getId() && id != Block.CACTUS.getId() && id != Block.LAVA.getId()) {
                         Block.Bounds bounds = world.getCollisionBounds(blockX, y, blockZ);
                         if (bounds != null && x + radius > blockX + bounds.minX()
@@ -142,11 +145,13 @@ public final class SimpleGridNavigator {
     }
 
     boolean canRise(World world, float x, float y, float z, float rise) {
-        return bodyClear(world, x, y, z, y + mob.getHeight() + rise, true);
+        return bodyClear(world, x, y, z, y + mob.getHeight() + rise, true)
+                && (!(mob instanceof MountableMob mount) || mount.seatsClear(world, x, y, z, rise));
     }
 
     boolean canOccupy(World world, float x, float y, float z) {
-        return bodyClear(world, x, y, z, y + mob.getHeight(), true);
+        return bodyClear(world, x, y, z, y + mob.getHeight(), true)
+                && (!(mob instanceof MountableMob mount) || mount.seatsClear(world, x, y, z, 0f));
     }
 
     boolean avoidsHazards(World world, float x, float y, float z) {

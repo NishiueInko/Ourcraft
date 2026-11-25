@@ -2,6 +2,7 @@ package com.voxelgame.entity;
 
 import com.voxelgame.engine.Texture;
 import com.voxelgame.engine.World;
+import java.util.Random;
 
 public class GrassBlock extends Block {
 
@@ -42,10 +43,37 @@ public class GrassBlock extends Block {
     @Override
 
     public void onNeighborChange(World world, int x, int y, int z) {
-        Block above = fromId(world.getBlock(x, y + 1, z));
-        if (above != SNOW_BLOCK && above.isOpaque() && above.getGeometryType() == GeometryType.FULL_CUBE) {
+        if (!canSurvive(world, x, y, z)) {
             world.setBlock(x, y, z, DIRT.getId());
         }
+    }
+
+    public void randomTick(World world, int x, int y, int z, Random random) {
+        if (!canSurvive(world, x, y, z)) {
+            world.setBlock(x, y, z, DIRT.getId());
+            return;
+        }
+        if (world.worldTime().sunY() <= 0.05f || world.hasWeatherRoof(x, y + 2f, z)) {
+            return;
+        }
+        for (int attempt = 0; attempt < 4; attempt++) {
+            int targetX = x + random.nextInt(3) - 1;
+            int targetY = y + random.nextInt(5) - 3;
+            int targetZ = z + random.nextInt(3) - 1;
+            if (world.getBlock(targetX, targetY, targetZ) == DIRT.getId()
+                    && canSurvive(world, targetX, targetY, targetZ)
+                    && !world.hasWeatherRoof(targetX, targetY + 2f, targetZ)) {
+                world.setBlock(targetX, targetY, targetZ, GRASS.getId());
+            }
+        }
+    }
+
+    private static boolean canSurvive(World world, int x, int y, int z) {
+        Block above = fromId(world.getBlock(x, y + 1, z));
+        if (above == SNOW_LAYER) {
+            return world.getBlockState(x, y + 1, z) == 0;
+        }
+        return !above.isLiquid() && !(above.isOpaque() && above.getGeometryType() == GeometryType.FULL_CUBE);
     }
 
     @Override
