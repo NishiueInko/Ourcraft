@@ -33,10 +33,12 @@ final class TerrainGenerator {
     private static final int SPAWN_HEIGHT = 30;
     private static final int SPAWN_CLEARANCE = 8;
 
-    private static final int NEAR_LAVA = 4;
+    static final int BIOME_MASK = 7;
 
-    static final int RIVER = 8;
-    private static final int LAKE = 16;
+    private static final int NEAR_LAVA = 8;
+
+    static final int RIVER = 16;
+    private static final int LAKE = 32;
 
     private static final Block[] FLOWERS = { Block.DANDELION, Block.POPPY, Block.CORNFLOWER, Block.OXEYE_DAISY };
 
@@ -53,7 +55,13 @@ final class TerrainGenerator {
         if (warpedX < BIOME_WIDTH) {
             return BiomeType.SNOWY_PLAINS;
         }
-        return warpedX < 2 * BIOME_WIDTH ? BiomeType.PLAINS : BiomeType.DESERT;
+        if (warpedX < 2 * BIOME_WIDTH) {
+            return BiomeType.FOREST;
+        }
+        if (warpedX < 3 * BIOME_WIDTH) {
+            return BiomeType.PLAINS;
+        }
+        return warpedX < 4 * BIOME_WIDTH ? BiomeType.FLOWER_FOREST : BiomeType.DESERT;
     }
 
     int getSurfaceY(int x, int z) {
@@ -90,7 +98,7 @@ final class TerrainGenerator {
         float land = TerrainNoise.fractal(seed ^ HEIGHT, x / 212f, z / 212f);
         float erosion = TerrainNoise.perlin(seed ^ EROSION, x / 134f, z / 134f);
         float cold = 1f - smoothBetween(x, BIOME_WIDTH - 225, BIOME_WIDTH + 25);
-        float desert = smoothBetween(x, 2 * BIOME_WIDTH - 65, 2 * BIOME_WIDTH + 130);
+        float desert = smoothBetween(x, 4 * BIOME_WIDTH - 65, 4 * BIOME_WIDTH + 130);
         float relief = 0.21f + 0.29f * land - 0.18f * erosion;
         if (cold > 0f) {
             float ridge = TerrainNoise.ridged(seed ^ RIDGES, (x + erosion * 21f) / 117f, z / 117f);
@@ -206,8 +214,8 @@ final class TerrainGenerator {
 
     private void generateLakes(World world, short[] heights, byte[] biomes, DesertPyramid pyramid) {
         long lakeSeed = seed ^ LAKES;
-        int coldLakeX = CENTER_X - BIOME_WIDTH;
-        int warmLakeX = CENTER_X + BIOME_WIDTH;
+        int coldLakeX = BIOME_WIDTH / 2;
+        int warmLakeX = 4 * BIOME_WIDTH + BIOME_WIDTH / 2;
         int coldLakeZ = CENTER_Z + sampleInt(lakeSeed, coldLakeX, CENTER_Z, 13) - 6;
         int warmLakeZ = CENTER_Z + sampleInt(lakeSeed, warmLakeX, CENTER_Z, 13) - 6;
         placeLandmarkLake(world, heights, biomes, pyramid, coldLakeX, coldLakeZ, BiomeType.SNOWY_PLAINS);
@@ -453,7 +461,7 @@ final class TerrainGenerator {
     }
 
     private static TreeShape treeShape(BiomeType biome, int y, float variety) {
-        if (biome == BiomeType.PLAINS) {
+        if (biome.hasRain()) {
             return variety < 0.19f ? TreeShape.OAK_BUSH : variety < 0.34f ? TreeShape.OLD_OAK : TreeShape.OAK;
         }
         if (y >= 62) {
@@ -668,7 +676,7 @@ final class TerrainGenerator {
                     } else if (roll < 0.029f) {
                         write(world, x, y, z, Block.DEAD_BUSH);
                     }
-                } else if (biome == BiomeType.PLAINS && grassSoil && roll < 0.32f) {
+                } else if (biome.hasRain() && grassSoil && roll < 0.32f) {
                     plantMeadow(world, x, y, z, roll, plantSeed);
                 }
             }
@@ -721,7 +729,7 @@ final class TerrainGenerator {
     }
 
     private static BiomeType biomeAt(byte[] biomes, int x, int z) {
-        return BIOMES[biomes[columnIndex(x, z)] & 3];
+        return BIOMES[biomes[columnIndex(x, z)] & BIOME_MASK];
     }
 
     private static int columnIndex(int x, int z) {

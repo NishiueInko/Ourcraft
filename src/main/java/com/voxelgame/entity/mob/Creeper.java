@@ -81,7 +81,7 @@ public final class Creeper extends MobEntity {
 
     @Override
     protected void playSound(World world, MobSoundEvent event) {
-        if (event != MobSoundEvent.AMBIENT && event != MobSoundEvent.STEP) {
+        if (event != MobSoundEvent.AMBIENT) {
             super.playSound(world, event);
         }
     }

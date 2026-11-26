@@ -68,6 +68,9 @@ public abstract class MountableMob extends MobEntity {
 
     @Override
     public boolean onPlayerInteract(World world, Player player) {
+        if (super.onPlayerInteract(world, player)) {
+            return true;
+        }
         if (!canPlayerMount(world, player)) {
             return false;
         }

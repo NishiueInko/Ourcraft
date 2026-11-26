@@ -1,13 +1,23 @@
 package com.voxelgame.entity.mob;
 
+import com.voxelgame.engine.MobSoundEvent;
 import com.voxelgame.engine.MobVisualState;
 import com.voxelgame.engine.World;
 import com.voxelgame.entity.DamageSource;
 import com.voxelgame.entity.Entity;
+import com.voxelgame.entity.Item;
+import com.voxelgame.entity.ItemEntity;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class Chicken extends MobEntity {
 
     private static final float GLIDE_SPEED = -1.7f;
+
+    private static final float EGG_MIN_SECONDS = 300f;
+    private static final float EGG_MAX_SECONDS = 600f;
+
+    private float eggTimer = randomEggDelay();
 
     public Chicken(float x, float y, float z) {
         super(MobType.CHICKEN, x, y, z);
@@ -20,6 +30,26 @@ public final class Chicken extends MobEntity {
         boolean descending = !isOnGround() && velocity.y < 0f;
         mobVisualState().setPose(descending ? MobVisualState.Pose.FLAP : MobVisualState.Pose.IDLE,
                 descending ? 1f : 0f);
+        if (!isBaby() && isAlive()) {
+            eggTimer -= dt;
+            if (eggTimer <= 0f) {
+                eggTimer = randomEggDelay();
+                world.spawnDroppedItem(new ItemEntity(x(), y() + 0.25f, z(), Item.EGG));
+                playSound(world, MobSoundEvent.AMBIENT);
+            }
+        }
+    }
+
+    private static float randomEggDelay() {
+        return ThreadLocalRandom.current().nextFloat(EGG_MIN_SECONDS, EGG_MAX_SECONDS);
+    }
+
+    public void setEggTimerForTest(float seconds) {
+        eggTimer = seconds;
+    }
+
+    public float eggTimer() {
+        return eggTimer;
     }
 
     @Override

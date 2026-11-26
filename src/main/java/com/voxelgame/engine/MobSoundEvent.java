@@ -27,6 +27,13 @@ public enum MobSoundEvent {
         return assetName;
     }
 
+    public static boolean usesBlockSteps(String mobId) {
+        return switch (mobId) {
+            case "creeper", "enderman", "fox", "witch" -> true;
+            default -> false;
+        };
+    }
+
     public float defaultRange() {
         return defaultRange;
     }

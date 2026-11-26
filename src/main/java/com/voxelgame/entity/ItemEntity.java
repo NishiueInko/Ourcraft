@@ -16,11 +16,9 @@ import java.util.Map;
 
 public class ItemEntity extends Entity {
 
-    // Kích thước cạnh của khối Item thu nhỏ (0.28 block ~ bằng 1/3 kích thước khối thật)
     private static final float ITEM_SCALE = 0.28f;
     private static final float HALF_SIZE = ITEM_SCALE * 0.5f;
 
-    // Các hằng số vật lý của Item rơi
     private static final float ITEM_GRAVITY = -18.0f;
     private static final float PICKUP_DELAY = 0.25f;
     private static final float MAGNET_DISTANCE = 1.85f;
@@ -29,16 +27,15 @@ public class ItemEntity extends Entity {
 
     private final Vector3 pullDirection = new Vector3();
 
-    private final Block block;
+    private final Item item;
     private float age = 0.0f;
     private boolean collected = false;
 
     private final Matrix4 modelMatrix = new Matrix4();
 
-    // Bộ nhớ đệm lưu trữ lưới Mesh dùng chung cho từng loại Block
     private static final Map<Block, Mesh> SHARED_MESHES = new HashMap<>();
+    private static final Map<Item, Mesh> SHARED_ITEM_MESHES = new HashMap<>();
 
-    // Thuộc tính đỉnh của Mesh ItemEntity
     private static final VertexAttributes VERTEX_ATTRIBUTES = new VertexAttributes(
             new VertexAttribute(Usage.Position, 3, "aPos"),
             new VertexAttribute(Usage.TextureCoordinates, 2, "aTexCoord"),
@@ -46,6 +43,10 @@ public class ItemEntity extends Entity {
     );
 
     public ItemEntity(float startX, float startY, float startZ, Block block) {
+        this(startX, startY, startZ, Item.of(block));
+    }
+
+    public ItemEntity(float startX, float startY, float startZ, Item item) {
         this(
                 startX,
                 startY,
@@ -55,16 +56,20 @@ public class ItemEntity extends Entity {
                         3.2f,
                         (float) ((Math.random() - 0.5) * 1.4)
                 ),
-                block
+                item
         );
     }
 
     public ItemEntity(float startX, float startY, float startZ, Vector3 initialVelocity, Block block) {
+        this(startX, startY, startZ, initialVelocity, Item.of(block));
+    }
+
+    public ItemEntity(float startX, float startY, float startZ, Vector3 initialVelocity, Item item) {
         super(startX, startY, startZ, HALF_SIZE, ITEM_SCALE);
         if (initialVelocity != null) {
             this.velocity.set(initialVelocity);
         }
-        this.block = (block != null) ? block : Block.AIR;
+        this.item = (item != null) ? item : Item.NONE;
     }
 
     @Override
@@ -95,9 +100,8 @@ public class ItemEntity extends Entity {
 
             if (age >= PICKUP_DELAY && distSq <= MAGNET_DISTANCE * MAGNET_DISTANCE) {
                 if (distSq <= PICKUP_DISTANCE * PICKUP_DISTANCE) {
-                    if (hotbar.addItem(block, 1)) {
+                    if (hotbar.addItem(item, 1)) {
                         collected = true;
-                        // Chỉ phát tiếng nhặt khi Hotbar đã nhận vật phẩm
                         AudioManager audio = world == null ? null : world.getAudio();
                         if (audio != null) {
                             audio.playEffect(AudioManager.Effect.PICKUP, 0.3f);
@@ -142,19 +146,28 @@ public class ItemEntity extends Entity {
 
     @Override
     public void render(ShaderProgram shader) {
-        if (collected || block == null || block == Block.AIR) {
+        if (collected || item == null || item.isNone()) {
             return;
         }
 
         float bobOffset = (float) Math.sin(age * 3.8f) * 0.07f + 0.08f;
         float rotationDegrees = age * 110.0f;
 
-        modelMatrix.idt()
-                .translate(position.x, position.y + bobOffset, position.z)
-                .rotate(Vector3.Y, rotationDegrees)
-                .scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
-
-        renderBlockMesh(shader, block, modelMatrix);
+        if (item.isBlock()) {
+            modelMatrix.idt()
+                    .translate(position.x, position.y + bobOffset, position.z)
+                    .rotate(Vector3.Y, rotationDegrees)
+                    .scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
+            renderBlockMesh(shader, item.getBlock(), modelMatrix);
+        } else {
+            float scale = item.isCubeItem() ? ITEM_SCALE : 0.40f;
+            modelMatrix.idt()
+                    .translate(position.x, position.y + bobOffset, position.z)
+                    .rotate(Vector3.Y, rotationDegrees)
+                    .scale(scale, scale, scale);
+            shader.setUniformMatrix4f("uModel", modelMatrix);
+            getOrCreateItemMesh(item).render(shader.getGdxShader(), GL20.GL_TRIANGLES);
+        }
     }
 
     public static void renderBlockMesh(ShaderProgram shader, Block block, Matrix4 model) {
@@ -167,19 +180,35 @@ public class ItemEntity extends Entity {
     }
 
     public Block collectForMob() {
-        if (collected || block == Block.AIR) {
+        if (collected || !item.isBlock()) {
             return null;
         }
         collected = true;
-        return block;
+        return item.getBlock();
+    }
+
+    public Item collectItemForMob() {
+        if (collected || item.isNone()) {
+            return null;
+        }
+        collected = true;
+        return item;
+    }
+
+    public Item getItem() {
+        return item;
+    }
+
+    public boolean isStandaloneItem() {
+        return !item.isNone() && !item.isBlock();
     }
 
     public Block getBlock() {
-        return block;
+        return item.getBlock();
     }
 
     public Block getBlockType() {
-        return block;
+        return item.getBlock();
     }
 
     private static Mesh getOrCreateMesh(Block type) {
@@ -191,44 +220,7 @@ public class ItemEntity extends Entity {
             float[] botUV = t.getFaceUV(Block.Face.BOTTOM);
             float[] sideUV = t.getFaceUV(Block.Face.NORTH);
 
-            float[] vertices = new float[216];
-            int idx = 0;
-
-            idx = putFace(vertices, idx,
-                    -0.5f,  0.5f,  0.5f, topUV[0], topUV[3],
-                     0.5f,  0.5f,  0.5f, topUV[2], topUV[3],
-                     0.5f,  0.5f, -0.5f, topUV[2], topUV[1],
-                    -0.5f,  0.5f, -0.5f, topUV[0], topUV[1], 1.0f);
-
-            idx = putFace(vertices, idx,
-                    -0.5f, -0.5f, -0.5f, botUV[0], botUV[3],
-                     0.5f, -0.5f, -0.5f, botUV[2], botUV[3],
-                     0.5f, -0.5f,  0.5f, botUV[2], botUV[1],
-                    -0.5f, -0.5f,  0.5f, botUV[0], botUV[1], 0.55f);
-
-            idx = putFace(vertices, idx,
-                    -0.5f, -0.5f,  0.5f, sideUV[0], sideUV[3],
-                     0.5f, -0.5f,  0.5f, sideUV[2], sideUV[3],
-                     0.5f,  0.5f,  0.5f, sideUV[2], sideUV[1],
-                    -0.5f,  0.5f,  0.5f, sideUV[0], sideUV[1], 0.85f);
-
-            idx = putFace(vertices, idx,
-                     0.5f, -0.5f, -0.5f, sideUV[0], sideUV[3],
-                    -0.5f, -0.5f, -0.5f, sideUV[2], sideUV[3],
-                    -0.5f,  0.5f, -0.5f, sideUV[2], sideUV[1],
-                     0.5f,  0.5f, -0.5f, sideUV[0], sideUV[1], 0.85f);
-
-            idx = putFace(vertices, idx,
-                     0.5f, -0.5f,  0.5f, sideUV[0], sideUV[3],
-                     0.5f, -0.5f, -0.5f, sideUV[2], sideUV[3],
-                     0.5f,  0.5f, -0.5f, sideUV[2], sideUV[1],
-                     0.5f,  0.5f,  0.5f, sideUV[0], sideUV[1], 0.72f);
-
-            putFace(vertices, idx,
-                    -0.5f, -0.5f, -0.5f, sideUV[0], sideUV[3],
-                    -0.5f, -0.5f,  0.5f, sideUV[2], sideUV[3],
-                    -0.5f,  0.5f,  0.5f, sideUV[2], sideUV[1],
-                    -0.5f,  0.5f, -0.5f, sideUV[0], sideUV[1], 0.72f);
+            float[] vertices = createCubeVertices(topUV, botUV, sideUV);
 
             // Giữ mặt cắt của cactus và chiều cao mặc định của một lớp tuyết
             Block.Bounds shape = t.getSelectionBounds(0);
@@ -243,6 +235,76 @@ public class ItemEntity extends Entity {
             mesh.setVertices(vertices);
             return mesh;
         });
+    }
+
+    private static Mesh getOrCreateItemMesh(Item standaloneItem) {
+        return SHARED_ITEM_MESHES.computeIfAbsent(standaloneItem, t -> {
+            float[] uv = t.getTileUV();
+            if (t.isCubeItem()) {
+                float[] vertices = createCubeVertices(uv, uv, uv);
+                Mesh mesh = new Mesh(true, 36, 0, VERTEX_ATTRIBUTES);
+                mesh.setVertices(vertices);
+                return mesh;
+            }
+            // Vật phẩm phẳng: hai mặt trước sau để nhìn rõ ở mọi góc xoay
+            float[] vertices = new float[12 * 6];
+            int idx = putFace(vertices, 0,
+                    -0.5f, -0.5f, 0.0f, uv[0], uv[3],
+                     0.5f, -0.5f, 0.0f, uv[2], uv[3],
+                     0.5f,  0.5f, 0.0f, uv[2], uv[1],
+                    -0.5f,  0.5f, 0.0f, uv[0], uv[1], 0.95f);
+            putFace(vertices, idx,
+                     0.5f, -0.5f, 0.0f, uv[0], uv[3],
+                    -0.5f, -0.5f, 0.0f, uv[2], uv[3],
+                    -0.5f,  0.5f, 0.0f, uv[2], uv[1],
+                     0.5f,  0.5f, 0.0f, uv[0], uv[1], 0.85f);
+            Mesh mesh = new Mesh(true, 12, 0, VERTEX_ATTRIBUTES);
+            mesh.setVertices(vertices);
+            return mesh;
+        });
+    }
+
+    private static float[] createCubeVertices(float[] topUV, float[] botUV, float[] sideUV) {
+        float[] vertices = new float[216];
+        int idx = 0;
+
+        idx = putFace(vertices, idx,
+                -0.5f,  0.5f,  0.5f, topUV[0], topUV[3],
+                 0.5f,  0.5f,  0.5f, topUV[2], topUV[3],
+                 0.5f,  0.5f, -0.5f, topUV[2], topUV[1],
+                -0.5f,  0.5f, -0.5f, topUV[0], topUV[1], 1.0f);
+
+        idx = putFace(vertices, idx,
+                -0.5f, -0.5f, -0.5f, botUV[0], botUV[3],
+                 0.5f, -0.5f, -0.5f, botUV[2], botUV[3],
+                 0.5f, -0.5f,  0.5f, botUV[2], botUV[1],
+                -0.5f, -0.5f,  0.5f, botUV[0], botUV[1], 0.55f);
+
+        idx = putFace(vertices, idx,
+                -0.5f, -0.5f,  0.5f, sideUV[0], sideUV[3],
+                 0.5f, -0.5f,  0.5f, sideUV[2], sideUV[3],
+                 0.5f,  0.5f,  0.5f, sideUV[2], sideUV[1],
+                -0.5f,  0.5f,  0.5f, sideUV[0], sideUV[1], 0.85f);
+
+        idx = putFace(vertices, idx,
+                 0.5f, -0.5f, -0.5f, sideUV[0], sideUV[3],
+                -0.5f, -0.5f, -0.5f, sideUV[2], sideUV[3],
+                -0.5f,  0.5f, -0.5f, sideUV[2], sideUV[1],
+                 0.5f,  0.5f, -0.5f, sideUV[0], sideUV[1], 0.85f);
+
+        idx = putFace(vertices, idx,
+                 0.5f, -0.5f,  0.5f, sideUV[0], sideUV[3],
+                 0.5f, -0.5f, -0.5f, sideUV[2], sideUV[3],
+                 0.5f,  0.5f, -0.5f, sideUV[2], sideUV[1],
+                 0.5f,  0.5f,  0.5f, sideUV[0], sideUV[1], 0.72f);
+
+        putFace(vertices, idx,
+                -0.5f, -0.5f, -0.5f, sideUV[0], sideUV[3],
+                -0.5f, -0.5f,  0.5f, sideUV[2], sideUV[3],
+                -0.5f,  0.5f,  0.5f, sideUV[2], sideUV[1],
+                -0.5f,  0.5f, -0.5f, sideUV[0], sideUV[1], 0.72f);
+
+        return vertices;
     }
 
     private static Mesh createPlantMesh(Block block) {
@@ -297,5 +359,11 @@ public class ItemEntity extends Entity {
             }
         }
         SHARED_MESHES.clear();
+        for (Mesh mesh : SHARED_ITEM_MESHES.values()) {
+            if (mesh != null) {
+                mesh.dispose();
+            }
+        }
+        SHARED_ITEM_MESHES.clear();
     }
 }

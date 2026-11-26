@@ -19,11 +19,11 @@ record DesertPyramid(int centerX, int centerZ, int baseY) {
 
     private static final int SITE_STEP = 13;
 
-    private static final int BIOME_AND_RIVER_MASK = 0x0B;
+    private static final int BIOME_AND_RIVER_MASK = TerrainGenerator.BIOME_MASK | TerrainGenerator.RIVER;
 
     static DesertPyramid select(short[] heights, byte[] biomes) {
         int desert = BiomeType.DESERT.ordinal();
-        int boundary = 2 * BIOME_WIDTH;
+        int boundary = 4 * BIOME_WIDTH;
         int bestScore = Integer.MAX_VALUE;
         DesertPyramid best = null;
         for (int x = boundary - 96; x < WORLD_SIZE_X - SITE_RADIUS; x += SITE_STEP) {

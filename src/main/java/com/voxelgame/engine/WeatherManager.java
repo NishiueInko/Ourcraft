@@ -10,13 +10,16 @@ public final class WeatherManager {
 
     private static final float FADE_SECONDS = 5f;
 
-    private static final int ACCUMULATION_RADIUS = 12;
+    static final int CLEAR_MIN_SECONDS = 600;
+    static final int CLEAR_MAX_SECONDS = 9_000;
+
+    static final int PRECIP_MIN_SECONDS = 600;
+    static final int PRECIP_MAX_SECONDS = 1_200;
+
     private final Random cycleRandom;
-    private final Random snowRandom;
     private boolean precipitation;
     private float remaining;
     private float strength;
-    private float accumulationTime;
     private float skyStrength;
     private float rainGain;
     private float shelter = 1f;
@@ -25,12 +28,13 @@ public final class WeatherManager {
 
     public WeatherManager(long seed) {
         cycleRandom = new Random(seed);
-        snowRandom = new Random(seed ^ 0x5F24E6A9L);
         scheduleNext();
     }
 
     private void scheduleNext() {
-        remaining = precipitation ? 60 + cycleRandom.nextInt(121) : 180 + cycleRandom.nextInt(241);
+        remaining = precipitation
+                ? PRECIP_MIN_SECONDS + cycleRandom.nextInt(PRECIP_MAX_SECONDS - PRECIP_MIN_SECONDS + 1)
+                : CLEAR_MIN_SECONDS + cycleRandom.nextInt(CLEAR_MAX_SECONDS - CLEAR_MIN_SECONDS + 1);
     }
 
     public void toggle() {
@@ -58,24 +62,17 @@ public final class WeatherManager {
         int x = MathUtils.floor(eye.x);
         int z = MathUtils.floor(eye.z);
         biome = world.getBiome(x, z);
-        skyStrength = approach(skyStrength, biome == BiomeType.DESERT ? 0f : strength, seconds * 0.6f);
-        rainGain = approach(rainGain, biome == BiomeType.PLAINS ? strength : 0f, seconds * 0.65f);
+        skyStrength = approach(skyStrength, biome.isDry() ? 0f : strength, seconds * 0.6f);
+        rainGain = approach(rainGain, biome.hasRain() ? strength : 0f, seconds * 0.65f);
         shelter = approach(shelter, world.hasWeatherRoof(x, eye.y, z) ? 0.4f : 1f, seconds * 1.5f);
-
-        accumulationTime += seconds;
-        if (accumulationTime >= 0.35f) {
-            accumulationTime = 0f;
-            if (strength > 0.5f) {
-                int span = ACCUMULATION_RADIUS * 2 + 1;
-                int sampleX = x + snowRandom.nextInt(span) - ACCUMULATION_RADIUS;
-                int sampleZ = z + snowRandom.nextInt(span) - ACCUMULATION_RADIUS;
-                world.accumulateSnow(sampleX, sampleZ, player, snowRandom.nextInt(12) == 0);
-            }
-        }
     }
 
     private static float approach(float current, float target, float step) {
         return current < target ? Math.min(target, current + step) : Math.max(target, current - step);
+    }
+
+    float remainingSeconds() {
+        return remaining;
     }
 
     public float strength() {
@@ -95,10 +92,10 @@ public final class WeatherManager {
     }
 
     public String label() {
-        if (strength <= 0f || biome == BiomeType.DESERT) {
+        if (strength <= 0f || biome.isDry()) {
             return "CLEAR";
         }
-        return biome == BiomeType.PLAINS ? "RAIN" : "SNOW";
+        return biome.hasRain() ? "RAIN" : "SNOW";
     }
 
     public double animationSeconds() {

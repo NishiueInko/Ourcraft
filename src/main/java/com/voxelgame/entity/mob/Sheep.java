@@ -1,8 +1,14 @@
 package com.voxelgame.entity.mob;
 
+import com.voxelgame.engine.AudioManager;
+import com.voxelgame.engine.MobSoundEvent;
 import com.voxelgame.engine.MobVisualState;
 import com.voxelgame.engine.World;
 import com.voxelgame.entity.Block;
+import com.voxelgame.entity.Hotbar;
+import com.voxelgame.entity.Item;
+import com.voxelgame.entity.ItemEntity;
+import com.voxelgame.entity.Player;
 
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
@@ -10,17 +16,23 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class Sheep extends MobEntity {
 
     public enum WoolColor {
-        WHITE(0xffffff, 81_836), LIGHT_GRAY(0xb5b7ad, 86_836), GRAY(0x575953, 91_836),
-        BLACK(0x26252a, 96_836), BROWN(0x85543a, 99_836), PINK(0xed96af, 100_000);
+        WHITE(0xffffff, 81_836, Item.WHITE_WOOL),
+        LIGHT_GRAY(0xb5b7ad, 86_836, Item.LIGHT_GRAY_WOOL),
+        GRAY(0x575953, 91_836, Item.GRAY_WOOL),
+        BLACK(0x26252a, 96_836, Item.BLACK_WOOL),
+        BROWN(0x85543a, 99_836, Item.BROWN_WOOL),
+        PINK(0xed96af, 100_000, Item.PINK_WOOL);
 
         private static final WoolColor[] COLORS = values();
         private static final int TOTAL_ROLLS = 100_000;
         private final int rgb;
         private final int upperBound;
+        private final Item woolItem;
 
-        WoolColor(int rgb, int upperBound) {
+        WoolColor(int rgb, int upperBound, Item woolItem) {
             this.rgb = rgb;
             this.upperBound = upperBound;
+            this.woolItem = woolItem;
         }
 
         public static WoolColor fromRoll(int roll) {
@@ -36,9 +48,12 @@ public final class Sheep extends MobEntity {
         }
 
         public int rgb() { return rgb; }
+
+        public Item woolItem() { return woolItem; }
     }
 
     private final WoolColor woolColor;
+    private boolean sheared;
 
     public Sheep(float x, float y, float z) {
         this(x, y, z, WoolColor.fromRoll(ThreadLocalRandom.current().nextInt(WoolColor.TOTAL_ROLLS)));
@@ -53,6 +68,50 @@ public final class Sheep extends MobEntity {
     }
 
     public WoolColor woolColor() { return woolColor; }
+
+    public boolean isSheared() { return sheared; }
+
+    @Override
+    public boolean onPlayerInteract(World world, Player player) {
+        if (super.onPlayerInteract(world, player)) {
+            return true;
+        }
+        if (!isAlive() || isBaby() || sheared || player == null || !player.isAlive()) {
+            return false;
+        }
+        Hotbar hotbar = player.getHotbar();
+        if (hotbar != null && hotbar.getSelectedItem() == Item.SHEARS && hotbar.getSelectedCount() > 0) {
+            shear(world);
+            return true;
+        }
+        return false;
+    }
+
+    public void shear(World world) {
+        if (sheared) {
+            return;
+        }
+        sheared = true;
+        mobVisualState().setSheepSheared(true);
+        if (world != null) {
+            int count = ThreadLocalRandom.current().nextInt(1, 4);
+            for (int i = 0; i < count; i++) {
+                world.spawnDroppedItem(new ItemEntity(x(), y() + 0.5f, z(), woolColor.woolItem()));
+            }
+            AudioManager audio = world.getAudio();
+            if (audio != null) {
+                audio.playEffect(AudioManager.Effect.CLICK, 0.45f);
+            }
+            playSound(world, MobSoundEvent.AMBIENT);
+        }
+    }
+
+    public void regrowWool() {
+        if (sheared) {
+            sheared = false;
+            mobVisualState().setSheepSheared(false);
+        }
+    }
 
     private static final class GrazeGoal implements MobGoal {
 
@@ -116,6 +175,9 @@ public final class Sheep extends MobEntity {
                     && world.getBlock(foodX, foodY, foodZ) == food.getId()) {
                 Block replacement = food == Block.SHORT_GRASS ? Block.AIR : Block.DIRT;
                 world.setBlock(foodX, foodY, foodZ, replacement.getId());
+                if (sheep instanceof Sheep actualSheep) {
+                    actualSheep.regrowWool();
+                }
             }
         }
 

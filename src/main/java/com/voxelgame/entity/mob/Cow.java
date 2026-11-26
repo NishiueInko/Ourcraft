@@ -1,7 +1,12 @@
 package com.voxelgame.entity.mob;
 
+import com.voxelgame.engine.AudioManager;
 import com.voxelgame.engine.World;
 import com.voxelgame.entity.Entity;
+import com.voxelgame.entity.Hotbar;
+import com.voxelgame.entity.Item;
+import com.voxelgame.entity.ItemEntity;
+import com.voxelgame.entity.Player;
 
 public final class Cow extends MobEntity {
 
@@ -9,6 +14,29 @@ public final class Cow extends MobEntity {
         super(MobType.COW, x, y, z);
         setMoveSpeed(2f);
         goals().add(new HerdGoal());
+    }
+
+    @Override
+    public boolean onPlayerInteract(World world, Player player) {
+        if (super.onPlayerInteract(world, player)) {
+            return true;
+        }
+        if (!isAlive() || isBaby() || player == null || !player.isAlive()) {
+            return false;
+        }
+        Hotbar hotbar = player.getHotbar();
+        if (hotbar != null && hotbar.getSelectedItem() == Item.BUCKET && hotbar.getSelectedCount() > 0) {
+            hotbar.consumeSelectedItemStack();
+            if (!hotbar.addItem(Item.MILK_BUCKET, 1) && world != null) {
+                world.spawnDroppedItem(new ItemEntity(x(), y() + 0.6f, z(), Item.MILK_BUCKET));
+            }
+            AudioManager audio = world == null ? null : world.getAudio();
+            if (audio != null) {
+                audio.playEffect(AudioManager.Effect.PICKUP, 0.35f);
+            }
+            return true;
+        }
+        return false;
     }
 
     private static final class HerdGoal implements MobGoal {

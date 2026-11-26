@@ -16,6 +16,8 @@ public final class MobVisualState {
     private MobAppearance.HorseMarkings horseMarkings;
     private Pose pose = Pose.IDLE;
     private float poseAmount;
+
+    private float bowAim;
     private float bodyYaw;
     private float bodyPitch;
     private float headYaw;
@@ -26,6 +28,7 @@ public final class MobVisualState {
     private float scale = 1f;
     private float fuseProgress;
     private int sheepWoolColor = 0xffffff;
+    private boolean sheepSheared;
     private Block heldBlock;
 
     public MobVisualState(MobAppearance appearance) {
@@ -80,6 +83,10 @@ public final class MobVisualState {
 
     public int sheepWoolColor() { return sheepWoolColor; }
 
+    public void setSheepSheared(boolean sheared) { sheepSheared = sheared; }
+
+    public boolean isSheepSheared() { return sheepSheared; }
+
     public Block heldBlock() { return heldBlock; }
 
     public MobAppearance appearance() { return appearance; }
@@ -89,6 +96,13 @@ public final class MobVisualState {
     public Pose pose() { return pose; }
 
     public float poseAmount() { return poseAmount; }
+
+    public void updateBowAim(float dt) {
+        float target = pose == Pose.AIM_BOW ? 1f : 0f;
+        bowAim += MathUtils.clamp(target - bowAim, -dt / 0.15f, dt / 0.15f);
+    }
+
+    public float bowAim() { return bowAim; }
 
     public float bodyYaw() { return bodyYaw; }
 

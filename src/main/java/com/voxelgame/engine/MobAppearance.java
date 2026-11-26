@@ -80,6 +80,17 @@ public enum MobAppearance {
         return model;
     }
 
+    float heightScale() {
+        return 1f;
+    }
+
+    float modelScale() {
+        return switch (this) {
+            case RABBIT_GOLD, RABBIT_WHITE, RABBIT_WHITE_SPLOTCHED -> 0.6f;
+            default -> 1f;
+        };
+    }
+
     public MobTextureKey texture() {
         return texture;
     }

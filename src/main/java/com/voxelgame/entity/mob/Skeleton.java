@@ -12,7 +12,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class Skeleton extends RangedMob {
 
     private static final float RANGE = 16f;
-    private static final float DRAW_SECONDS = 0.55f;
+    private static final float DRAW_SECONDS = 1f;
     private static final float ARROW_SPEED = 19f;
 
     private static final float RETREAT_DISTANCE_SQUARED = 4f * 4f;
@@ -60,7 +60,7 @@ public class Skeleton extends RangedMob {
 
     @Override
     void applyAimPose(float progress) {
-        mobVisualState().setPose(progress > 0f ? MobVisualState.Pose.AIM_BOW : MobVisualState.Pose.IDLE, progress);
+        mobVisualState().setPose(MobVisualState.Pose.AIM_BOW, progress);
     }
 
     @Override
