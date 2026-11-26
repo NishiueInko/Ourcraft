@@ -34,6 +34,7 @@ public class MobEntity extends LivingEntity implements MobVisual {
     private static final float NEUTRAL_ANGER_SECONDS = 15f;
     private static final float STEP_SOUND_SPACING = 0.9f;
 
+    private static final float BABY_DIMENSIONS_SCALE = 0.5f;
     private static final float BABY_SCALE = 0.6f;
     private static final float BABY_PITCH = 1.5f;
 
@@ -618,11 +619,18 @@ public class MobEntity extends LivingEntity implements MobVisual {
 
     public final float angerTimer() { return angerTimer; }
 
+    protected float adultVisualScale() { return 1f; }
+
+    protected float babyVisualScale() { return BABY_SCALE * adultVisualScale(); }
+
     public final boolean isBaby() { return baby; }
 
     public final void setBaby(boolean baby) {
         this.baby = baby;
-        visual.setScale(baby ? BABY_SCALE : 1f);
+        float dimensionScale = baby ? BABY_DIMENSIONS_SCALE : 1f;
+        halfWidth = type.width() * 0.5f * dimensionScale;
+        height = type.height() * dimensionScale;
+        visual.setScale(baby ? babyVisualScale() : adultVisualScale());
     }
 
     public final void setPersistent(boolean persistent) { this.persistent = persistent; }

@@ -120,16 +120,20 @@ public class World implements Disposable {
     private final int spawnY;
 
     public World() {
-        this(true);
+        this(true, null);
     }
 
     static World empty() {
-        return new World(false);
+        return new World(false, null);
     }
 
-    private World(boolean generate) {
+    static World emptyWithPyramid(DesertPyramid pyramid) {
+        return new World(false, pyramid);
+    }
+
+    private World(boolean generate, DesertPyramid testPyramid) {
         if (!generate) {
-            desertPyramid = null;
+            desertPyramid = testPyramid;
             spawnY = 1;
             return;
         }

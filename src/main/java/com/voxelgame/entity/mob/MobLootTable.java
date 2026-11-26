@@ -15,7 +15,6 @@ public final class MobLootTable {
             Item.GLASS_BOTTLE,
             Item.GLOWSTONE_DUST,
             Item.GUNPOWDER,
-            Item.REDSTONE,
             Item.SPIDER_EYE,
             Item.SUGAR,
             Item.STICK
@@ -138,6 +137,8 @@ public final class MobLootTable {
             }
             case ENDERMAN -> spawnDrops(world, mob, Item.ENDER_PEARL, random.nextInt(2));
             case WITCH -> {
+                // Chuẩn Minecraft Java 1.21+
+                spawnDrops(world, mob, Item.REDSTONE, random.nextInt(4, 9));
                 int rolls = random.nextInt(1, 4);
                 for (int i = 0; i < rolls; i++) {
                     Item chosen = WITCH_DROPS[random.nextInt(WITCH_DROPS.length)];

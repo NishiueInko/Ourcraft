@@ -21,7 +21,10 @@ public final class Enderman extends MobEntity {
     private static final int TELEPORT_RADIUS = 32;
     private static final int TELEPORT_ATTEMPTS = 24;
     private static final int NEAR_FALLBACK_RADIUS = 4;
-    private static final int BLOCK_ATTEMPTS = 8;
+
+    public static final float BLOCK_CHECK_INTERVAL = 0.10f;
+    public static final int PICKUP_CHANCE_DIVISOR = 20;
+    public static final int PLACE_CHANCE_DIVISOR = 2000;
 
     private final Vector3 eye = new Vector3();
     private final Vector3 direction = new Vector3();
@@ -31,7 +34,7 @@ public final class Enderman extends MobEntity {
     private float gazeDelay;
     private float wetDelay;
     private float combatTeleportDelay = 2.8f;
-    private float blockDelay = ThreadLocalRandom.current().nextFloat(6f, 14f);
+    private float blockDelay = BLOCK_CHECK_INTERVAL;
     private Block heldBlock = Block.AIR;
 
     public Enderman(float x, float y, float z) {
@@ -80,8 +83,8 @@ public final class Enderman extends MobEntity {
             mobVisualState().setPose(MobVisualState.Pose.IDLE, 0f);
             setMoveSpeed(3f);
             blockDelay -= dt;
-            if (blockDelay <= 0f) {
-                blockDelay = ThreadLocalRandom.current().nextFloat(6f, 14f);
+            if (blockDelay <= 0.0001f) {
+                blockDelay = BLOCK_CHECK_INTERVAL;
                 moveNaturalBlock(world);
             }
         }
@@ -204,31 +207,38 @@ public final class Enderman extends MobEntity {
 
     private void moveNaturalBlock(World world) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
+        if (heldBlock == Block.AIR) {
+            if (random.nextInt(PICKUP_CHANCE_DIVISOR) != 0) {
+                return;
+            }
+        } else if (random.nextInt(PLACE_CHANCE_DIVISOR) != 0) {
+            return;
+        }
         int bx = MathUtils.floor(x());
         int by = MathUtils.floor(y());
         int bz = MathUtils.floor(z());
-        for (int i = 0; i < BLOCK_ATTEMPTS; i++) {
-            int tx = bx + random.nextInt(-3, 4);
-            int ty = by + random.nextInt(-1, 2);
-            int tz = bz + random.nextInt(-3, 4);
-            if (tx == bx && tz == bz || !world.isInsideWorld(tx, ty, tz)) {
-                continue;
-            }
-            Block block = Block.fromId(world.getBlock(tx, ty, tz));
-            if (heldBlock == Block.AIR) {
-                if (canCarry(block)) {
-                    heldBlock = block;
-                    mobVisualState().setHeldBlock(heldBlock);
-                    world.setBlock(tx, ty, tz, Block.AIR.getId());
-                    return;
-                }
-            } else if (block == Block.AIR && world.isSolidBlock(tx, ty - 1, tz)
-                    && !intersectsBlock(tx, ty, tz) && world.tryPlaceBlock(tx, ty, tz, heldBlock, world.getPlayer())) {
-                heldBlock = Block.AIR;
-                mobVisualState().setHeldBlock(null);
-                return;
-            }
+        int tx = bx + random.nextInt(-2, 3);
+        int ty = by + random.nextInt(-1, 2);
+        int tz = bz + random.nextInt(-2, 3);
+        if ((tx == bx && tz == bz) || !world.isInsideWorld(tx, ty, tz)) {
+            return;
         }
+        Block block = Block.fromId(world.getBlock(tx, ty, tz));
+        if (heldBlock == Block.AIR) {
+            if (canCarry(block)) {
+                heldBlock = block;
+                mobVisualState().setHeldBlock(heldBlock);
+                world.setBlock(tx, ty, tz, Block.AIR.getId());
+            }
+        } else if (block == Block.AIR && world.isSolidBlock(tx, ty - 1, tz)
+                && !intersectsBlock(tx, ty, tz) && world.tryPlaceBlock(tx, ty, tz, heldBlock, world.getPlayer())) {
+            heldBlock = Block.AIR;
+            mobVisualState().setHeldBlock(null);
+        }
+    }
+
+    public Block heldBlock() {
+        return heldBlock;
     }
 
     Block takeHeldBlockForLoot() {

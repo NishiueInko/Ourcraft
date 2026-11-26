@@ -13,8 +13,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public abstract class MountableMob extends MobEntity {
 
-    private static final int MAX_TEMPER = 100;
-    private static final int TEMPER_PER_ATTEMPT = 25;
+    public static final int MAX_TEMPER = 100;
+    public static final int TEMPER_PER_ATTEMPT = 5;
     private static final float CHARGE_SECONDS = 0.9f;
 
     private static final float GRAVITY_MAGNITUDE = 26f;
@@ -245,11 +245,11 @@ public abstract class MountableMob extends MobEntity {
             mobVisualState().setPose(rear > 0f ? MobVisualState.Pose.REAR : MobVisualState.Pose.IDLE, rear);
             return;
         }
-        if (temper + TEMPER_PER_ATTEMPT >= MAX_TEMPER) {
+        if (ThreadLocalRandom.current().nextInt(MAX_TEMPER) < temper) {
             tame();
             mobVisualState().setPose(MobVisualState.Pose.IDLE, 0f);
         } else if (tryDismount(world, driver)) {
-            temper += TEMPER_PER_ATTEMPT;
+            temper = Math.min(MAX_TEMPER, temper + TEMPER_PER_ATTEMPT);
         } else {
             tamingTimeLeft = 0.25f;
         }

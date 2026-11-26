@@ -13,6 +13,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class Husk extends Zombie {
 
+    private static final float ADULT_VISUAL_SCALE = 1.06f;
+
     private static final double SUBMERGE_SECONDS = 30d;
     private static final double CONVERSION_SECONDS = 15d;
     private static final float HUNGER_MIN_SECONDS = 7f;
@@ -27,17 +29,25 @@ public final class Husk extends Zombie {
     private boolean converted;
 
     public Husk(float x, float y, float z) {
-        this(x, y, z, false);
+        this(x, y, z, false, rollsBaby());
     }
 
     public Husk(float x, float y, float z, boolean ironSpear) {
-        super(MobType.HUSK, x, y, z, false);
+        this(x, y, z, ironSpear, false);
+    }
+
+    public Husk(float x, float y, float z, boolean ironSpear, boolean baby) {
+        super(MobType.HUSK, x, y, z, baby);
         this.ironSpear = ironSpear;
         spearTarget = ironSpear ? new Vector3() : null;
-        mobVisualState().setScale(1.06f);
         if (ironSpear) {
             mobVisualState().setPose(MobVisualState.Pose.THRUST, 0f);
         }
+    }
+
+    @Override
+    protected float adultVisualScale() {
+        return ADULT_VISUAL_SCALE;
     }
 
     public boolean hasIronSpear() {
@@ -97,7 +107,7 @@ public final class Husk extends Zombie {
         }
         converted = true;
         playSound(world, MobSoundEvent.HUSK_CONVERT);
-        world.replaceLivingEntity(this, new Zombie(x(), y(), z(), false));
+        world.replaceLivingEntity(this, new Zombie(x(), y(), z(), isBaby()));
     }
 
     private boolean headUnderwater(World world) {

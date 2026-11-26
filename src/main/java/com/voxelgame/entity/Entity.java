@@ -19,7 +19,7 @@ public abstract class Entity {
     protected final Vector3 velocity;
 
     // Một nửa chiều rộng (bán kính ngang) và toàn bộ chiều cao của hộp va chạm AABB
-    protected final float halfWidth;
+    protected float halfWidth;
 
     protected float height;
 
