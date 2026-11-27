@@ -25,18 +25,17 @@ public class Chunk implements Disposable {
     public static final int SIZE = 16;
     private static final float HALF_SIZE = SIZE / 2.0f;
 
-    // Thứ tự thuộc tính mỗi đỉnh: x, y, z, u, v, hệ số ánh sáng, màu đỉnh đóng gói (aColor)
+    // Thứ tự thuộc tính mỗi đỉnh: x, y, z, u, v, hệ số ánh sáng, màu đỉnh đóng gói
     public static final int FLOATS_PER_VERTEX = 7;
 
-    public static final int SHADE_OFFSET = 5;
+    static final int SHADE_OFFSET = 5;
 
-    public static final int COLOR_OFFSET = 6;
+    static final int COLOR_OFFSET = 6;
     private static final VertexAttributes VERTEX_ATTRIBUTES = new VertexAttributes(
             new VertexAttribute(Usage.Position, 3, "aPos"),
             new VertexAttribute(Usage.TextureCoordinates, 2, "aTexCoord"),
             new VertexAttribute(Usage.Generic, 1, "aShade"),
-            new VertexAttribute(Usage.ColorPacked, 4, "aColor")
-    );
+            new VertexAttribute(Usage.ColorPacked, 4, "aColor"));
 
     // Tọa độ UV và giá trị enum được tính một lần cho tất cả lần dựng
     private static final float[][] TILE_UVS = createTileUvs();
@@ -108,9 +107,10 @@ public class Chunk implements Disposable {
         return contains(x, y, z) ? blocks[blockIndex(x, y, z)] : Block.AIR.getId();
     }
 
-    public int getStateLocal(int x, int y, int z) {
+    int getStateLocal(int x, int y, int z) {
         return metadata != null && contains(x, y, z)
-                ? Byte.toUnsignedInt(metadata[blockIndex(x, y, z)]) : 0;
+                ? Byte.toUnsignedInt(metadata[blockIndex(x, y, z)])
+                : 0;
     }
 
     int getSkyLightLocal(int x, int y, int z) {
@@ -193,11 +193,11 @@ public class Chunk implements Disposable {
         return false;
     }
 
-    public boolean setBlockLocal(int x, int y, int z, byte blockId) {
+    boolean setBlockLocal(int x, int y, int z, byte blockId) {
         return setBlockLocal(x, y, z, blockId, 0);
     }
 
-    public boolean setBlockLocal(int x, int y, int z, byte blockId, int state) {
+    boolean setBlockLocal(int x, int y, int z, byte blockId, int state) {
         int index = blockIndex(x, y, z);
         byte previous = blocks[index];
         byte nextState = blockId == 0 ? 0 : (byte) state;
@@ -235,11 +235,11 @@ public class Chunk implements Disposable {
         dirty = true;
     }
 
-    public boolean isEmpty() {
+    boolean isEmpty() {
         return blockCount == 0;
     }
 
-    public boolean intersectsFrustum(Frustum frustum) {
+    boolean intersectsFrustum(Frustum frustum) {
         for (Plane plane : frustum.planes) {
             Vector3 normal = plane.normal;
             int x = normal.x >= 0f ? baseWorldX + SIZE : baseWorldX;
@@ -283,7 +283,7 @@ public class Chunk implements Disposable {
         markDirty();
     }
 
-    public boolean isDirty() {
+    boolean isDirty() {
         return dirty;
     }
 
@@ -298,7 +298,7 @@ public class Chunk implements Disposable {
         dirty = false;
     }
 
-    public void buildVertices(World world, FloatArray opaqueVertices, FloatArray translucentVertices) {
+    void buildVertices(World world, FloatArray opaqueVertices, FloatArray translucentVertices) {
         opaqueVertices.clear();
         translucentVertices.clear();
 
@@ -321,7 +321,8 @@ public class Chunk implements Disposable {
                     int state = metadata == null ? 0 : Byte.toUnsignedInt(metadata[index]);
                     Block above = Block.fromId(world.getBlock(wx, wy + 1, wz));
                     FloatArray vertices = block.getRenderLayer() == RenderLayer.TRANSLUCENT
-                            ? translucentVertices : opaqueVertices;
+                            ? translucentVertices
+                            : opaqueVertices;
                     if (block.getGeometryType() == GeometryType.CROSS_PLANT) {
                         float[] uv = tileUv(block.getTileIndex(Face.SOUTH, state, above));
                         float plantLight = computeLightFactor(world, wx, wy, wz);
@@ -336,8 +337,8 @@ public class Chunk implements Disposable {
                         addBox(world, vertices, block, state, above, wx, wy, wz, biomeTintBuffer);
                         // Dùng dấu của hệ số mặt để đánh dấu phát sáng mà không tăng kích thước đỉnh
                         if (block == Block.LAVA) {
-                            for (int shade = firstVertex + SHADE_OFFSET;
-                                 shade < vertices.size; shade += FLOATS_PER_VERTEX) {
+                            for (int shade = firstVertex
+                                    + SHADE_OFFSET; shade < vertices.size; shade += FLOATS_PER_VERTEX) {
                                 vertices.items[shade] = -vertices.items[shade];
                             }
                         }
@@ -381,7 +382,7 @@ public class Chunk implements Disposable {
         return replacement;
     }
 
-    public static void compactQuads(FloatArray vertices, int quads) {
+    static void compactQuads(FloatArray vertices, int quads) {
         for (int quad = 0; quad < quads; quad++) {
             int from = quad * 6 * FLOATS_PER_VERTEX;
             int to = quad * 4 * FLOATS_PER_VERTEX;
@@ -443,7 +444,7 @@ public class Chunk implements Disposable {
     }
 
     private static void addBox(World world, FloatArray v, Block block, int state, Block above,
-                               int x, int y, int z, float[] tintRgb) {
+            int x, int y, int z, float[] tintRgb) {
         float inset = horizontalInset(block);
         float height = renderHeight(world, block, state, x, y, z);
         float leavesColor = BiomeTint.WHITE_PACKED_COLOR;
@@ -509,7 +510,7 @@ public class Chunk implements Disposable {
     }
 
     private static void shadeFace(World world, FloatArray vertices, int first, Face face,
-                                  int x, int y, int z, int sampleX, int sampleY, int sampleZ) {
+            int x, int y, int z, int sampleX, int sampleY, int sampleZ) {
         boolean sampleOpaque = Block.fromId(world.getBlock(sampleX, sampleY, sampleZ)).isOpaque();
         float lightFactor = sampleOpaque
                 ? computeLightFactor(world, x, y, z)
@@ -612,7 +613,7 @@ public class Chunk implements Disposable {
     }
 
     private static void addHorizontalFace(FloatArray v, Face face, float x, float y, float z,
-                                          float inset, float coverInset, float[] uv, float color) {
+            float inset, float coverInset, float[] uv, float color) {
         float edge = 1.0f - inset;
         if (coverInset == 0.5f) {
             addHorizontalRect(v, face, x, y, z, inset, edge, inset, edge, inset, uv, color);
@@ -626,8 +627,8 @@ public class Chunk implements Disposable {
     }
 
     private static void addHorizontalRect(FloatArray v, Face face, float x, float y, float z,
-                                          float minX, float maxX, float minZ, float maxZ,
-                                          float inset, float[] uv, float color) {
+            float minX, float maxX, float minZ, float maxZ,
+            float inset, float[] uv, float color) {
         // Tọa độ UV đã bỏ viền PNG. Quy đổi phần lộ ra theo bề rộng thực của mặt
         float width = 1.0f - 2.0f * inset;
         float u0 = lerp(uv[0], uv[2], (minX - inset) / width);
@@ -646,7 +647,7 @@ public class Chunk implements Disposable {
     }
 
     private static void addSideFace(FloatArray v, Face face, float x, float y, float z,
-                                    float inset, float visibleFrom, float height, float[] uv, float color) {
+            float inset, float visibleFrom, float height, float[] uv, float color) {
         float x0 = x + inset;
         float x1 = x + 1.0f - inset;
         float z0 = z + inset;
@@ -668,7 +669,7 @@ public class Chunk implements Disposable {
     }
 
     private static void addCross(FloatArray v, float x, float y, float z, Block.Bounds bounds, float[] uv,
-                                 float lightFactor, float color) {
+            float lightFactor, float color) {
         float minX = x + bounds.minX();
         float maxX = x + bounds.maxX();
         float minZ = z + bounds.minZ();
@@ -681,7 +682,7 @@ public class Chunk implements Disposable {
     }
 
     private static void addPlantPlane(FloatArray v, float x0, float bottom, float z0,
-                                      float x1, float top, float z1, float[] uv, float shade, float color) {
+            float x1, float top, float z1, float[] uv, float shade, float color) {
         addQuad(v, x0, bottom, z0, x1, bottom, z1, x1, top, z1, x0, top, z0,
                 uv[0], uv[1], uv[2], uv[3], shade, color);
         addQuad(v, x1, bottom, z1, x0, bottom, z0, x0, top, z0, x1, top, z1,
@@ -693,8 +694,8 @@ public class Chunk implements Disposable {
     }
 
     private static void addQuad(FloatArray v, float ax, float ay, float az, float bx, float by, float bz,
-                                float cx, float cy, float cz, float dx, float dy, float dz,
-                                float u0, float v0, float u1, float v1, float shade, float color) {
+            float cx, float cy, float cz, float dx, float dy, float dz,
+            float u0, float v0, float u1, float v1, float shade, float color) {
         putVertex(v, ax, ay, az, u0, v1, shade, color);
         putVertex(v, bx, by, bz, u1, v1, shade, color);
         putVertex(v, cx, cy, cz, u1, v0, shade, color);
@@ -704,7 +705,7 @@ public class Chunk implements Disposable {
     }
 
     private static void putVertex(FloatArray vertices, float x, float y, float z,
-                                  float u, float v, float shade, float color) {
+            float u, float v, float shade, float color) {
         vertices.add(x, y, z);
         vertices.add(u, v, shade, color);
     }

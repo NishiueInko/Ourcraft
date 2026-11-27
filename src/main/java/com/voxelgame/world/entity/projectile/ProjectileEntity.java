@@ -24,6 +24,10 @@ public abstract class ProjectileEntity extends Entity implements MobVisual {
     private float lifeRemaining;
     private boolean finished;
 
+    private int hitBlockX;
+    private int hitBlockY;
+    private int hitBlockZ;
+
     private final Vector3 segment = new Vector3();
     private final Vector3 targetCenter = new Vector3();
     private final MobVisualState visual;
@@ -47,8 +51,11 @@ public abstract class ProjectileEntity extends Entity implements MobVisual {
         if (finished || world == null || !(dt > 0f) || !Float.isFinite(dt)) {
             return;
         }
+        if (updateAnchored(world, dt)) {
+            return;
+        }
         float remaining = Math.min(dt, lifeRemaining);
-        while (remaining > 0f && !finished) {
+        while (remaining > 0f && !finished && !isAnchored()) {
             if (!isInWorld(world)) {
                 finished = true;
                 return;
@@ -56,8 +63,14 @@ public abstract class ProjectileEntity extends Entity implements MobVisual {
             float step = Math.min(remaining, MAX_SWEEP_SECONDS);
             segment.set(velocity.x * step, (velocity.y - 0.5f * gravity * step) * step, velocity.z * step);
             sweep(world);
+            if (finished || isAnchored()) {
+                break;
+            }
             velocity.y -= gravity * step;
             remaining -= step;
+        }
+        if (isAnchored()) {
+            return;
         }
         lifeRemaining -= Math.min(dt, lifeRemaining);
         finished |= lifeRemaining <= 0f || !isInWorld(world);
@@ -91,6 +104,7 @@ public abstract class ProjectileEntity extends Entity implements MobVisual {
         }
         if (Float.isFinite(closest)) {
             position.mulAdd(segment, closest);
+            updateFacing();
             finished = true;
             onImpact(world, directHit);
         } else {
@@ -162,7 +176,12 @@ public abstract class ProjectileEntity extends Entity implements MobVisual {
                             z + bounds.minZ() - halfWidth, x + bounds.maxX() + halfWidth,
                             y + bounds.maxY() + halfWidth, z + bounds.maxZ() + halfWidth,
                             from, Math.min(to, closest));
-                    closest = Math.min(closest, entry);
+                    if (entry < closest) {
+                        closest = entry;
+                        hitBlockX = x;
+                        hitBlockY = y;
+                        hitBlockZ = z;
+                    }
                 }
             }
         }
@@ -234,6 +253,34 @@ public abstract class ProjectileEntity extends Entity implements MobVisual {
     }
 
     protected abstract void onImpact(World world, LivingEntity target);
+
+    protected boolean isAnchored() {
+        return false;
+    }
+
+    protected boolean updateAnchored(World world, float dt) {
+        return false;
+    }
+
+    protected final void keepAliveAfterImpact() {
+        finished = false;
+    }
+
+    protected final void markFinished() {
+        finished = true;
+    }
+
+    protected final void resumeFlight(float lifetime) {
+        lifeRemaining = lifetime;
+        finished = false;
+        updateFacing();
+    }
+
+    protected final int hitBlockX() { return hitBlockX; }
+
+    protected final int hitBlockY() { return hitBlockY; }
+
+    protected final int hitBlockZ() { return hitBlockZ; }
 
     private void updateFacing() {
         float horizontal = (float) Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);

@@ -188,9 +188,14 @@ public abstract class MobEntity extends LivingEntity implements MobVisual {
                 target = null;
             }
         }
-        if (target != null && !target.isAlive()) {
+        if (target != null && !isValidTarget(target)) {
             target = null;
         }
+    }
+
+    private static boolean isValidTarget(LivingEntity candidate) {
+        return candidate != null && candidate.isAlive()
+                && (!(candidate instanceof Player player) || player.getGameMode().isTargetableByMobs());
     }
 
     private void move(World world, float dt) {
@@ -523,7 +528,7 @@ public abstract class MobEntity extends LivingEntity implements MobVisual {
     }
 
     protected final void enrage(LivingEntity victim, float seconds) {
-        if (victim != this && victim.isAlive()) {
+        if (victim != this && isValidTarget(victim)) {
             target = victim;
             angerTimer = Math.max(angerTimer, seconds);
         }
@@ -621,7 +626,9 @@ public abstract class MobEntity extends LivingEntity implements MobVisual {
 
     public final LivingEntity target() { return target; }
 
-    public final void setTarget(LivingEntity target) { this.target = target == this ? null : target; }
+    public final void setTarget(LivingEntity target) {
+        this.target = (target == this || !isValidTarget(target)) ? null : target;
+    }
 
     public final Entity lastAttacker() { return lastAttacker; }
 

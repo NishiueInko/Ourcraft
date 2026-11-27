@@ -33,7 +33,7 @@ public final class TerrainGenerator {
     private static final long RIVERS = 0x63C628D5188333F3L;
     private static final long FOREST = 0x472440A1512B0DC9L;
 
-    public static final int WATER_LEVEL = 28;
+    static final int WATER_LEVEL = 28;
 
     private static final int MAX_LAKE_LEVEL = 48;
 
@@ -44,7 +44,7 @@ public final class TerrainGenerator {
 
     private static final int NEAR_LAVA = 8;
 
-    public static final int RIVER = 16;
+    static final int RIVER = 16;
     private static final int LAKE = 32;
 
     private static final Block[] FLOWERS = { Block.DANDELION, Block.POPPY, Block.CORNFLOWER, Block.OXEYE_DAISY };
@@ -241,7 +241,7 @@ public final class TerrainGenerator {
     }
 
     private boolean carveLavaLake(World world, short[] heights, byte[] biomes, DesertPyramid pyramid,
-                                  int centerX, int centerZ, float radius, int depth) {
+            int centerX, int centerZ, float radius, int depth) {
         // Bờ Lava rộng để bao kín cả những chỗ rìa hồ đổi bán kính qua hai ô kề
         float shoreWidth = 1.9f;
         float shoreNoise = 1.1f;
@@ -566,9 +566,9 @@ public final class TerrainGenerator {
     }
 
     private void generateFlowerPatch(World world, short[] heights, byte[] biomes, DesertPyramid pyramid,
-                                     int cx, int cz, BiomeType chunkBiome, long featureSeed,
-                                     float chunkChance, int attempts, int spread,
-                                     Block[] palette, boolean gradient) {
+            int cx, int cz, BiomeType chunkBiome, long featureSeed,
+            float chunkChance, int attempts, int spread,
+            Block[] palette, boolean gradient) {
         if (chunkChance < 1.0f && TerrainNoise.unit(featureSeed, cx, cz) >= chunkChance) {
             return;
         }
@@ -604,7 +604,7 @@ public final class TerrainGenerator {
     }
 
     private void generateTallGrassPatch(World world, short[] heights, byte[] biomes, DesertPyramid pyramid,
-                                        int cx, int cz, BiomeType chunkBiome) {
+            int cx, int cz, BiomeType chunkBiome) {
         long featureSeed = seed ^ TALL_GRASS_SEED;
         if (TerrainNoise.unit(featureSeed, cx, cz) >= 0.2f) {
             return;
@@ -628,8 +628,8 @@ public final class TerrainGenerator {
     }
 
     private void generateShortGrassPatches(World world, short[] heights, byte[] biomes, DesertPyramid pyramid,
-                                           int cx, int cz, BiomeType chunkBiome,
-                                           int patches, int attemptsPerPatch, int spread) {
+            int cx, int cz, BiomeType chunkBiome,
+            int patches, int attemptsPerPatch, int spread) {
         long featureSeed = seed ^ GRASS_SEED;
         for (int patch = 0; patch < patches; patch++) {
             int saltBase = patch * (attemptsPerPatch + 1) + 1;
@@ -649,7 +649,7 @@ public final class TerrainGenerator {
     }
 
     private void generateDesertPlants(World world, short[] heights, byte[] biomes, DesertPyramid pyramid,
-                                      int cx, int cz) {
+            int cx, int cz) {
         long cactusSeed = seed ^ CACTUS_SEED;
         if (TerrainNoise.unit(cactusSeed, cx, cz) < 0.2f) {
             long h = chunkRoll(cactusSeed, cx, cz, 1);
@@ -675,7 +675,7 @@ public final class TerrainGenerator {
     }
 
     private void generateSugarCanePatch(World world, short[] heights, byte[] biomes, DesertPyramid pyramid,
-                                        int cx, int cz, BiomeType chunkBiome, float chunkChance) {
+            int cx, int cz, BiomeType chunkBiome, float chunkChance) {
         long caneSeed = seed ^ SUGAR_CANE_SEED;
         if (chunkChance < 1.0f && TerrainNoise.unit(caneSeed, cx, cz) >= chunkChance) {
             return;
@@ -697,7 +697,7 @@ public final class TerrainGenerator {
     }
 
     private static int canPlaceGroundPlant(World world, short[] heights, byte[] biomes, DesertPyramid pyramid,
-                                           int x, int z, BiomeType expectedBiome) {
+            int x, int z, BiomeType expectedBiome) {
         if (x < 0 || x >= WORLD_SIZE_X || z < 0 || z >= WORLD_SIZE_Z
                 || nearSpawn(x, z, SPAWN_CLEARANCE)
                 || pyramid.contains(x, z, 0)

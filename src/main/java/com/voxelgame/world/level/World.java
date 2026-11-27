@@ -38,6 +38,7 @@ import java.util.Random;
 
 public class World implements Disposable {
 
+    // Năm biome rộng 800 block theo trục X (`SNOWY_PLAINS`, `FOREST`, `PLAINS`,
     public static final int BIOME_WIDTH = 800;
     public static final int WORLD_SIZE_X = 5 * BIOME_WIDTH;
     public static final int WORLD_CHUNKS_X = (WORLD_SIZE_X + Chunk.SIZE - 1) / Chunk.SIZE;
@@ -410,8 +411,10 @@ public class World implements Disposable {
         for (int i = 0; i < frameEntityCount; i++) {
             Entity entity = entities.get(i);
             float mobDistance = entity instanceof MobEntity mob && player != null
-                    ? mobSpawner.distanceSquared(mob, player) : 0;
-            if (entity instanceof MobEntity mob && player != null && mobSpawner.shouldDespawn(mob, mobDistance, deltaTime)) {
+                    ? mobSpawner.distanceSquared(mob, player)
+                    : 0;
+            if (entity instanceof MobEntity mob && player != null
+                    && mobSpawner.shouldDespawn(mob, mobDistance, deltaTime)) {
                 if (MobSpawner.isNaturalJockeyMount(mob)) {
                     // Dọn bộ kỵ sĩ cùng lượt dù các ghế nằm trước hay sau thú cưỡi trong danh sách
                     for (int seat = 0; seat < mob.getSeatCount(); seat++) {
@@ -551,7 +554,7 @@ public class World implements Disposable {
         int cz = z / Chunk.SIZE;
         int lx = x % Chunk.SIZE;
         int lz = z % Chunk.SIZE;
-        for (int y = firstY; y < endY; ) {
+        for (int y = firstY; y < endY;) {
             int cy = y / Chunk.SIZE;
             int originY = cy * Chunk.SIZE;
             int nextY = Math.min(endY, originY + Chunk.SIZE);
@@ -619,7 +622,7 @@ public class World implements Disposable {
         return 1.0f;
     }
 
-    public Chunk getChunkRaw(int cx, int cy, int cz) {
+    Chunk getChunkRaw(int cx, int cy, int cz) {
         if (cx < 0 || cx >= WORLD_CHUNKS_X || cy < 0 || cy >= WORLD_CHUNKS_Y
                 || cz < 0 || cz >= WORLD_CHUNKS_Z) {
             return null;
@@ -650,8 +653,8 @@ public class World implements Disposable {
 
     public boolean isInsideWorld(int worldX, int worldY, int worldZ) {
         return worldX >= 0 && worldX < WORLD_SIZE_X &&
-               worldY >= 0 && worldY < WORLD_SIZE_Y &&
-               worldZ >= 0 && worldZ < WORLD_SIZE_Z;
+                worldY >= 0 && worldY < WORLD_SIZE_Y &&
+                worldZ >= 0 && worldZ < WORLD_SIZE_Z;
     }
 
     public byte getBlock(int worldX, int worldY, int worldZ) {
@@ -737,7 +740,8 @@ public class World implements Disposable {
         int blockZ = (int) Math.floor(z);
         Block block = Block.fromId(getBlock(blockX, blockY, blockZ));
         return block.isLiquid() && y < blockY + block.getTopHeight(this, blockX, blockY, blockZ)
-                ? block : Block.AIR;
+                ? block
+                : Block.AIR;
     }
 
     public float getPrecipitationSurface(int x, int z) {
@@ -781,7 +785,7 @@ public class World implements Disposable {
         return -1;
     }
 
-    public void accumulateSnow(int x, int z, Player player, boolean thicken) {
+    void accumulateSnow(int x, int z, Player player, boolean thicken) {
         if (!isInsideWorld(x, 0, z) || !getBiome(x, z).hasSnow()) {
             return;
         }
@@ -1042,6 +1046,19 @@ public class World implements Disposable {
         drainBlockUpdates();
     }
 
+    public boolean breakBlockWithoutDrop(int worldX, int worldY, int worldZ) {
+        Block target = Block.fromId(getBlock(worldX, worldY, worldZ));
+        if (target == Block.AIR || target.isLiquid()) {
+            return false;
+        }
+        writeGameplayBlock(worldX, worldY, worldZ, Block.AIR.getId(), 0);
+        if (audio != null) {
+            audio.playBreak(target, getAudioGain(worldX + 0.5f, worldY + 0.5f, worldZ + 0.5f));
+        }
+        drainBlockUpdates();
+        return true;
+    }
+
     public void explode(Entity source, float x, float y, float z, float radius, float maxDamage) {
         float radiusSquared = radius * radius;
         for (int i = 0, count = entities.size(); i < count; i++) {
@@ -1091,12 +1108,12 @@ public class World implements Disposable {
     }
 
     public void render(ShaderProgram shader, Matrix4 projection, Matrix4 view, Vector3 cameraPosition,
-                       Runnable beforeTranslucent) {
+            Runnable beforeTranslucent) {
         render(shader, projection, view, cameraPosition, beforeTranslucent, Float.POSITIVE_INFINITY);
     }
 
     public void render(ShaderProgram shader, Matrix4 projection, Matrix4 view, Vector3 cameraPosition,
-                       Runnable beforeTranslucent, float drawDistance) {
+            Runnable beforeTranslucent, float drawDistance) {
         // libGDX dùng nghịch đảo của Projection × View để dựng sáu mặt phẳng khung nhìn
         inverseViewProjection.set(projection).mul(view).inv();
         frustum.update(inverseViewProjection);

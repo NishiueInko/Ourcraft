@@ -273,7 +273,7 @@ public final class MobSpawner {
         return spawnPack(world, time, category, MathUtils.floor(player.x) + dx, MathUtils.floor(player.z) + dz, room);
     }
 
-    public int spawnPack(World world, WorldTime time, MobCategory category, int x, int z, int room) {
+    int spawnPack(World world, WorldTime time, MobCategory category, int x, int z, int room) {
         if (!world.isInsideWorld(x, 0, z)) {
             return 0;
         }
@@ -298,7 +298,8 @@ public final class MobSpawner {
             topY = terrainBelowCanopy(world, x, topY, z);
         }
         SnowSubZone zone = category == MobCategory.CREATURE && biome == BiomeType.SNOWY_PLAINS
-                ? SnowSubZone.classify(world, x, topY + 1, z) : null;
+                ? SnowSubZone.classify(world, x, topY + 1, z)
+                : null;
         MobSpawnTable table = MobSpawnTable.forBiome(biome, category, zone);
         MobSpawnTable.Entry entry = table.select(spawnRandom.nextInt(table.totalWeight()));
         MobType type = entry.type();
@@ -362,7 +363,8 @@ public final class MobSpawner {
                 float feet = y + bounds.maxY();
                 int feetCell = MathUtils.floor(feet + EPSILON);
                 Block.Bounds above = feetCell == y ? null : world.getCollisionBounds(x, feetCell, z);
-                if ((above == null || above.minY() > EPSILON) && canSpawn(world, type, x + 0.5f, feet, z + 0.5f, time)) {
+                if ((above == null || above.minY() > EPSILON)
+                        && canSpawn(world, type, x + 0.5f, feet, z + 0.5f, time)) {
                     return feet;
                 }
             }
@@ -371,7 +373,7 @@ public final class MobSpawner {
     }
 
     private int spawnMember(World world, WorldTime time, MobType type, float x, float y, float z, int room,
-                            boolean bearCub, MobAppearance coat) {
+            boolean bearCub, MobAppearance coat) {
         if (type == MobType.HUSK && room >= 3 && MobType.CAMEL_HUSK.implemented()
                 && MobType.PARCHED.implemented() && isDesertSurfaceAtNight(world, time, x, y, z)
                 && spawnRandom.nextInt(10) == 0
@@ -403,7 +405,7 @@ public final class MobSpawner {
         return 1;
     }
 
-    public boolean spawnSpiderJockey(World world, float x, float y, float z) {
+    boolean spawnSpiderJockey(World world, float x, float y, float z) {
         int bx = MathUtils.floor(x);
         int bz = MathUtils.floor(z);
         MobType riderType = MobType.SKELETON;
@@ -456,7 +458,7 @@ public final class MobSpawner {
                 && Math.abs(world.getPrecipitationSurface(bx, bz) - y) < EPSILON;
     }
 
-    public boolean canSpawn(World world, MobType type, float x, float y, float z, WorldTime time) {
+    boolean canSpawn(World world, MobType type, float x, float y, float z, WorldTime time) {
         Player player = world.getPlayer();
         if (player == null) {
             return false;
@@ -499,7 +501,7 @@ public final class MobSpawner {
     }
 
     private static boolean allowsCreatureGround(MobType type, Block ground, World world, int x, int y, int z,
-                                                WorldTime time) {
+            WorldTime time) {
         BiomeType biome = world.getBiome(x, z);
         if (type == MobType.CAMEL) {
             return biome == BiomeType.DESERT && ground == Block.SAND;
@@ -528,7 +530,8 @@ public final class MobSpawner {
         float minZ = z - half;
         float maxZ = z + half;
         float top = y + height;
-        if (minX < 0 || maxX > World.WORLD_SIZE_X || minZ < 0 || maxZ > World.WORLD_SIZE_Z || top > World.WORLD_SIZE_Y) {
+        if (minX < 0 || maxX > World.WORLD_SIZE_X || minZ < 0 || maxZ > World.WORLD_SIZE_Z
+                || top > World.WORLD_SIZE_Y) {
             return false;
         }
         int y1 = MathUtils.floor(top - EPSILON);

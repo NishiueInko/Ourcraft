@@ -8,11 +8,17 @@ import java.util.Objects;
 
 public final class ModelPart {
 
-    public enum Layer { BASE, OVERLAY, EYES, EQUIPMENT }
+    public enum Layer {
+        BASE, OVERLAY, EYES, EQUIPMENT
+    }
 
-    public enum UvOrientation { OURCRAFT, MINECRAFT, HORIZONTAL, MIRRORED, FLAT_SPRITE }
+    public enum UvOrientation {
+        OURCRAFT, MINECRAFT, HORIZONTAL, MIRRORED, FLAT_SPRITE
+    }
 
-    public enum Shape { BOX, FLAT_SPRITE, CROSSED_POTION, CROSSED_ARROW }
+    public enum Shape {
+        BOX, FLAT_SPRITE, CROSSED_POTION, CROSSED_ARROW
+    }
 
     public record CuboidUv(int u, int v, int width, int height, int depth, UvOrientation orientation) {
     }
@@ -26,7 +32,7 @@ public final class ModelPart {
     static final int VERTEX_COUNT = 36;
 
     public record Geometry(float x, float y, float z, int width, int height, int depth,
-                    float inflate, CuboidUv uv, Shape shape) {
+            float inflate, CuboidUv uv, Shape shape) {
     }
 
     private final float pivotX;
@@ -48,19 +54,19 @@ public final class ModelPart {
     private Layer layer = Layer.BASE;
 
     public ModelPart(float pivotX, float pivotY, float pivotZ, float offsetX, float offsetY, float offsetZ,
-                     int sizeX, int sizeY, int sizeZ, int texU, int texV, float inflate, ModelPart... children) {
+            int sizeX, int sizeY, int sizeZ, int texU, int texV, float inflate, ModelPart... children) {
         this(pivotX, pivotY, pivotZ, offsetX, offsetY, offsetZ, sizeX, sizeY, sizeZ, inflate,
                 new CuboidUv(texU, texV, sizeX, sizeY, sizeZ, UvOrientation.OURCRAFT), Shape.BOX, children);
     }
 
     public ModelPart(float pivotX, float pivotY, float pivotZ, float offsetX, float offsetY, float offsetZ,
-              int sizeX, int sizeY, int sizeZ, float inflate, CuboidUv uv, ModelPart... children) {
+            int sizeX, int sizeY, int sizeZ, float inflate, CuboidUv uv, ModelPart... children) {
         this(pivotX, pivotY, pivotZ, offsetX, offsetY, offsetZ, sizeX, sizeY, sizeZ, inflate,
                 uv, Shape.BOX, children);
     }
 
     ModelPart(float pivotX, float pivotY, float pivotZ, float offsetX, float offsetY, float offsetZ,
-              int sizeX, int sizeY, int sizeZ, float inflate, CuboidUv uv, Shape shape, ModelPart... children) {
+            int sizeX, int sizeY, int sizeZ, float inflate, CuboidUv uv, Shape shape, ModelPart... children) {
         int shortestSide = Math.min(sizeX, Math.min(sizeY, sizeZ));
         float expandedSide = shortestSide + 2 * inflate;
         if (sizeX < 0 || sizeY < 0 || sizeZ < 0 || uv.u < 0 || uv.v < 0
@@ -330,8 +336,8 @@ public final class ModelPart {
     }
 
     private void face(float[] out, int index, float ax, float ay, float az, float bx, float by, float bz,
-                      float cx, float cy, float cz, float dx, float dy, float dz,
-                      float uMin, float vMin, float uMax, float vMax, float shade) {
+            float cx, float cy, float cz, float dx, float dy, float dz,
+            float uMin, float vMin, float uMax, float vMax, float shade) {
         int i = index * 6 * STRIDE;
         float faceShade = layer == Layer.EYES ? -1f : shade;
         vertex(out, i, ax, ay, az, uMin, vMin, faceShade);
@@ -352,13 +358,23 @@ public final class ModelPart {
         out[i + 5] = shade;
     }
 
-    public Geometry geometry() { return geometry; }
+    public Geometry geometry() {
+        return geometry;
+    }
 
-    public ModelPart[] children() { return children; }
+    public ModelPart[] children() {
+        return children;
+    }
 
-    public Layer layer() { return layer; }
+    public Layer layer() {
+        return layer;
+    }
 
-    public boolean isVisible() { return visible; }
+    public boolean isVisible() {
+        return visible;
+    }
 
-    public boolean isDoubleSided() { return doubleSided; }
+    public boolean isDoubleSided() {
+        return doubleSided;
+    }
 }

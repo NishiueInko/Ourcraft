@@ -15,7 +15,7 @@ public final class PotionItem extends ConsumableItem {
     private final Item returnContainer;
 
     PotionItem(int id, String displayName, int maxStackSize, String textureName,
-               int atlasTileIndex, int fallbackRgb, boolean clearsEffects, Item returnContainer) {
+            int atlasTileIndex, int fallbackRgb, boolean clearsEffects, Item returnContainer) {
         super(id, displayName, maxStackSize, textureName, atlasTileIndex, fallbackRgb);
         this.clearsEffects = clearsEffects;
         this.returnContainer = returnContainer;
@@ -53,7 +53,7 @@ public final class PotionItem extends ConsumableItem {
         Hotbar hotbar = player.getHotbar();
         if (clearsEffects) {
             player.clearStatusEffects();
-            if (hotbar != null) {
+            if (hotbar != null && player.getGameMode().consumesItems()) {
                 int selectedSlot = hotbar.getSelectedSlot();
                 hotbar.consumeSelectedItemStack();
                 if (returnContainer != null) {

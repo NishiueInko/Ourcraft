@@ -10,6 +10,8 @@ import com.voxelgame.world.entity.ItemEntity;
 import com.voxelgame.world.entity.LivingEntity;
 import com.voxelgame.world.entity.mob.animal.Wolf;
 import com.voxelgame.world.entity.mob.MountableMob;
+import com.voxelgame.world.gamemode.GameMode;
+import com.voxelgame.world.gamemode.SurvivalGameMode;
 import com.voxelgame.world.item.FoodRegistry;
 import com.voxelgame.world.item.Item;
 import com.voxelgame.world.level.biome.BiomeType;
@@ -169,6 +171,8 @@ public class Player extends LivingEntity {
     private boolean isSprinting = false;
     private boolean isSneaking = false;
 
+    private GameMode gameMode = SurvivalGameMode.INSTANCE;
+
     private static final int[] TERRAIN_SPEED_MULTIPLIERS = {1, 3, 5, 10, 25, 50};
     private int terrainSpeedIndex;
 
@@ -186,12 +190,69 @@ public class Player extends LivingEntity {
         super(startX, startY, startZ, PLAYER_HALF_WIDTH, PLAYER_HEIGHT, PLAYER_HEALTH, 0f, false);
     }
 
+    public GameMode getGameMode() {
+        return gameMode;
+    }
+
+    public void setGameMode(GameMode mode) {
+        if (mode == null) {
+            return;
+        }
+        this.gameMode = mode;
+        mode.onEnter(this);
+    }
+
+    public GameMode toggleGameMode() {
+        GameMode next = gameMode.toggle();
+        setGameMode(next);
+        return next;
+    }
+
+    public void setFlying(boolean flying) {
+        if (flying && !gameMode.canFly()) {
+            return;
+        }
+        this.isFlying = flying;
+        this.lastSpaceTapTime = Float.NEGATIVE_INFINITY;
+        this.lastShiftTapTime = Float.NEGATIVE_INFINITY;
+        if (flying) {
+            this.onGround = false;
+            this.isSneaking = false;
+            this.velocity.y = 0.0f;
+        } else {
+            resetFallTracking();
+        }
+    }
+
+    public void resetTerrainSpeed() {
+        terrainSpeedIndex = 0;
+    }
+
+    public int getTerrainSpeedMultiplier() {
+        return TERRAIN_SPEED_MULTIPLIERS[terrainSpeedIndex];
+    }
+
+    public void restoreCreativeVitals() {
+        restoreLife();
+        hunger = MAX_HUNGER;
+        saturation = INITIAL_SATURATION;
+        airTicksExact = AIR_MAX_TICKS;
+        drownTimer = 0.0f;
+        regenElapsed = 0.0f;
+        cactusCooldown = 0.0f;
+        cactusFlash = 0.0f;
+        extinguish();
+    }
+
     public void cycleTerrainSpeed() {
+        if (!gameMode.canUseTerrainTools()) {
+            return;
+        }
         terrainSpeedIndex = (terrainSpeedIndex + 1) % TERRAIN_SPEED_MULTIPLIERS.length;
     }
 
     public boolean teleportToBiome(World world, BiomeType biome) {
-        if (!world.setBiomeCenterPosition(position, biome)) {
+        if (!gameMode.canUseTerrainTools() || world == null || !world.setBiomeCenterPosition(position, biome)) {
             return false;
         }
         leaveMount();
@@ -423,6 +484,9 @@ public class Player extends LivingEntity {
     }
 
     private void updateLavaContact(World world) {
+        if (gameMode.isInvulnerable()) {
+            return;
+        }
         if (touchesLiquid(world, Block.LAVA)) {
             damage(world, 4f, DamageSource.LAVA, null, 0f, 0f);
             ignite(LAVA_BURN_SECONDS);
@@ -430,6 +494,10 @@ public class Player extends LivingEntity {
     }
 
     private void updateRegeneration(float deltaTime) {
+        if (gameMode.isInvulnerable()) {
+            regenElapsed = 0f;
+            return;
+        }
         if (hunger < REGEN_HUNGER_THRESHOLD || getHealth() >= getMaxHealth()) {
             regenElapsed = 0f;
             return;
@@ -444,6 +512,9 @@ public class Player extends LivingEntity {
 
     @Override
     protected void onHungerEffect(int amplifier, float activeTime) {
+        if (gameMode.isInvulnerable()) {
+            return;
+        }
         hunger = Math.max(0f, hunger - HUNGER_EFFECT_PER_SECOND * (amplifier + 1f) * activeTime);
     }
 
@@ -472,7 +543,7 @@ public class Player extends LivingEntity {
 
     @Override
     protected boolean ignoresFall() {
-        return isFlying || super.ignoresFall();
+        return gameMode.isInvulnerable() || isFlying || super.ignoresFall();
     }
 
     @Override
@@ -485,7 +556,12 @@ public class Player extends LivingEntity {
         boolean shiftDown = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT);
         boolean ctrlDown = Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT);
 
-        if (spaceDown && !wasSpacePressed) {
+        if (!gameMode.canFly()) {
+            if (isFlying) {
+                isFlying = false;
+            }
+            lastSpaceTapTime = Float.NEGATIVE_INFINITY;
+        } else if (spaceDown && !wasSpacePressed) {
             float now = playerElapsedTime;
             if (now - lastSpaceTapTime <= DOUBLE_TAP_THRESHOLD) {
                 isFlying = !isFlying;
@@ -807,7 +883,7 @@ public class Player extends LivingEntity {
     }
 
     private void touchCactus(World world, float x, float z, boolean above) {
-        if (cactusCooldown > 0) {
+        if (gameMode.isInvulnerable() || cactusCooldown > 0) {
             return;
         }
         cactusCooldown = CACTUS_COOLDOWN;
@@ -961,6 +1037,9 @@ public class Player extends LivingEntity {
             return false;
         }
 
+        if (!gameMode.consumesItems()) {
+            return true;
+        }
         if (hotbar.getSelectedItem() == potionItem && hotbar.getSelectedCount() > 0) {
             int selectedSlot = hotbar.getSelectedSlot();
             hotbar.consumeSelectedItemStack();
@@ -1013,6 +1092,9 @@ public class Player extends LivingEntity {
     @Override
     public boolean damage(World world, float amount, DamageSource source, Entity attacker,
                           float knockbackX, float knockbackZ) {
+        if (gameMode.isInvulnerable()) {
+            return false;
+        }
         boolean applied = super.damage(world, amount, source, attacker, knockbackX, knockbackZ);
         if (applied && isAlive() && attacker instanceof LivingEntity threat && threat != this) {
             notifyTamedWolves(world, threat);
@@ -1271,6 +1353,11 @@ public class Player extends LivingEntity {
 
     private void updateOxygen(World world, float deltaTime) {
         eyeInWater = isEyeInWater(world);
+        if (gameMode.isInvulnerable()) {
+            airTicksExact = AIR_MAX_TICKS;
+            drownTimer = 0.0f;
+            return;
+        }
         if (!eyeInWater) {
             airTicksExact = Math.min(AIR_MAX_TICKS, airTicksExact + AIR_RECOVER_PER_SECOND * deltaTime);
             drownTimer = 0.0f;

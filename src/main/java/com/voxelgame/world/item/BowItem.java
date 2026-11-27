@@ -35,7 +35,7 @@ public final class BowItem extends Item {
 
     @Override
     public boolean canStartContinuousUse(World world, Player player) {
-        return player != null && findFirstArrowSlot(player.getHotbar()) >= 0;
+        return player != null && (!player.getGameMode().consumesItems() || findFirstArrowSlot(player.getHotbar()) >= 0);
     }
 
     @Override
@@ -47,19 +47,26 @@ public final class BowItem extends Item {
         if (hotbar == null || hotbar.getSelectedItem() != this || hotbar.getSelectedCount() <= 0) {
             return;
         }
+        boolean consumes = player.getGameMode().consumesItems();
         int arrowSlot = findFirstArrowSlot(hotbar);
-        if (arrowSlot < 0) {
-            return;
-        }
-        Item arrowItem = hotbar.getSlotItem(arrowSlot);
-        ArrowType arrowType = toArrowType(arrowItem);
-        if (arrowType == null) {
+        ArrowType arrowType;
+        if (arrowSlot >= 0) {
+            Item arrowItem = hotbar.getSlotItem(arrowSlot);
+            arrowType = toArrowType(arrowItem);
+            if (arrowType == null) {
+                return;
+            }
+            if (consumes) {
+                hotbar.setSlot(arrowSlot, arrowItem, hotbar.getSlotCount(arrowSlot) - 1);
+            }
+        } else if (!consumes) {
+            arrowType = ArrowType.NORMAL;
+        } else {
             return;
         }
         float pull = Math.min(1.0f, useElapsed / ItemUseHandler.BOW_FULL_DRAW_SECONDS);
         float speed = MIN_SPEED + (MAX_SPEED - MIN_SPEED) * pull;
         float damage = MIN_DAMAGE + (MAX_DAMAGE - MIN_DAMAGE) * pull;
-        hotbar.setSlot(arrowSlot, arrowItem, hotbar.getSlotCount(arrowSlot) - 1);
 
         Vector3 eye = handler.aimEye(player, camera);
         Vector3 dir = handler.aimDirection();

@@ -262,7 +262,7 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    private void extinguish() {
+    protected final void extinguish() {
         fireTimer = 0f;
         fireElapsed = 0f;
     }

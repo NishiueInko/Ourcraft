@@ -59,7 +59,8 @@ public final class MobSoundBank implements Disposable {
     }
 
     public static boolean hasSpeciesSample(String id, MobSoundEvent event) {
-        if (event == MobSoundEvent.AMBIENT) return !id.equals("creeper");
+        if (event == MobSoundEvent.AMBIENT)
+            return !id.equals("creeper");
         return event != MobSoundEvent.STEP || !MobSoundEvent.usesBlockSteps(id);
     }
 

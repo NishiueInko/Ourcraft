@@ -7,6 +7,7 @@ import com.voxelgame.client.render.ShaderProgram;
 import com.voxelgame.client.render.Texture;
 import com.voxelgame.world.entity.player.Hotbar;
 import com.voxelgame.world.entity.player.Player;
+import com.voxelgame.world.gamemode.GameMode;
 import com.voxelgame.world.level.World;
 import com.voxelgame.world.level.WorldTime;
 import com.voxelgame.world.level.block.Block;
@@ -42,6 +43,18 @@ public class UIRenderer implements Disposable {
 
     public void setInventoryScreen(InventoryScreen inventoryScreen) {
         hudRenderer.setInventoryScreen(inventoryScreen);
+    }
+
+    public void setCreativeInventoryScreen(CreativeInventoryScreen creativeInventoryScreen) {
+        hudRenderer.setCreativeInventoryScreen(creativeInventoryScreen);
+    }
+
+    public void showGameModeToast(GameMode mode) {
+        hudRenderer.showGameModeToast(mode);
+    }
+
+    public void updateToast(float deltaTime) {
+        hudRenderer.updateToast(deltaTime);
     }
 
     public void setDebugOverlay(DebugOverlayRenderer debugOverlay, World world) {

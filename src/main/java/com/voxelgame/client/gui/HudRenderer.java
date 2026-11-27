@@ -8,6 +8,7 @@ import com.voxelgame.world.effect.StatusEffectType;
 import com.voxelgame.world.entity.mob.MountableMob;
 import com.voxelgame.world.entity.player.Hotbar;
 import com.voxelgame.world.entity.player.Player;
+import com.voxelgame.world.gamemode.GameMode;
 import com.voxelgame.world.item.Item;
 import com.voxelgame.world.level.Chunk;
 import com.voxelgame.world.level.World;
@@ -123,11 +124,16 @@ public class HudRenderer implements Disposable {
     private GuiTextureAtlas guiAtlas;
     private boolean guiAtlasFailed = false;
 
+    private static final float MODE_TOAST_DURATION = 2.5f;
+
     private WorldTime worldTime;
     private WeatherManager weather;
     private InventoryScreen inventoryScreen;
+    private CreativeInventoryScreen creativeInventoryScreen;
     private DebugOverlayRenderer debugOverlay;
     private World debugWorld;
+    private String modeToastLabel;
+    private float modeToastTimer;
 
     public HudRenderer() {
         if (Gdx.gl != null) {
@@ -142,6 +148,28 @@ public class HudRenderer implements Disposable {
 
     public void setInventoryScreen(InventoryScreen inventoryScreen) {
         this.inventoryScreen = inventoryScreen;
+    }
+
+    public void setCreativeInventoryScreen(CreativeInventoryScreen creativeInventoryScreen) {
+        this.creativeInventoryScreen = creativeInventoryScreen;
+    }
+
+    public void showGameModeToast(GameMode mode) {
+        if (mode == null) {
+            return;
+        }
+        this.modeToastLabel = mode.getToastLabel();
+        this.modeToastTimer = MODE_TOAST_DURATION;
+    }
+
+    public void updateToast(float deltaTime) {
+        if (modeToastTimer > 0.0f && deltaTime > 0.0f) {
+            modeToastTimer = Math.max(0.0f, modeToastTimer - deltaTime);
+        }
+    }
+
+    public String getActiveModeToastLabel() {
+        return modeToastTimer > 0.0f ? modeToastLabel : null;
     }
 
     public void setDebugOverlay(DebugOverlayRenderer debugOverlay, World world) {
@@ -301,7 +329,9 @@ public class HudRenderer implements Disposable {
             renderHotbar(shader, textureAtlas, itemAtlas, atlas, hotbar, windowWidth, windowHeight, mounted);
         }
         if (player != null) {
-            renderVitals(player, atlas, windowWidth, windowHeight);
+            if (player.getGameMode().showsSurvivalHud()) {
+                renderVitals(player, atlas, windowWidth, windowHeight);
+            }
             if (player.getMount() instanceof MountableMob mount) {
                 if (atlas != null) {
                     renderTexturedMountJumpBar(atlas, mount, windowWidth, windowHeight);
@@ -328,16 +358,44 @@ public class HudRenderer implements Disposable {
         if (miningProgress > 0.001f) {
             renderMiningProgressBar(shader, windowWidth, windowHeight, miningProgress);
         }
-        if (player != null && (player.isEyeInWater() || player.getAirTicks() < Player.AIR_MAX_TICKS)) {
+        if (player != null && player.getGameMode().showsSurvivalHud()
+                && (player.isEyeInWater() || player.getAirTicks() < Player.AIR_MAX_TICKS)) {
             renderOxygenBar(player, windowWidth, windowHeight);
+        }
+        if (modeToastTimer > 0.0f && modeToastLabel != null) {
+            renderModeToast(shader, windowWidth, windowHeight);
         }
         if (debugOverlay != null && debugOverlay.isVisible()) {
             debugOverlay.render(shader, uiFacade, debugWorld, player, camera, windowWidth, windowHeight);
         }
-        if (inventoryScreen != null && inventoryScreen.isOpen() && player != null) {
+        if (creativeInventoryScreen != null && creativeInventoryScreen.isOpen() && player != null) {
+            creativeInventoryScreen.render(shader, player.getInventory(), textureAtlas, itemAtlas,
+                    windowWidth, windowHeight, (float) mouseX, (float) mouseY);
+        } else if (inventoryScreen != null && inventoryScreen.isOpen() && player != null) {
             inventoryScreen.render(shader, player.getInventory(), textureAtlas, itemAtlas, atlas,
                     windowWidth, windowHeight, (float) mouseX, (float) mouseY);
         }
+    }
+
+    private void renderModeToast(ShaderProgram shader, int windowWidth, int windowHeight) {
+        float scale = 2.0f;
+        float textW = BitmapFont.measureWidth(modeToastLabel, scale);
+        float textH = BitmapFont.measureHeight(scale);
+        float padX = 10.0f;
+        float padY = 6.0f;
+        float boxW = textW + padX * 2.0f;
+        float boxH = textH + padY * 2.0f;
+        float x = Math.round((windowWidth - boxW) * 0.5f);
+        float y = windowHeight - 132.0f;
+        float alpha = Math.min(1.0f, modeToastTimer * 1.5f);
+
+        shader.setUniform1i("uUseTexture", 0);
+        shader.setUniformVec4("uTintColor", 0.06f, 0.08f, 0.12f, 0.78f * alpha);
+        drawRect2D(x, y, boxW, boxH);
+        shader.setUniformVec4("uTintColor", 0.05f, 0.05f, 0.05f, 0.90f * alpha);
+        drawPixelText(modeToastLabel, x + padX + 1.5f, y + padY + 1.5f, scale);
+        shader.setUniformVec4("uTintColor", 1.0f, 0.95f, 0.45f, alpha);
+        drawPixelText(modeToastLabel, x + padX, y + padY, scale);
     }
 
     private void renderOxygenBar(Player player, int windowWidth, int windowHeight) {

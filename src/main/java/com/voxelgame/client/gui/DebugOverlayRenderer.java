@@ -12,7 +12,7 @@ import com.badlogic.gdx.utils.Disposable;
 
 public class DebugOverlayRenderer implements Disposable {
 
-    public static final int LINE_COUNT = 7;
+    public static final int LINE_COUNT = 8;
 
     private static final float ORIGIN_X = 10.0f;
     private static final float ORIGIN_Y = 44.0f;
@@ -123,6 +123,9 @@ public class DebugOverlayRenderer implements Disposable {
 
         StringBuilder entitiesLine = resetLine(6);
         entitiesLine.append("ENTITIES: ").append(world != null ? world.entityCount() : 0);
+
+        StringBuilder modeLine = resetLine(7);
+        modeLine.append("MODE: ").append(player != null ? player.getGameMode().getDisplayName() : "SURVIVAL");
     }
 
     private StringBuilder resetLine(int index) {
