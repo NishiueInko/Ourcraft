@@ -3,6 +3,9 @@ package com.voxelgame.engine;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture.TextureFilter;
+import com.badlogic.gdx.graphics.Texture.TextureWrap;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.math.Frustum;
@@ -31,6 +34,14 @@ public final class MobRenderer implements Disposable {
             new VertexAttribute(VertexAttributes.Usage.TextureCoordinates, 2, "aTexCoord"),
             new VertexAttribute(VertexAttributes.Usage.Generic, 1, "aShade"));
 
+    private static final double FIRE_FRAME_SECONDS = 0.05;
+    private static final int FIRE_STRIDE = 6;
+    private static final int FIRE_VERTEX_COUNT = 12;
+    private static final float FIRE_SELF_SHADE = -1.0f;
+    private static final float FIRE_WIDTH_SCALE = 1.15f;
+    private static final float FIRE_HEIGHT_SCALE = 1.05f;
+    private static final float FIRE_LAYER_TIME_OFFSET = 0.25f;
+
     private record MeshKey(ModelPart.Geometry geometry, boolean eyes, int width, int height) {}
 
     private record Material(Mesh mesh, MobTextureManager.Skin skin) {}
@@ -46,6 +57,20 @@ public final class MobRenderer implements Disposable {
     private final Matrix4 rootTransform = new Matrix4();
 
     private final Matrix4 heldBlockTransform = new Matrix4();
+
+    private final Matrix4 fireTransform = new Matrix4();
+    private final Vector3 savedWorldLight = new Vector3();
+    private final float[] fireVertices = new float[FIRE_VERTEX_COUNT * FIRE_STRIDE];
+    private final float[] fireUv0 = new float[4];
+    private final float[] fireUv1 = new float[4];
+    private final Mesh fireMesh;
+    private final com.badlogic.gdx.graphics.Texture fireTexture0;
+    private final com.badlogic.gdx.graphics.Texture fireTexture1;
+    private final int fireFrameCount0;
+    private final int fireFrameCount1;
+    private int lastFireFrame0 = -1;
+    private int lastFireFrame1 = -1;
+    private double fireAnimationSeconds;
     private final Vector3 center = new Vector3();
     private MobTextureManager.Skin boundSkin;
     private int tintMode;
@@ -86,8 +111,108 @@ public final class MobRenderer implements Disposable {
             for (int i = 0; i < transforms.length; i++) {
                 transforms[i] = new Matrix4();
             }
+            Pixmap firePixmap0 = loadNormalizedFirePixmap("textures/fire_0.png", "fire_0.png");
+            try {
+                fireFrameCount0 = Math.max(1, firePixmap0.getHeight() / Math.max(1, firePixmap0.getWidth()));
+                fireTexture0 = uploadFireTexture(firePixmap0);
+            } finally {
+                firePixmap0.dispose();
+            }
+            Pixmap firePixmap1 = loadNormalizedFirePixmap("textures/fire_1.png", "fire_1.png");
+            try {
+                fireFrameCount1 = Math.max(1, firePixmap1.getHeight() / Math.max(1, firePixmap1.getWidth()));
+                fireTexture1 = uploadFireTexture(firePixmap1);
+            } finally {
+                firePixmap1.dispose();
+            }
+            if (Gdx.gl != null) {
+                fireMesh = new Mesh(Mesh.VertexDataType.VertexBufferObjectWithVAO, false, FIRE_VERTEX_COUNT, 0, FORMAT);
+                updateFireMeshVertices(0.0);
+            } else {
+                fireMesh = null;
+            }
         } catch (RuntimeException | Error error) {
             dispose();
+            throw error;
+        }
+    }
+
+    public static void fireFrameUV(double timeSeconds, int frameCount, float[] outUv) {
+        if (outUv == null || outUv.length < 4) {
+            throw new IllegalArgumentException("Mảng outUv phải có ít nhất 4 phần tử");
+        }
+        int safeCount = Math.max(1, frameCount);
+        double safeTime = Math.max(0.0, timeSeconds);
+        long step = (long) Math.floor(safeTime / FIRE_FRAME_SECONDS + 1e-7);
+        int frame = (int) (step % safeCount);
+        outUv[0] = 0.0f;
+        outUv[1] = (float) frame / safeCount;
+        outUv[2] = 1.0f;
+        outUv[3] = (float) (frame + 1) / safeCount;
+    }
+
+    public void setFireAnimationSeconds(double seconds) {
+        fireAnimationSeconds = Math.max(0.0, seconds);
+    }
+
+    public com.badlogic.gdx.graphics.Texture getFireTexture0() {
+        return fireTexture0;
+    }
+
+    public com.badlogic.gdx.graphics.Texture getFireTexture1() {
+        return fireTexture1;
+    }
+
+    public int getFireFrameCount0() {
+        return fireFrameCount0;
+    }
+
+    public int getFireFrameCount1() {
+        return fireFrameCount1;
+    }
+
+    private static Pixmap loadNormalizedFirePixmap(String... names) {
+        Pixmap raw = Texture.loadPixmapFlexible(names);
+        if (raw == null) {
+            Pixmap fallback = new Pixmap(Texture.TILE_SIZE, Texture.TILE_SIZE * 16, Pixmap.Format.RGBA8888);
+            fallback.setBlending(Pixmap.Blending.None);
+            for (int y = 0; y < fallback.getHeight(); y++) {
+                for (int x = 0; x < fallback.getWidth(); x++) {
+                    int rgba = (y % Texture.TILE_SIZE > 5)
+                            ? Texture.packRgba(255, 145, 24, 220)
+                            : Texture.packRgba(255, 220, 90, 0);
+                    fallback.drawPixel(x, y, rgba);
+                }
+            }
+            return fallback;
+        }
+        try {
+            int width = Math.max(1, raw.getWidth());
+            int height = Math.max(1, raw.getHeight());
+            Pixmap normalized = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+            normalized.setBlending(Pixmap.Blending.None);
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    normalized.drawPixel(x, y, Texture.readNormalizedPixel(raw, x, y));
+                }
+            }
+            return normalized;
+        } finally {
+            raw.dispose();
+        }
+    }
+
+    private static com.badlogic.gdx.graphics.Texture uploadFireTexture(Pixmap normalizedPixmap) {
+        if (Gdx.gl == null) {
+            return null;
+        }
+        com.badlogic.gdx.graphics.Texture texture = new com.badlogic.gdx.graphics.Texture(normalizedPixmap, false);
+        try {
+            texture.setFilter(TextureFilter.Nearest, TextureFilter.Nearest);
+            texture.setWrap(TextureWrap.ClampToEdge, TextureWrap.ClampToEdge);
+            return texture;
+        } catch (RuntimeException | Error error) {
+            texture.dispose();
             throw error;
         }
     }
@@ -266,6 +391,104 @@ public final class MobRenderer implements Disposable {
         for (PreparedPart root : model.roots) {
             renderPart(root, rootTransform, 0, markingId, shader);
         }
+        if (living != null && living.isAlive() && living.getFireTimer() > 0f) {
+            drawFireOnMob(shader, entity);
+        }
+    }
+
+    private void drawFireOnMob(ShaderProgram shader, Entity entity) {
+        if (Gdx.gl == null || fireMesh == null || fireTexture0 == null || fireTexture1 == null) {
+            return;
+        }
+        updateFireMeshVertices(fireAnimationSeconds);
+
+        float width = entity.getHalfWidth() * 2.0f;
+        float height = entity.getHeight();
+        fireTransform.setToTranslation(center)
+                .scale(width * FIRE_WIDTH_SCALE, height * FIRE_HEIGHT_SCALE, width * FIRE_WIDTH_SCALE);
+
+        shader.copyWorldLight(savedWorldLight);
+        setBlend(true);
+        setDoubleSided(true);
+        if (tintMode != 0) {
+            tintMode = 0;
+            shader.setUniform1f("uMobWhiteFlash", 0f);
+        }
+        applyTint(shader, 0xffffff);
+        shader.setUniformVec3("uWorldLight", 1f, 1f, 1f);
+        shader.setUniformMatrix4f("uModel", fireTransform);
+        try {
+            fireTexture0.bind(0);
+            boundSkin = null;
+            fireMesh.render(shader.getGdxShader(), GL20.GL_TRIANGLES, 0, 6);
+
+            fireTexture1.bind(0);
+            fireMesh.render(shader.getGdxShader(), GL20.GL_TRIANGLES, 6, 6);
+        } finally {
+            shader.setUniformVec3("uWorldLight", savedWorldLight);
+            setDoubleSided(false);
+            setBlend(false);
+            blockAtlas.bind();
+        }
+    }
+
+    private void updateFireMeshVertices(double timeSeconds) {
+        double safeTime = Math.max(0.0, timeSeconds);
+        int frame0 = (int) ((long) Math.floor(safeTime / FIRE_FRAME_SECONDS + 1e-7) % fireFrameCount0);
+        int frame1 = (int) ((long) Math.floor((safeTime + FIRE_LAYER_TIME_OFFSET) / FIRE_FRAME_SECONDS + 1e-7)
+                % fireFrameCount1);
+        if (frame0 == lastFireFrame0 && frame1 == lastFireFrame1) {
+            return;
+        }
+        lastFireFrame0 = frame0;
+        lastFireFrame1 = frame1;
+        fireFrameUV(safeTime, fireFrameCount0, fireUv0);
+        fireFrameUV(safeTime + FIRE_LAYER_TIME_OFFSET, fireFrameCount1, fireUv1);
+
+        int offset = 0;
+        offset = writeFireQuad(fireVertices, offset,
+                -0.5f, 0.0f, -0.5f,
+                0.5f, 0.0f, 0.5f,
+                0.5f, 1.0f, 0.5f,
+                -0.5f, 1.0f, -0.5f,
+                fireUv0);
+        writeFireQuad(fireVertices, offset,
+                0.5f, 0.0f, -0.5f,
+                -0.5f, 0.0f, 0.5f,
+                -0.5f, 1.0f, 0.5f,
+                0.5f, 1.0f, -0.5f,
+                fireUv1);
+        if (fireMesh != null) {
+            fireMesh.setVertices(fireVertices, 0, fireVertices.length);
+        }
+    }
+
+    private static int writeFireQuad(float[] out, int offset,
+                                     float ax, float ay, float az,
+                                     float bx, float by, float bz,
+                                     float cx, float cy, float cz,
+                                     float dx, float dy, float dz,
+                                     float[] uv) {
+        float u0 = uv[0];
+        float v0 = uv[1];
+        float u1 = uv[2];
+        float v1 = uv[3];
+        offset = writeFireVertex(out, offset, ax, ay, az, u0, v1);
+        offset = writeFireVertex(out, offset, bx, by, bz, u1, v1);
+        offset = writeFireVertex(out, offset, cx, cy, cz, u1, v0);
+        offset = writeFireVertex(out, offset, ax, ay, az, u0, v1);
+        offset = writeFireVertex(out, offset, cx, cy, cz, u1, v0);
+        return writeFireVertex(out, offset, dx, dy, dz, u0, v0);
+    }
+
+    private static int writeFireVertex(float[] out, int offset, float x, float y, float z, float u, float v) {
+        out[offset] = x;
+        out[offset + 1] = y;
+        out[offset + 2] = z;
+        out[offset + 3] = u;
+        out[offset + 4] = v;
+        out[offset + 5] = FIRE_SELF_SHADE;
+        return offset + FIRE_STRIDE;
     }
 
     private void renderPart(PreparedPart prepared, Matrix4 parent, int depth, int markingId, ShaderProgram shader) {
@@ -333,5 +556,14 @@ public final class MobRenderer implements Disposable {
             mesh.dispose();
         }
         meshes.clear();
+        if (fireMesh != null) {
+            fireMesh.dispose();
+        }
+        if (fireTexture0 != null) {
+            fireTexture0.dispose();
+        }
+        if (fireTexture1 != null) {
+            fireTexture1.dispose();
+        }
     }
 }

@@ -2,13 +2,16 @@ package com.voxelgame.entity;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector3;
 import com.voxelgame.engine.AudioManager;
 import com.voxelgame.engine.BiomeType;
 import com.voxelgame.engine.Camera;
+import com.voxelgame.engine.Raycast;
 import com.voxelgame.engine.ShaderProgram;
 import com.voxelgame.engine.World;
 import com.voxelgame.entity.mob.MountableMob;
+import com.voxelgame.entity.mob.Wolf;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -74,6 +77,81 @@ public class Player extends LivingEntity {
 
     // Quan hệ Hợp thành (Composition - Player "has-a" Hotbar)
     private final Hotbar hotbar = new Hotbar();
+    // === HOOK: TRACK A - FIELDS ===
+
+    public static final float GOAT_HORN_COOLDOWN = 7.0f;
+
+    private static final float INITIAL_SATURATION = 5.0f;
+    private static final float POTION_HEALING_AMOUNT = 4.0f;
+    private static final float POTION_EFFECT_DURATION = 180.0f;
+
+    private float saturation = INITIAL_SATURATION;
+
+    private static final float ITEM_USE_SPEED_MULTIPLIER = 0.4f;
+    private boolean itemUseSlowdown;
+
+    public enum CameraMode {
+
+        FIRST_PERSON,
+
+        THIRD_BACK,
+
+        THIRD_FRONT
+    }
+
+    private static final float THIRD_PERSON_DISTANCE = 4.0f;
+    private static final float THIRD_PERSON_CLIP_PADDING = 0.15f;
+
+    private static final float SWING_DURATION = 0.25f;
+
+    private static final float BOB_CAMERA_SWAY_X = 0.04f;
+    private static final float BOB_CAMERA_BOUNCE_Y = 0.04f;
+
+    private CameraMode cameraMode = CameraMode.FIRST_PERSON;
+    private float bobPhase;
+    private float bobStrength;
+    private float limbSwing;
+    private float limbSwingAmount;
+    private boolean swinging;
+    private float swingElapsed;
+
+    private final Vector3 tmpCamOrigin = new Vector3();
+    private final Vector3 tmpCamDir = new Vector3();
+    private final Vector3 tmpCamRight = new Vector3();
+    private final Vector3 tmpCamUp = new Vector3();
+    private final Raycast.HitResult tmpCamHit = Raycast.HitResult.miss();
+    // === END HOOK: TRACK A - FIELDS ===
+
+    // === HOOK: TRACK C - FIELDS ===
+
+    public static final int AIR_MAX_TICKS = 300;
+
+    private static final float AIR_DRAIN_PER_SECOND = 20.0f;
+
+    private static final float AIR_RECOVER_PER_SECOND = 150.0f;
+
+    private static final float DROWN_DAMAGE_INTERVAL = 1.0f;
+
+    private static final float DROWN_DAMAGE_AMOUNT = 2.0f;
+
+    private static final float SWIM_SPRINT_MULTIPLIER = 1.55f;
+
+    private static final float OXYGEN_EPSILON = 0.0001f;
+
+    private final PlayerInventory inventory = new PlayerInventory(hotbar);
+
+    private final Vector3 dropOriginBuffer = new Vector3();
+    private final Vector3 dropDirectionBuffer = new Vector3();
+    private final Vector3 dropVelocityBuffer = new Vector3();
+
+    private float airTicksExact = AIR_MAX_TICKS;
+
+    private float drownTimer = 0.0f;
+
+    private boolean eyeInWater = false;
+
+    private boolean isSwimSprinting = false;
+    // === END HOOK: TRACK C - FIELDS ===
 
     // Tham chiếu góc nhìn Camera
     private Camera camera;
@@ -119,9 +197,12 @@ public class Player extends LivingEntity {
         lastSpaceTapTime = Float.NEGATIVE_INFINITY;
         lastShiftTapTime = Float.NEGATIVE_INFINITY;
         airborneTime = stepDistance = swimDistance = 0f;
+        resetViewmodelMotion();
         previousLiquid = Block.AIR;
         wasUnderwater = false;
         nearbyLiquidDelay = 0f;
+        isSwimSprinting = false;
+        eyeInWater = isEyeInWater(world);
         if (camera != null) {
             camera.setPosition(position.x, position.y + currentEyeHeight, position.z);
         }
@@ -157,6 +238,23 @@ public class Player extends LivingEntity {
         cactusCooldown = Math.max(0, cactusCooldown - deltaTime);
         cactusFlash = Math.max(0, cactusFlash - deltaTime);
         updateRegeneration(deltaTime);
+        // === HOOK: TRACK C - LIVING UPDATE ===
+        updateOxygen(world, deltaTime);
+        if (!isAlive()) {
+            return;
+        }
+        // === END HOOK: TRACK C - LIVING UPDATE ===
+
+        // === HOOK: TRACK A - LIVING UPDATE ===
+        saturation = Math.min(saturation, hunger);
+        if (swinging) {
+            swingElapsed += deltaTime;
+            if (swingElapsed >= SWING_DURATION) {
+                swinging = false;
+                swingElapsed = 0f;
+            }
+        }
+        // === END HOOK: TRACK A - LIVING UPDATE ===
         if (getMount() instanceof MountableMob vehicle) {
             updateRiding(world, vehicle, deltaTime);
             return;
@@ -196,6 +294,14 @@ public class Player extends LivingEntity {
         camera.setPosition(position.x, position.y + currentEyeHeight, position.z);
         camera.updateDynamicFov(isSprinting, isFlying, deltaTime);
 
+        // === HOOK: TRACK A - BOBBING UPDATE ===
+        if (respawned) {
+            resetViewmodelMotion();
+        } else {
+            updateViewBobbingAndLimbSwing(deltaTime, position.x - startX, position.z - startZ);
+        }
+        // === END HOOK: TRACK A - BOBBING UPDATE ===
+
         AudioManager audio = world.getAudio();
         if (audio != null) {
             if (respawned) {
@@ -221,6 +327,7 @@ public class Player extends LivingEntity {
         isFlying = false;
         isSneaking = false;
         isSprinting = false;
+        isSwimSprinting = false;
         pushX = pushZ = 0f;
         lastSpaceTapTime = lastShiftTapTime = Float.NEGATIVE_INFINITY;
         if (camera != null && Gdx.input != null) {
@@ -240,6 +347,10 @@ public class Player extends LivingEntity {
             camera.updateDynamicFov(sprint, false, dt);
         }
         currentEyeHeight += (STANDING_EYE_HEIGHT - currentEyeHeight) * Math.min(1f, dt * 14f);
+        // === HOOK: TRACK A - RIDING BOBBING ===
+        bobStrength += (0f - bobStrength) * Math.min(1f, dt * 10f);
+        limbSwingAmount += (0f - limbSwingAmount) * Math.min(1f, dt * 10f);
+        // === END HOOK: TRACK A - RIDING BOBBING ===
         updateLavaContact(world);
     }
 
@@ -270,6 +381,10 @@ public class Player extends LivingEntity {
         hunger = MAX_HUNGER;
         regenElapsed = attackCooldown = 0f;
         cactusCooldown = cactusFlash = 0f;
+        airTicksExact = AIR_MAX_TICKS;
+        drownTimer = 0f;
+        isSwimSprinting = false;
+        eyeInWater = isEyeInWater(world);
         if (camera != null) {
             camera.setPosition(position.x, position.y + currentEyeHeight, position.z);
         }
@@ -289,9 +404,11 @@ public class Player extends LivingEntity {
         pushX = pushZ = 0f;
         isSprinting = false;
         isSneaking = false;
+        itemUseSlowdown = false;
         onGround = false;
         lastSpaceTapTime = Float.NEGATIVE_INFINITY;
         airborneTime = stepDistance = swimDistance = 0f;
+        resetViewmodelMotion();
         previousLiquid = Block.AIR;
         wasUnderwater = false;
         nearbyLiquidDelay = 0f;
@@ -331,21 +448,18 @@ public class Player extends LivingEntity {
     }
 
     public void attack(World world, LivingEntity target, Vector3 direction) {
-        if (!isAlive() || !target.isAlive() || target == this || attackCooldown > 0.000001f) {
-            return;
-        }
-        attackCooldown = MELEE_COOLDOWN;
-        boolean critical = velocity.y < -0.1f && !onGround && !isFlying && !isInLiquid(world);
-        float amount = getMeleeDamage(1f) * (critical ? 1.5f : 1f);
-        float horizontalLength = (float) Math.sqrt(direction.x * direction.x + direction.z * direction.z);
-        float push = horizontalLength > 0.000001f ? 2f / horizontalLength : 0f;
-        target.damage(world, amount, DamageSource.MELEE, this, direction.x * push, direction.z * push);
+        attack(world, target, direction, 1f, MELEE_COOLDOWN);
     }
 
     @Override
     protected void applyKnockback(float x, float z) {
         pushX += x;
         pushZ += z;
+        // HOOK: TRACK A
+        if (onGround && !isFlying && (x * x + z * z) > 0.0001f) {
+            velocity.y = Math.max(velocity.y, 4.5f);
+            onGround = false;
+        }
     }
 
     @Override
@@ -397,7 +511,11 @@ public class Player extends LivingEntity {
         readMovementDirection(camera);
         boolean isMovingHorizontally = wishDir.len2() > 0.0001f;
 
-        isSprinting = ctrlDown && isMovingHorizontally && !isSneaking;
+        Block bodyLiquid = liquidAtBody(world);
+        boolean inLiquid = bodyLiquid.isLiquid();
+        isSprinting = ctrlDown && isMovingHorizontally && !isSneaking && !itemUseSlowdown;
+        isSwimSprinting = !isFlying && !isSneaking && ctrlDown && isMovingHorizontally
+                && bodyLiquid == Block.WATER && !itemUseSlowdown;
 
         int terrainSpeedMultiplier = TERRAIN_SPEED_MULTIPLIERS[terrainSpeedIndex];
         float currentSpeed = MOVE_SPEED * terrainSpeedMultiplier * getMovementSpeedMultiplier();
@@ -408,11 +526,16 @@ public class Player extends LivingEntity {
             }
         } else if (isSneaking) {
             currentSpeed *= SNEAK_MULTIPLIER;
+        } else if (isSwimSprinting) {
+            // Bơi nhanh trong Block.WATER nhân 1.55x trên vận tốc bơi cơ bản (0.65x)
+            currentSpeed *= SWIM_SPRINT_MULTIPLIER;
         } else if (isSprinting) {
             currentSpeed *= SPRINT_MULTIPLIER;
         }
+        if (itemUseSlowdown && !isFlying) {
+            currentSpeed *= ITEM_USE_SPEED_MULTIPLIER;
+        }
 
-        boolean inLiquid = isInLiquid(world);
         if (inLiquid && !isFlying) {
             currentSpeed *= 0.65f;
         }
@@ -443,6 +566,24 @@ public class Player extends LivingEntity {
         } else if (inLiquid) {
             if (spaceDown) {
                 velocity.y = 4.2f;
+            } else if (isSwimSprinting) {
+                // Giữ W khi đang Sprint-Swimming sẽ điều hướng lặn/nổi dọc theo góc pitch của camera
+                boolean movingForward = Gdx.input.isKeyPressed(Input.Keys.W)
+                        && !Gdx.input.isKeyPressed(Input.Keys.S);
+                if (movingForward) {
+                    float pitchRad = (float) Math.toRadians(camera.getPitch());
+                    float cosPitch = (float) Math.cos(pitchRad);
+                    float sinPitch = (float) Math.sin(pitchRad);
+                    velocity.x *= cosPitch;
+                    velocity.z *= cosPitch;
+                    float swimY = sinPitch * currentSpeed;
+                    if (swimY > 0f && !isEyeInWater(world)) {
+                        swimY = 0f;
+                    }
+                    velocity.y = swimY;
+                } else {
+                    velocity.y = 0.0f;
+                }
             }
         } else {
             if (spaceDown && onGround) {
@@ -474,9 +615,11 @@ public class Player extends LivingEntity {
     private Block applyPhysicsAndCollision(World world, float deltaTime) {
         if (!isFlying) {
             if (isInLiquid(world)) {
-                velocity.y += (GRAVITY * 0.25f) * deltaTime;
-                if (velocity.y < -3.5f) {
-                    velocity.y = -3.5f;
+                if (!isSwimSprinting) {
+                    velocity.y += (GRAVITY * 0.25f) * deltaTime;
+                    if (velocity.y < -3.5f) {
+                        velocity.y = -3.5f;
+                    }
                 }
             } else {
                 velocity.y += GRAVITY * deltaTime;
@@ -739,11 +882,14 @@ public class Player extends LivingEntity {
     }
 
     public boolean isInLiquid(World world) {
+        return liquidAtBody(world).isLiquid();
+    }
+
+    private Block liquidAtBody(World world) {
         int bx = (int) Math.floor(position.x);
         int byFeet = (int) Math.floor(position.y + 0.1f);
         int bz = (int) Math.floor(position.z);
-
-        return liquidAtBody(world, bx, byFeet, bz).isLiquid();
+        return liquidAtBody(world, bx, byFeet, bz);
     }
 
     private Block liquidAtBody(World world, int x, int footY, int z) {
@@ -767,4 +913,406 @@ public class Player extends LivingEntity {
     public boolean isSneaking() {
         return isSneaking;
     }
+    // === HOOK: TRACK A - METHODS ===
+
+    public float getSaturation() {
+        return Math.min(saturation, hunger);
+    }
+
+    public boolean consumeFood(Item item) {
+        return consumeFood(item, ThreadLocalRandom.current().nextFloat());
+    }
+
+    public boolean consumeFood(Item item, float effectRoll) {
+        FoodRegistry.FoodSpec spec = FoodRegistry.of(item);
+        if (spec == null || !isAlive() || hunger >= MAX_HUNGER) {
+            return false;
+        }
+        float clampedSaturation = Math.min(saturation, hunger);
+        hunger = Math.min(MAX_HUNGER, hunger + spec.nutrition());
+        saturation = Math.min(hunger, clampedSaturation + spec.saturation());
+        if (spec.effect() != null && spec.durationSeconds() > 0f && effectRoll < spec.effectChance()) {
+            applyEffect(spec.effect(), spec.amplifier(), spec.durationSeconds());
+        }
+        return true;
+    }
+
+    public boolean consumePotion(Item potionItem) {
+        if (!isAlive() || potionItem == null) {
+            return false;
+        }
+        if (potionItem == Item.POTION_HEALING) {
+            heal(POTION_HEALING_AMOUNT);
+        } else if (potionItem == Item.POTION_FIRE_RESISTANCE) {
+            applyEffect(StatusEffectType.FIRE_RESISTANCE, 0, POTION_EFFECT_DURATION);
+        } else if (potionItem == Item.POTION_WATER_BREATHING) {
+            applyEffect(StatusEffectType.WATER_BREATHING, 0, POTION_EFFECT_DURATION);
+        } else if (potionItem == Item.POTION_SWIFTNESS) {
+            applyEffect(StatusEffectType.SWIFTNESS, 0, POTION_EFFECT_DURATION);
+        } else {
+            return false;
+        }
+
+        if (hotbar.getSelectedItem() == potionItem && hotbar.getSelectedCount() > 0) {
+            int selectedSlot = hotbar.getSelectedSlot();
+            hotbar.consumeSelectedItemStack();
+            if (hotbar.getSlotCount(selectedSlot) == 0) {
+                hotbar.setSlot(selectedSlot, Item.GLASS_BOTTLE, 1);
+            } else {
+                hotbar.addItem(Item.GLASS_BOTTLE, 1);
+            }
+        } else {
+            hotbar.addItem(Item.GLASS_BOTTLE, 1);
+        }
+        return true;
+    }
+
+    public boolean hasFireResistance() {
+        return hasEffect(StatusEffectType.FIRE_RESISTANCE);
+    }
+
+    public float getSpeedMultiplier() {
+        return getMovementSpeedMultiplier();
+    }
+
+    public void setItemUseSlowdown(boolean slowdown) {
+        this.itemUseSlowdown = slowdown;
+    }
+
+    public boolean isItemUseSlowdown() {
+        return itemUseSlowdown;
+    }
+
+    public boolean attack(World world, LivingEntity target, Vector3 direction,
+                          float baseDamage, float cooldownSeconds) {
+        if (!isAlive() || target == null || !target.isAlive() || target == this
+                || attackCooldown > 0.000001f) {
+            return false;
+        }
+        attackCooldown = cooldownSeconds;
+        boolean critical = velocity.y < -0.1f && !onGround && !isFlying && !isInLiquid(world);
+        float amount = getMeleeDamage(baseDamage) * (critical ? 1.5f : 1f);
+        float horizontalLength = (float) Math.sqrt(direction.x * direction.x + direction.z * direction.z);
+        float push = horizontalLength > 0.000001f ? 2f / horizontalLength : 0f;
+        boolean applied = target.damage(world, amount, DamageSource.MELEE, this,
+                direction.x * push, direction.z * push);
+        if (applied) {
+            notifyTamedWolves(world, target);
+        }
+        return applied;
+    }
+
+    @Override
+    public boolean damage(World world, float amount, DamageSource source, Entity attacker,
+                          float knockbackX, float knockbackZ) {
+        boolean applied = super.damage(world, amount, source, attacker, knockbackX, knockbackZ);
+        if (applied && isAlive() && attacker instanceof LivingEntity threat && threat != this) {
+            notifyTamedWolves(world, threat);
+        }
+        return applied;
+    }
+
+    public void notifyTamedWolves(World world, LivingEntity threat) {
+        if (world == null || threat == null || !threat.isAlive() || threat == this) {
+            return;
+        }
+        for (int i = 0, count = world.entityCount(); i < count; i++) {
+            if (world.entityAt(i) instanceof Wolf wolf && wolf.isTamed() && wolf.getOwner() == this) {
+                wolf.onOwnerAttackOrHurt(threat);
+            }
+        }
+    }
+
+    public CameraMode getCameraMode() {
+        return cameraMode;
+    }
+
+    public CameraMode cycleCameraMode() {
+        cameraMode = switch (cameraMode) {
+            case FIRST_PERSON -> CameraMode.THIRD_BACK;
+            case THIRD_BACK -> CameraMode.THIRD_FRONT;
+            case THIRD_FRONT -> CameraMode.FIRST_PERSON;
+        };
+        return cameraMode;
+    }
+
+    public void triggerSwing() {
+        swinging = true;
+        swingElapsed = 0.0f;
+    }
+
+    public void continueSwing() {
+        if (!swinging) {
+            triggerSwing();
+        }
+    }
+
+    public boolean isSwinging() {
+        return swinging;
+    }
+
+    public float getSwingProgress() {
+        return swinging ? Math.min(1.0f, swingElapsed / SWING_DURATION) : 0.0f;
+    }
+
+    public float getBobPhase() {
+        return bobPhase;
+    }
+
+    public float getBobStrength() {
+        return bobStrength;
+    }
+
+    public float getLimbSwing() {
+        return limbSwing;
+    }
+
+    public float getLimbSwingAmount() {
+        return limbSwingAmount;
+    }
+
+    public float getCurrentEyeHeight() {
+        return currentEyeHeight;
+    }
+
+    public Camera getAttachedCamera() {
+        return camera;
+    }
+
+    public float getPushX() {
+        return pushX;
+    }
+
+    public float getPushZ() {
+        return pushZ;
+    }
+
+    private void updateViewBobbingAndLimbSwing(float dt, float movedX, float movedZ) {
+        float horizDist = (float) Math.sqrt(movedX * movedX + movedZ * movedZ);
+        float horizSpeed = dt > 0.0001f ? horizDist / dt : 0.0f;
+        float targetStrength;
+        if (onGround && !isFlying && horizDist > 0.0001f) {
+            bobPhase += horizDist * 2.4f;
+            targetStrength = Math.min(1.25f, horizSpeed / MOVE_SPEED);
+        } else {
+            targetStrength = 0.0f;
+        }
+        float lerp = Math.min(1.0f, dt * 10.0f);
+        bobStrength += (targetStrength - bobStrength) * lerp;
+
+        if (horizDist > 0.0001f) {
+            limbSwing += horizDist * 2.4f;
+        }
+        float targetLimbAmount = Math.min(1.0f, horizSpeed / MOVE_SPEED);
+        limbSwingAmount += (targetLimbAmount - limbSwingAmount) * lerp;
+    }
+
+    private void resetViewmodelMotion() {
+        bobPhase = 0.0f;
+        bobStrength = 0.0f;
+        limbSwing = 0.0f;
+        limbSwingAmount = 0.0f;
+        swinging = false;
+        swingElapsed = 0.0f;
+    }
+
+    public Vector3 computeThirdPersonCameraPos(World world, Vector3 out) {
+        return computeThirdPersonCameraPos(world, this.camera, out);
+    }
+
+    public Vector3 computeThirdPersonCameraPos(World world, Camera cam, Vector3 out) {
+        if (cam != null) {
+            cam.copyFront(tmpCamDir);
+        } else {
+            tmpCamDir.set(0.0f, 0.0f, -1.0f);
+        }
+        return computeThirdPersonCameraPos(
+                world,
+                position.x,
+                position.y + currentEyeHeight,
+                position.z,
+                tmpCamDir.x,
+                tmpCamDir.y,
+                tmpCamDir.z,
+                cameraMode,
+                THIRD_PERSON_DISTANCE,
+                out
+        );
+    }
+
+    public Vector3 computeThirdPersonCameraPos(World world,
+                                               float eyeX, float eyeY, float eyeZ,
+                                               float dirX, float dirY, float dirZ,
+                                               CameraMode mode, float maxDistance, Vector3 out) {
+        out.set(eyeX, eyeY, eyeZ);
+        if (mode == null || mode == CameraMode.FIRST_PERSON || !(maxDistance > 0.0f)) {
+            return out;
+        }
+        float sign = mode == CameraMode.THIRD_BACK ? -1.0f : 1.0f;
+        tmpCamDir.set(dirX * sign, dirY * sign, dirZ * sign);
+        float lenSq = tmpCamDir.len2();
+        if (lenSq < 1e-8f || !Float.isFinite(lenSq)) {
+            return out;
+        }
+        tmpCamDir.scl(1.0f / (float) Math.sqrt(lenSq));
+
+        float distance = maxDistance;
+        if (world != null) {
+            tmpCamOrigin.set(eyeX, eyeY, eyeZ);
+            Raycast.castOccluder(world, tmpCamOrigin, tmpCamDir, maxDistance + THIRD_PERSON_CLIP_PADDING, tmpCamHit);
+            if (tmpCamHit.isHit()) {
+                distance = Math.max(0.0f, Math.min(maxDistance, tmpCamHit.getDistance() - THIRD_PERSON_CLIP_PADDING));
+            }
+        }
+        out.set(
+                eyeX + tmpCamDir.x * distance,
+                eyeY + tmpCamDir.y * distance,
+                eyeZ + tmpCamDir.z * distance
+        );
+        return out;
+    }
+
+    public void applyRenderCameraPosition(World world, Camera cam, Vector3 outRenderPos) {
+        if (cam == null) {
+            outRenderPos.set(position.x, position.y + currentEyeHeight, position.z);
+            return;
+        }
+        if (cameraMode == CameraMode.FIRST_PERSON) {
+            outRenderPos.set(position.x, position.y + currentEyeHeight, position.z);
+            if (bobStrength > 0.0001f) {
+                cam.copyFront(tmpCamDir);
+                tmpCamRight.set(tmpCamDir).crs(Vector3.Y);
+                if (tmpCamRight.len2() > 1e-6f) {
+                    tmpCamRight.nor();
+                    tmpCamUp.set(tmpCamRight).crs(tmpCamDir).nor();
+                } else {
+                    tmpCamRight.set(1.0f, 0.0f, 0.0f);
+                    tmpCamUp.set(0.0f, 1.0f, 0.0f);
+                }
+                float swayX = (float) Math.sin(bobPhase) * BOB_CAMERA_SWAY_X * bobStrength;
+                float bounceY = -(float) Math.abs(Math.cos(bobPhase)) * BOB_CAMERA_BOUNCE_Y * bobStrength;
+                outRenderPos.add(
+                        tmpCamRight.x * swayX + tmpCamUp.x * bounceY,
+                        tmpCamRight.y * swayX + tmpCamUp.y * bounceY,
+                        tmpCamRight.z * swayX + tmpCamUp.z * bounceY
+                );
+            }
+            cam.setPosition(outRenderPos.x, outRenderPos.y, outRenderPos.z);
+            return;
+        }
+        computeThirdPersonCameraPos(world, cam, outRenderPos);
+        cam.setPosition(outRenderPos.x, outRenderPos.y, outRenderPos.z);
+    }
+
+    public Matrix4 computeRenderViewMatrix(Camera cam, Vector3 eyeTarget, Matrix4 outView) {
+        if (cam == null) {
+            return outView.idt();
+        }
+        if (cameraMode == CameraMode.THIRD_FRONT) {
+            cam.copyPosition(tmpCamOrigin);
+            return outView.setToLookAt(tmpCamOrigin, eyeTarget, Vector3.Y);
+        }
+        return outView.set(cam.getViewMatrix());
+    }
+    // === END HOOK: TRACK A - METHODS ===
+
+    // === HOOK: TRACK C - METHODS ===
+
+    public PlayerInventory getInventory() {
+        return inventory;
+    }
+
+    public ItemEntity dropSelectedItem(World world, boolean wholeStack) {
+        if (world == null) {
+            return null;
+        }
+        int selectedSlot = hotbar.getSelectedSlot();
+        Item selectedItem = hotbar.getSelectedItem();
+        int selectedCount = hotbar.getSelectedCount();
+        if (selectedItem == null || selectedItem.isNone() || selectedCount <= 0) {
+            return null;
+        }
+
+        int dropAmount = wholeStack ? selectedCount : 1;
+        int consumed = inventory.consumeFromSlot(selectedSlot, dropAmount);
+        if (consumed <= 0) {
+            return null;
+        }
+
+        if (!copyAim(dropOriginBuffer, dropDirectionBuffer)) {
+            dropOriginBuffer.set(position.x, position.y + currentEyeHeight, position.z);
+            dropDirectionBuffer.set(0f, 0f, -1f);
+        }
+
+        // Sinh vật phẩm ở phía trước tầm mắt để bay ra ngoài tự nhiên
+        float spawnX = dropOriginBuffer.x + dropDirectionBuffer.x * 0.45f;
+        float spawnY = dropOriginBuffer.y - 0.25f + dropDirectionBuffer.y * 0.25f;
+        float spawnZ = dropOriginBuffer.z + dropDirectionBuffer.z * 0.45f;
+
+        dropVelocityBuffer.set(
+                dropDirectionBuffer.x * 5.2f,
+                dropDirectionBuffer.y * 5.2f + 1.8f,
+                dropDirectionBuffer.z * 5.2f
+        );
+
+        ItemEntity dropped = new ItemEntity(spawnX, spawnY, spawnZ, dropVelocityBuffer,
+                selectedItem, consumed, 1.0f);
+        world.spawnDroppedItem(dropped);
+        return dropped;
+    }
+
+    private void updateOxygen(World world, float deltaTime) {
+        eyeInWater = isEyeInWater(world);
+        if (!eyeInWater) {
+            airTicksExact = Math.min(AIR_MAX_TICKS, airTicksExact + AIR_RECOVER_PER_SECOND * deltaTime);
+            drownTimer = 0.0f;
+            return;
+        }
+        if (hasEffect(StatusEffectType.WATER_BREATHING)) {
+            drownTimer = 0.0f;
+            return;
+        }
+
+        float remainingTime = deltaTime;
+        if (airTicksExact > OXYGEN_EPSILON) {
+            float timeToEmpty = airTicksExact / AIR_DRAIN_PER_SECOND;
+            if (remainingTime <= timeToEmpty + OXYGEN_EPSILON) {
+                airTicksExact = Math.max(0.0f, airTicksExact - AIR_DRAIN_PER_SECOND * remainingTime);
+                if (airTicksExact <= OXYGEN_EPSILON) {
+                    airTicksExact = 0.0f;
+                }
+                return;
+            }
+            remainingTime -= timeToEmpty;
+            airTicksExact = 0.0f;
+        } else {
+            airTicksExact = 0.0f;
+        }
+
+        drownTimer += remainingTime;
+        while (isAlive() && drownTimer + OXYGEN_EPSILON >= DROWN_DAMAGE_INTERVAL) {
+            drownTimer = Math.max(0.0f, drownTimer - DROWN_DAMAGE_INTERVAL);
+            damage(world, DROWN_DAMAGE_AMOUNT, DamageSource.DROWNING, null, 0.0f, 0.0f);
+        }
+    }
+
+    public int getAirTicks() {
+        return Math.round(airTicksExact);
+    }
+
+    public boolean isEyeInWater(World world) {
+        if (world == null) {
+            return false;
+        }
+        return world.liquidAt(position.x, position.y + currentEyeHeight, position.z) == Block.WATER;
+    }
+
+    public boolean isEyeInWater() {
+        return eyeInWater;
+    }
+
+    public boolean isSwimSprinting() {
+        return isSwimSprinting;
+    }
+    // === END HOOK: TRACK C - METHODS ===
 }

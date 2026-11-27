@@ -9,6 +9,8 @@ public class Hotbar {
     private final Item[] slotItems = new Item[SLOT_COUNT];
     private final int[] slotCounts = new int[SLOT_COUNT];
 
+    private PlayerInventory owner;
+
     private int selectedSlot = 0;
 
     public Hotbar() {
@@ -64,12 +66,30 @@ public class Hotbar {
         return addItem(Item.of(type), amount);
     }
 
+    void attachOwner(PlayerInventory owner) {
+        this.owner = owner;
+    }
+
     public boolean addItem(Item item, int amount) {
+        return addItemUpTo(item, amount) > 0;
+    }
+
+    public int addItemUpTo(Item item, int amount) {
+        if (owner != null) {
+            return owner.addItemUpTo(item, amount);
+        }
+        return addLocalItemUpTo(item, amount);
+    }
+
+    private int addLocalItemUpTo(Item item, int amount) {
         if (item == null || item.isNone() || amount <= 0) {
-            return false;
+            return 0;
         }
 
         int maxStack = item.getMaxStackSize();
+        if (maxStack <= 0) {
+            return 0;
+        }
         int remaining = amount;
 
         for (int i = 0; i < SLOT_COUNT; i++) {
@@ -79,7 +99,7 @@ public class Hotbar {
                 slotCounts[i] += toAdd;
                 remaining -= toAdd;
                 if (remaining == 0) {
-                    return true;
+                    return amount;
                 }
             }
         }
@@ -91,12 +111,12 @@ public class Hotbar {
                 slotCounts[i] = toAdd;
                 remaining -= toAdd;
                 if (remaining == 0) {
-                    return true;
+                    return amount;
                 }
             }
         }
 
-        return remaining < amount;
+        return amount - remaining;
     }
 
     public Block consumeSelectedItem() {

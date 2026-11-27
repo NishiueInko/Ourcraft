@@ -19,6 +19,8 @@ public class AudioManager implements Disposable {
 
     private static final long RAIN_RETRY_NANOS = 200_000_000L;
 
+    private static final float ENTITY_HIT_RANGE = 16.0f;
+
     private static final String MUSIC_ROOT = "audio/music/";
     private static final String SFX_ROOT = "audio/sfx/";
 
@@ -31,7 +33,16 @@ public class AudioManager implements Disposable {
         CACTUS_HURT("damage/hit", 3), SWIM("liquid/swim", 18),
         WATER_ENTER("liquid/splash", "liquid/splash2"), DIVE("ambient/underwater/enter", 3),
         SURFACE("ambient/underwater/exit", 3), WATER_NEARBY("liquid/water"),
-        LAVA_NEARBY("liquid/lava"), LAVA_POP("liquid/lavapop");
+        LAVA_NEARBY("liquid/lava"), LAVA_POP("liquid/lavapop"),
+
+        FIZZ("random/fizz"),
+
+        BOW_SHOOT("mob/shared/bow_shoot"), THROW("random/bow"),
+        SPEAR_CHARGE("mob/shared/spear_charge"),
+        EAT("random/eat", 3), BURP("random/burp"), DRINK("random/drink"),
+        GOAT_HORN("item/goat_horn/call0"),
+
+        ENTITY_HIT("damage/hit", 3);
 
         private final String[] paths;
 
@@ -374,6 +385,19 @@ public class AudioManager implements Disposable {
         Sound sound = mobSounds.choose(mobId, event, random);
         if (sound != null) {
             sound.play(gain, mobPitch(pitchMultiplier, random.nextFloat()), 0f);
+        }
+    }
+
+    public void playEntityHit(float x, float y, float z) {
+        if (disposed || !mobListenerReady) {
+            return;
+        }
+        float dx = x - listenerX;
+        float dy = y - listenerY;
+        float dz = z - listenerZ;
+        float gain = mobGain(dx * dx + dy * dy + dz * dz, ENTITY_HIT_RANGE);
+        if (gain > 0f) {
+            playSample(Effect.ENTITY_HIT, 0.55f * gain, 1.0f);
         }
     }
 

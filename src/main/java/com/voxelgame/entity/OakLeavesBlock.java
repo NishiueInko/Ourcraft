@@ -25,4 +25,9 @@ public class OakLeavesBlock extends Block {
     public RenderLayer getRenderLayer() {
         return RenderLayer.CUTOUT;
     }
+
+    @Override
+    public int normalizeState(int state) {
+        return state & 1;
+    }
 }

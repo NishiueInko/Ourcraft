@@ -205,7 +205,7 @@ public class MobEntity extends LivingEntity implements MobVisual {
         }
         moveHorizontal(world, 0, velocity.x * dt, pushX * dt);
         moveHorizontal(world, 2, velocity.z * dt, pushZ * dt);
-        float pushDecay = Math.max(0f, 1f - dt * 12f);
+        float pushDecay = Math.max(0f, 1f - dt * 6.5f);
         pushX *= pushDecay;
         pushZ *= pushDecay;
 
@@ -538,6 +538,10 @@ public class MobEntity extends LivingEntity implements MobVisual {
     protected void applyKnockback(float x, float z) {
         pushX += x;
         pushZ += z;
+        if (onGround && !inWater && (x * x + z * z) > 0.0001f) {
+            velocity.y = Math.max(velocity.y, 4.8f);
+            onGround = false;
+        }
     }
 
     @Override
@@ -582,6 +586,10 @@ public class MobEntity extends LivingEntity implements MobVisual {
     public final float z() { return position.z; }
 
     public final boolean inWater() { return inWater; }
+
+    public final float pushX() { return pushX; }
+
+    public final float pushZ() { return pushZ; }
 
     public final float moveSpeed() { return moveSpeed; }
 

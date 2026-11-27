@@ -17,7 +17,7 @@ public abstract class LivingEntity extends Entity {
 
     private static final LivingEntity[] NO_PASSENGERS = new LivingEntity[0];
 
-    protected final float maxHealth;
+    protected float maxHealth;
     protected final float armor;
     protected final boolean undead;
     private float health;
@@ -97,7 +97,7 @@ public abstract class LivingEntity extends Entity {
             return false;
         }
         if (((source == DamageSource.FIRE || source == DamageSource.LAVA || source == DamageSource.SUNLIGHT)
-                && hasEffect(StatusEffectType.FIRE_RESISTANCE))
+                && isImmuneToFire())
                 || source == DamageSource.DROWNING && hasEffect(StatusEffectType.WATER_BREATHING)) {
             return false;
         }
@@ -111,6 +111,9 @@ public abstract class LivingEntity extends Entity {
         applyKnockback(knockbackX, knockbackZ);
         if (health <= 0f) {
             endLife(DEATH_SECONDS);
+        }
+        if (world != null && attacker != null) {
+            world.playEntityHitSound(position.x, position.y, position.z);
         }
         return true;
     }
@@ -180,6 +183,10 @@ public abstract class LivingEntity extends Entity {
         poisonElapsed = 0f;
     }
 
+    public boolean isImmuneToFire() {
+        return hasEffect(StatusEffectType.FIRE_RESISTANCE);
+    }
+
     public boolean isImmuneTo(StatusEffectType type) {
         return undead && type == StatusEffectType.POISON;
     }
@@ -222,7 +229,7 @@ public abstract class LivingEntity extends Entity {
 
     public void ignite(float durationSeconds) {
         if (!dead && durationSeconds > fireTimer && Float.isFinite(durationSeconds)
-                && !hasEffect(StatusEffectType.FIRE_RESISTANCE)) {
+                && !isImmuneToFire()) {
             fireTimer = durationSeconds;
         }
     }
@@ -307,6 +314,14 @@ public abstract class LivingEntity extends Entity {
         resetFallTracking();
     }
 
+    public float getFallDistance() {
+        return fallDistance;
+    }
+
+    public void stopMotion() {
+        velocity.setZero();
+    }
+
     protected final void restoreLife() {
         health = maxHealth;
         invulnerabilityTimer = 0f;
@@ -327,6 +342,17 @@ public abstract class LivingEntity extends Entity {
 
     public float getMaxHealth() {
         return maxHealth;
+    }
+
+    protected final void setMaxHealth(float newMaxHealth, boolean healToMax) {
+        if (Float.isFinite(newMaxHealth) && newMaxHealth > 0f) {
+            this.maxHealth = newMaxHealth;
+            if (healToMax && !dead) {
+                this.health = newMaxHealth;
+            } else {
+                this.health = Math.min(this.health, newMaxHealth);
+            }
+        }
     }
 
     public float getArmor() {

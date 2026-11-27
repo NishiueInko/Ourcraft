@@ -54,6 +54,10 @@ public class Camera {
     // Các thông số ống kính 3D (Frustum)
     private static final float BASE_FOV_DEG = 70.0f;
     private float currentFovDeg = BASE_FOV_DEG;
+
+    private float bowZoomOffsetDeg = 0.0f;
+    private float targetBowZoomOffsetDeg = 0.0f;
+    private static final float BOW_ZOOM_LERP_SPEED = 16.0f;
     private static final float NEAR_PLANE = 0.08f;
     // Giới hạn chiều sâu kết xuất để giữ ngân sách vẽ khi thế giới mở rộng
     private static final float FAR_PLANE = 1024.0f;
@@ -112,6 +116,28 @@ public class Camera {
         currentFovDeg += (targetFovDeg - currentFovDeg) * lerpSpeed;
     }
 
+    public void updateBowZoom(float targetOffsetDeg, float deltaTime) {
+        targetBowZoomOffsetDeg = Float.isFinite(targetOffsetDeg) ? targetOffsetDeg : 0.0f;
+        if (deltaTime > 0.0f && Float.isFinite(deltaTime)) {
+            float lerpSpeed = Math.min(1.0f, deltaTime * BOW_ZOOM_LERP_SPEED);
+            bowZoomOffsetDeg += (targetBowZoomOffsetDeg - bowZoomOffsetDeg) * lerpSpeed;
+        }
+    }
+
+    public void setBowZoomOffset(float offsetDeg) {
+        float safe = Float.isFinite(offsetDeg) ? offsetDeg : 0.0f;
+        targetBowZoomOffsetDeg = safe;
+        bowZoomOffsetDeg = safe;
+    }
+
+    public float getBowZoomOffset() {
+        return bowZoomOffsetDeg;
+    }
+
+    public float getCurrentFovDeg() {
+        return Math.max(30.0f, Math.min(110.0f, currentFovDeg + bowZoomOffsetDeg));
+    }
+
     public Matrix4 getViewMatrix() {
         lookTarget.set(position).add(front);
         return viewMatrix.setToLookAt(position, lookTarget, up);
@@ -119,7 +145,7 @@ public class Camera {
 
     public Matrix4 getProjectionMatrix(int windowWidth, int windowHeight) {
         float aspectRatio = (float) Math.max(1, windowWidth) / Math.max(1, windowHeight);
-        return projectionMatrix.setToProjection(NEAR_PLANE, FAR_PLANE, currentFovDeg, aspectRatio);
+        return projectionMatrix.setToProjection(NEAR_PLANE, FAR_PLANE, getCurrentFovDeg(), aspectRatio);
     }
 
     public Matrix4 getOrthoMatrix(int windowWidth, int windowHeight) {
