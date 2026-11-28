@@ -103,9 +103,16 @@ public class AudioManager implements Disposable {
     private boolean underwaterPlaying;
     private boolean disposed;
 
-    private float volume = 0.70f;
+    private final AudioOptions audioOptions;
+
+    private float musicVolume;
+
+    private float sfxVolume;
 
     public AudioManager() {
+        this.audioOptions = new AudioOptions();
+        this.musicVolume = audioOptions.getMusicVolume();
+        this.sfxVolume = audioOptions.getSfxVolume();
         for (int i = 0; i < TRACKS.length; i++) {
             trackFiles[i] = findAsset(MUSIC_ROOT + TRACKS[i]);
         }
@@ -142,7 +149,7 @@ public class AudioManager implements Disposable {
             try {
                 underwaterAmbience = Gdx.audio.newMusic(underwater);
                 underwaterAmbience.setLooping(true);
-                underwaterAmbience.setVolume(0.18f);
+                underwaterAmbience.setVolume(0.18f * sfxVolume);
             } catch (RuntimeException error) {
                 logLoadError(underwater, error);
                 if (underwaterAmbience != null) {
@@ -215,7 +222,7 @@ public class AudioManager implements Disposable {
             try {
                 backgroundMusic = Gdx.audio.newMusic(file);
                 backgroundMusic.setLooping(false);
-                backgroundMusic.setVolume(volume);
+                backgroundMusic.setVolume(musicVolume);
                 backgroundMusic.setOnCompletionListener(this::onTrackComplete);
                 backgroundMusic.play();
                 lastTrack = track;
@@ -244,21 +251,52 @@ public class AudioManager implements Disposable {
         }
     }
 
-    public void setVolume(float newVolume) {
-        volume = Math.max(0f, Math.min(1f, newVolume));
+    public void setMusicVolume(float newVolume) {
+        musicVolume = Math.max(0f, Math.min(1f, newVolume));
         if (backgroundMusic != null) {
-            backgroundMusic.setVolume(volume);
+            backgroundMusic.setVolume(musicVolume);
         }
+        audioOptions.setMusicVolume(musicVolume);
+        audioOptions.save();
+    }
+
+    public void setSfxVolume(float newVolume) {
+        sfxVolume = Math.max(0f, Math.min(1f, newVolume));
         if (rainAmbience != null) {
-            rainAmbience.setVolume(volume * rainGain);
+            rainAmbience.setVolume(sfxVolume * rainGain);
         }
+        if (underwaterAmbience != null) {
+            underwaterAmbience.setVolume(0.18f * sfxVolume);
+        }
+        audioOptions.setSfxVolume(sfxVolume);
+        audioOptions.save();
+    }
+
+    public float getMusicVolume() {
+        return musicVolume;
+    }
+
+    public int getMusicVolumePercent() {
+        return Math.round(musicVolume * 100f);
+    }
+
+    public float getSfxVolume() {
+        return sfxVolume;
+    }
+
+    public int getSfxVolumePercent() {
+        return Math.round(sfxVolume * 100f);
+    }
+
+    public void setVolume(float newVolume) {
+        setMusicVolume(newVolume);
     }
 
     public void setRainGain(float gain) {
         if (rainGain != gain) {
             rainGain = gain;
             if (rainAmbience != null) {
-                rainAmbience.setVolume(volume * rainGain);
+                rainAmbience.setVolume(sfxVolume * rainGain);
             }
             syncRainPlayback();
         }
@@ -288,15 +326,15 @@ public class AudioManager implements Disposable {
     }
 
     public void changeVolume(float delta) {
-        setVolume(volume + delta);
+        setMusicVolume(musicVolume + delta);
     }
 
     public float getVolume() {
-        return volume;
+        return musicVolume;
     }
 
     public int getVolumePercent() {
-        return Math.round(volume * 100f);
+        return getMusicVolumePercent();
     }
 
     public boolean isPlaying() {
@@ -381,10 +419,14 @@ public class AudioManager implements Disposable {
         if (gain <= 0f) {
             return;
         }
+        float finalGain = gain * sfxVolume;
+        if (finalGain <= 0f) {
+            return;
+        }
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Sound sound = mobSounds.choose(mobId, event, random);
         if (sound != null) {
-            sound.play(gain, mobPitch(pitchMultiplier, random.nextFloat()), 0f);
+            sound.play(finalGain, mobPitch(pitchMultiplier, random.nextFloat()), 0f);
         }
     }
 
@@ -415,7 +457,8 @@ public class AudioManager implements Disposable {
     }
 
     private void playSample(Effect effect, float gain, float pitch) {
-        if (disposed || gain <= 0f) {
+        float finalGain = gain * sfxVolume;
+        if (disposed || finalGain <= 0f) {
             return;
         }
         Sound[] variants = sounds[effect.ordinal()];
@@ -424,7 +467,7 @@ public class AudioManager implements Disposable {
         for (int i = 0; i < variants.length; i++) {
             Sound sample = variants[index];
             if (sample != null) {
-                sample.play(gain, pitch * (0.94f + 0.12f * random.nextFloat()), 0f);
+                sample.play(finalGain, pitch * (0.94f + 0.12f * random.nextFloat()), 0f);
                 return;
             }
             index = (index + 1) % variants.length;

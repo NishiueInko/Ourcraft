@@ -2,6 +2,7 @@ package com.voxelgame.client.gui;
 
 import com.voxelgame.client.audio.AudioManager;
 import com.voxelgame.client.render.Camera;
+import com.voxelgame.client.render.FirstPersonRenderer;
 import com.voxelgame.client.render.ItemTextureAtlas;
 import com.voxelgame.client.render.ShaderProgram;
 import com.voxelgame.client.render.Texture;
@@ -22,19 +23,43 @@ public class UIRenderer implements Disposable {
 
     private final HudRenderer hudRenderer;
 
+    private final MainMenuScreen mainMenuScreen;
+    private final SettingsScreen settingsScreen;
     private final PauseScreen pauseScreen;
+    private final HotkeysScreen hotkeysScreen;
+    private final CreditsScreen creditsScreen;
 
     public UIRenderer() {
         this.hudRenderer = new HudRenderer();
+        this.mainMenuScreen = new MainMenuScreen();
+        this.settingsScreen = new SettingsScreen();
         this.pauseScreen = new PauseScreen();
+        this.hotkeysScreen = new HotkeysScreen();
+        this.creditsScreen = new CreditsScreen();
     }
 
     public HudRenderer getHudRenderer() {
         return hudRenderer;
     }
 
+    public MainMenuScreen getMainMenuScreen() {
+        return mainMenuScreen;
+    }
+
+    public SettingsScreen getSettingsScreen() {
+        return settingsScreen;
+    }
+
     public PauseScreen getPauseScreen() {
         return pauseScreen;
+    }
+
+    public HotkeysScreen getHotkeysScreen() {
+        return hotkeysScreen;
+    }
+
+    public CreditsScreen getCreditsScreen() {
+        return creditsScreen;
     }
 
     public void setEnvironment(WorldTime time, WeatherManager weatherManager) {
@@ -68,6 +93,14 @@ public class UIRenderer implements Disposable {
     void drawOverlayRect(ShaderProgram shader, float x, float y, float w, float h,
                          float r, float g, float b, float a) {
         hudRenderer.drawOverlayRect(shader, x, y, w, h, r, g, b, a);
+    }
+
+    float measureOverlayTextWidth(CharSequence text, float scale) {
+        return hudRenderer.measureOverlayTextWidth(text, scale);
+    }
+
+    float measureOverlayTextHeight(float scale) {
+        return hudRenderer.measureOverlayTextHeight(scale);
     }
 
     void drawOverlayText(ShaderProgram shader, CharSequence text, float x, float y, float scale) {
@@ -134,8 +167,40 @@ public class UIRenderer implements Disposable {
         if (!isPaused) {
             hudRenderer.renderInGameOverlays(shader, this, textureAtlas, itemAtlas, atlas, camera,
                     player, windowWidth, windowHeight, miningProgress, mouseX, mouseY);
+        } else if (hotkeysScreen.isOpen()) {
+            hotkeysScreen.render(shader, hudRenderer, atlas, windowWidth, windowHeight, mouseX, mouseY);
+        } else if (creditsScreen.isOpen()) {
+            creditsScreen.render(shader, hudRenderer, atlas, windowWidth, windowHeight, mouseX, mouseY);
         } else {
             pauseScreen.render(shader, hudRenderer, atlas, audioManager, windowWidth, windowHeight, mouseX, mouseY);
+        }
+
+        shader.enable3DWorldMode();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+        Gdx.gl.glEnable(GL20.GL_CULL_FACE);
+        Gdx.gl.glEnable(GL20.GL_DEPTH_TEST);
+    }
+
+    public void renderFullScreenMenu(ShaderProgram shader, Camera camera, AudioManager audioManager,
+                                     FirstPersonRenderer steveRenderer, int windowWidth, int windowHeight,
+                                     double mouseX, double mouseY) {
+        GuiTextureAtlas atlas = hudRenderer.ensureGuiAtlas();
+
+        Gdx.gl.glDisable(GL20.GL_DEPTH_TEST);
+        Gdx.gl.glDisable(GL20.GL_CULL_FACE);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        shader.enable2DUIMode(camera.getOrthoMatrix(windowWidth, windowHeight));
+
+        if (hotkeysScreen.isOpen()) {
+            hotkeysScreen.render(shader, hudRenderer, atlas, windowWidth, windowHeight, mouseX, mouseY);
+        } else if (creditsScreen.isOpen()) {
+            creditsScreen.render(shader, hudRenderer, atlas, windowWidth, windowHeight, mouseX, mouseY);
+        } else if (settingsScreen.isOpen()) {
+            settingsScreen.render(shader, hudRenderer, atlas, audioManager, windowWidth, windowHeight, mouseX, mouseY);
+        } else {
+            mainMenuScreen.render(shader, hudRenderer, atlas, steveRenderer, windowWidth, windowHeight, mouseX, mouseY);
         }
 
         shader.enable3DWorldMode();
@@ -162,7 +227,11 @@ public class UIRenderer implements Disposable {
 
     @Override
     public void dispose() {
+        mainMenuScreen.dispose();
+        settingsScreen.dispose();
         pauseScreen.dispose();
+        hotkeysScreen.dispose();
+        creditsScreen.dispose();
         hudRenderer.dispose();
     }
 }

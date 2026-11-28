@@ -87,6 +87,8 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor, 
 
     private boolean isPaused = false;
 
+    private boolean inMainMenuFlow = false;
+
     private final Vector3 eyePosition = new Vector3();
     private final Vector3 aimDirection = new Vector3();
     private final Raycast.HitResult renderHit = Raycast.HitResult.miss();
@@ -178,7 +180,15 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor, 
 
         GameInputController controller = ensureInputController();
         Gdx.input.setInputProcessor(this);
-        Gdx.input.setCursorCatched(true);
+
+        inMainMenuFlow = true;
+        isPaused = false;
+        uiRenderer.getMainMenuScreen().open();
+        uiRenderer.getSettingsScreen().close();
+        uiRenderer.getPauseScreen().close();
+        uiRenderer.getHotkeysScreen().close();
+        uiRenderer.getCreditsScreen().close();
+        Gdx.input.setCursorCatched(false);
         controller.skipNextMouseDelta();
     }
 
@@ -191,6 +201,33 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor, 
         if (audioManager != null) {
             audioManager.update();
         }
+
+        // Khi đang ở màn hình chính / Settings / Hotkeys / Credits ngoài thế giới
+        if (inMainMenuFlow) {
+            int menuW = Gdx.graphics.getWidth();
+            int menuH = Gdx.graphics.getHeight();
+            if (uiRenderer != null) {
+                uiRenderer.getMainMenuScreen().update(deltaTime);
+            }
+            Gdx.gl.glClearColor(0.04f, 0.05f, 0.07f, 1.0f);
+            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT | GL20.GL_DEPTH_BUFFER_BIT);
+            shaderProgram.bind();
+            if (uiRenderer != null) {
+                uiRenderer.renderFullScreenMenu(
+                        shaderProgram,
+                        camera,
+                        audioManager,
+                        firstPersonRenderer,
+                        menuW,
+                        menuH,
+                        controller.getCurrentMouseX(),
+                        controller.getCurrentMouseY()
+                );
+            }
+            shaderProgram.unbind();
+            return;
+        }
+
         if (uiRenderer != null) {
             uiRenderer.updateToast(deltaTime);
         }
@@ -599,6 +636,16 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor, 
     @Override
     public void setPaused(boolean paused) {
         this.isPaused = paused;
+    }
+
+    @Override
+    public boolean isInMainMenuFlow() {
+        return inMainMenuFlow;
+    }
+
+    @Override
+    public void setInMainMenuFlow(boolean inMainMenuFlow) {
+        this.inMainMenuFlow = inMainMenuFlow;
     }
 
     @Override
