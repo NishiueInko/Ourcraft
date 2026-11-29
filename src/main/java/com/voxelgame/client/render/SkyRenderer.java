@@ -128,14 +128,27 @@ public final class SkyRenderer implements Disposable {
 
     /** Tạo {@link Texture} lặp cạnh Nearest từ {@link Pixmap} của {@code clouds.png} đã đọc sẵn. */
     private static Texture createCloudTexture(Pixmap cloudsPixmap) {
-        Texture texture = new Texture(cloudsPixmap);
+        // Pack 1.21 lưu clouds.png dạng LuminanceAlpha hoặc Alpha; OpenGL Core không nhận
+        // các định dạng đó nên phải chuyển sang RGBA8888 trước khi tải lên GPU.
+        Pixmap rgba = cloudsPixmap.getFormat() == Pixmap.Format.RGBA8888
+                ? cloudsPixmap
+                : com.voxelgame.client.render.Texture.toRgba8888(cloudsPixmap);
+        boolean ownsRgba = rgba != cloudsPixmap;
+        Texture texture = null;
         try {
+            texture = new Texture(rgba);
             texture.setFilter(Nearest, Nearest);
             texture.setWrap(Repeat, Repeat);
             return texture;
         } catch (RuntimeException | Error failure) {
-            texture.dispose();
+            if (texture != null) {
+                texture.dispose();
+            }
             throw failure;
+        } finally {
+            if (ownsRgba) {
+                rgba.dispose();
+            }
         }
     }
 

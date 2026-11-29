@@ -1,6 +1,7 @@
 package com.voxelgame.client.render;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.Texture;
@@ -10,8 +11,11 @@ import com.badlogic.gdx.utils.Disposable;
 
 /** Bộ đệm tam giác dùng lại cho vòm trời, thiên thể, mây và các dải giáng thủy. */
 final class EnvironmentMesh implements Disposable {
-    /** Cùng định dạng sáu số thực với shader của thế giới. */
-    private static final int STRIDE = 6;
+    /** Bảy số thực mỗi đỉnh: vị trí 3, UV 2, hệ số sáng 1, màu đóng gói 1. */
+    private static final int STRIDE = 7;
+
+    /** Màu trắng đóng gói cho mọi đỉnh môi trường (mây, mặt trời, mặt trăng, vòm trời). */
+    private static final float WHITE_COLOR = Color.toFloatBits(1f, 1f, 1f, 1f);
     private final Mesh mesh;
     private final float[] data;
     private int size;
@@ -22,7 +26,8 @@ final class EnvironmentMesh implements Disposable {
         mesh = new Mesh(Mesh.VertexDataType.VertexBufferObjectWithVAO, false, maxVertices, 0,
                 new VertexAttribute(VertexAttributes.Usage.Position, 3, "aPos"),
                 new VertexAttribute(VertexAttributes.Usage.TextureCoordinates, 2, "aTexCoord"),
-                new VertexAttribute(VertexAttributes.Usage.Generic, 1, "aShade"));
+                new VertexAttribute(VertexAttributes.Usage.Generic, 1, "aShade"),
+                new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "aColor"));
         data = new float[maxVertices * STRIDE];
     }
 
@@ -51,6 +56,7 @@ final class EnvironmentMesh implements Disposable {
         data[size++] = u;
         data[size++] = v;
         data[size++] = shade;
+        data[size++] = WHITE_COLOR;
     }
 
     /** Gửi phần mảng đang dùng tới VBO. */
@@ -67,9 +73,27 @@ final class EnvironmentMesh implements Disposable {
         }
     }
 
-    /** Đọc ảnh từ classpath; cạnh lặp dùng cho mây và giáng thủy. */
+    /**
+     * Đọc ảnh môi trường từ resource pack trước, sau đó tới classpath; cạnh lặp dùng cho mây
+     * và giáng thủy.
+     */
     static Texture loadTexture(String name, Texture.TextureWrap wrapU, Texture.TextureWrap wrapV) {
-        Texture texture = new Texture(Gdx.files.classpath("textures/environment/" + name));
+        com.badlogic.gdx.graphics.Pixmap pixmap =
+                com.voxelgame.client.render.Texture.loadPixmapFlexible("textures/environment/" + name);
+        Texture texture = null;
+        if (pixmap != null) {
+            com.badlogic.gdx.graphics.Pixmap rgba =
+                    com.voxelgame.client.render.Texture.toRgba8888(pixmap);
+            try {
+                texture = new Texture(rgba);
+            } finally {
+                rgba.dispose();
+                pixmap.dispose();
+            }
+        }
+        if (texture == null) {
+            texture = new Texture(Gdx.files.classpath("textures/environment/" + name));
+        }
         texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         texture.setWrap(wrapU, wrapV);
         return texture;

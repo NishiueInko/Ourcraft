@@ -338,12 +338,13 @@ public final class GameModeChecks {
             int screenW = 1280;
             int screenH = 720;
 
-            // Tính đúng tâm ô catalog đầu tiên (0, 0) ở scale = 3 (1280/240=5, 720/200=3 -> scale=3)
+            // Tính đúng tâm ô catalog đầu tiên (0, 0) ở scale = 3 (1280/240=5, 720/200=3 -> scale=3).
+            // Bố cục bám khung Kho Creative chuẩn Minecraft: panel 195 × 136, ô 18 × 18 tại (9, 18).
             float scale = 3.0f;
-            float panelX = Math.round((screenW - 196.0f * scale) * 0.5f);
-            float panelY = Math.round((screenH - 152.0f * scale) * 0.5f);
-            float firstSlotX = panelX + (8.0f + 8.0f) * scale;
-            float firstSlotY = panelY + (24.0f + 8.0f) * scale;
+            float panelX = Math.round((screenW - 195.0f * scale) * 0.5f);
+            float panelY = Math.round((screenH - 136.0f * scale) * 0.5f);
+            float firstSlotX = panelX + (9.0f + 9.0f) * scale;
+            float firstSlotY = panelY + (18.0f + 9.0f) * scale;
             Item firstItem = CreativeCatalog.getItem(CreativeCatalog.Tab.ALL, 0);
 
             // Click trái lấy full stack lên con trỏ
@@ -355,8 +356,8 @@ public final class GameModeChecks {
                     "Click trái phải nhặt đủ full stack");
 
             // Click vào ô Hotbar 0 đặt stack xuống
-            float hotbar0X = panelX + (8.0f + 8.0f) * scale;
-            float hotbar0Y = panelY + (122.0f + 8.0f) * scale;
+            float hotbar0X = panelX + (9.0f + 9.0f) * scale;
+            float hotbar0Y = panelY + (112.0f + 9.0f) * scale;
             require(screen.handleClick(player.getInventory(), hotbar0X, hotbar0Y,
                     screenW, screenH, CreativeInventoryScreen.LEFT_CLICK, false),
                     "Click vào ô Hotbar 0 phải đặt stack xuống");
@@ -372,8 +373,8 @@ public final class GameModeChecks {
                     "Click phải phải đặt cursorCount = 1");
 
             // Click ô Thùng rác [X] xóa đồ đang cầm; Shift+Click [X] xóa sạch cả 9 ô Hotbar
-            float trashX = panelX + (174.0f + 8.0f) * scale;
-            float trashY = panelY + (122.0f + 8.0f) * scale;
+            float trashX = panelX + (175.0f + 9.0f) * scale;
+            float trashY = panelY + (112.0f + 9.0f) * scale;
             require(screen.handleClick(player.getInventory(), trashX, trashY,
                     screenW, screenH, CreativeInventoryScreen.LEFT_CLICK, false),
                     "Click ô Thùng rác phải xóa đồ trên con trỏ");

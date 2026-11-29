@@ -102,8 +102,16 @@ public final class ItemTextureAtlas implements Disposable {
         atlasPixmap.drawPixel(col * TILE_SIZE + tx, row * TILE_SIZE + ty, rgba);
     }
 
-    /** Tìm và giải mã PNG từ classpath hoặc thư mục tài nguyên cục bộ. */
+    /** Tìm và giải mã PNG từ resource pack, classpath hoặc thư mục tài nguyên cục bộ. */
     private Pixmap loadPixmap(String relativePath) {
+        ResourcePack pack = ResourcePack.active();
+        if (pack != null) {
+            Pixmap fromPack = pack.load(relativePath);
+            if (fromPack != null) {
+                return fromPack;
+            }
+        }
+
         byte[] rawBytes = null;
         try (InputStream is = ItemTextureAtlas.class.getResourceAsStream("/" + relativePath)) {
             if (is != null) {

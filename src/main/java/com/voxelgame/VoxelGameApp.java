@@ -217,6 +217,31 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor, 
         uiRenderer.getCreditsScreen().close();
         Gdx.input.setCursorCatched(false);
         controller.skipNextMouseDelta();
+        applyDebugScreen(controller);
+    }
+
+    /**
+     * Cờ phát triển dùng cho kiểm thử giao diện bằng ảnh chụp: bỏ qua Main Menu và mở
+     * thẳng một màn hình container.
+     *
+     * <p>Kích hoạt bằng {@code -Dourcraft.debug.screen=inventory} hoặc
+     * {@code -Dourcraft.debug.screen=creative}. Không đặt cờ thì hành vi giữ nguyên
+     * hoàn toàn (khởi động vào Main Menu).</p>
+     */
+    private void applyDebugScreen(GameInputController controller) {
+        String requested = System.getProperty("ourcraft.debug.screen");
+        if (requested == null || requested.isBlank()) {
+            return;
+        }
+        controller.enterWorldFromMenu();
+        if (Gdx.input != null) {
+            Gdx.input.setCursorCatched(false);
+        }
+        if ("inventory".equalsIgnoreCase(requested) && inventoryScreen != null) {
+            inventoryScreen.open();
+        } else if ("creative".equalsIgnoreCase(requested) && creativeInventoryScreen != null) {
+            creativeInventoryScreen.open();
+        }
     }
 
     // =========================================================================

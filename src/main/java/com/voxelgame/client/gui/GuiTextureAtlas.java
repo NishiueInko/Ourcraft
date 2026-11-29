@@ -1,5 +1,6 @@
 package com.voxelgame.client.gui;
 
+import com.voxelgame.client.render.ResourcePack;
 import com.voxelgame.client.render.Texture;
 
 import com.badlogic.gdx.Gdx;
@@ -133,6 +134,15 @@ public class GuiTextureAtlas implements Disposable {
     /** Texture GPU riêng cho khung nền giao diện túi đồ 36 ô (256 × 256, Nearest + ClampToEdge). */
     private final com.badlogic.gdx.graphics.Texture inventoryTexture;
 
+    /** Atlas 64 × 32 chứa biểu tượng ô giáp/offhand lấy từ pack (5 sprite 16 × 16). */
+    private final com.badlogic.gdx.graphics.Texture slotGlyphTexture;
+    /** Khung Kho Creative chuẩn Minecraft (ảnh 256 × 256, vùng dùng 195 × 136). */
+    private final com.badlogic.gdx.graphics.Texture creativeFrameTexture;
+    /** Con chạy thanh cuộn Kho Creative (12 × 15). */
+    private final com.badlogic.gdx.graphics.Texture scrollerTexture;
+    /** Skin người chơi dùng cho ô xem trước trong túi đồ (64 × 64). */
+    private final com.badlogic.gdx.graphics.Texture playerSkinTexture;
+
     /**
      * Khởi tạo bộ Texture GUI trên GPU: đóng gói atlas HUD/Widget và nạp ảnh {@code inventory.png}.
      * Toàn bộ {@link Pixmap} trung gian trên CPU được giải phóng ngay sau khi tải lên VRAM.
@@ -170,6 +180,11 @@ public class GuiTextureAtlas implements Disposable {
 
         this.hudTexture = builtHud;
         this.inventoryTexture = builtInventory;
+        this.slotGlyphTexture = buildSlotGlyphTexture();
+        this.creativeFrameTexture = loadStandaloneTexture("textures/gui/container/creative_inventory/tab_items.png");
+        this.scrollerTexture = loadStandaloneTexture(
+                "textures/gui/sprites/container/creative_inventory/scroller.png");
+        this.playerSkinTexture = loadStandaloneTexture("textures/entity/player/wide/steve.png");
     }
 
     /**
@@ -266,8 +281,16 @@ public class GuiTextureAtlas implements Disposable {
         }
     }
 
-    /** Tìm và giải mã tệp PNG từ classpath hoặc thư mục {@code src/main/resources/}. */
+    /** Tìm và giải mã tệp PNG từ resource pack, classpath hoặc thư mục {@code src/main/resources/}. */
     private static Pixmap loadPixmap(String relativePath) {
+        ResourcePack pack = ResourcePack.active();
+        if (pack != null) {
+            Pixmap fromPack = pack.load(relativePath);
+            if (fromPack != null) {
+                return fromPack;
+            }
+        }
+
         byte[] rawBytes = null;
         String resourcePath = relativePath.startsWith("/") ? relativePath : "/" + relativePath;
         try (InputStream is = GuiTextureAtlas.class.getResourceAsStream(resourcePath)) {
@@ -321,7 +344,183 @@ public class GuiTextureAtlas implements Disposable {
         return inventoryTexture;
     }
 
-    /** Giải phóng toàn bộ Texture GPU đã cấp phát cho HUD, Widget và Inventory. */
+    /** Biểu tượng gợi ý cho ô giáp và ô offhand, lấy từ pack Minecraft. */
+    public enum SlotGlyph {
+        HELMET("textures/gui/sprites/container/slot/helmet.png"),
+        CHESTPLATE("textures/gui/sprites/container/slot/chestplate.png"),
+        LEGGINGS("textures/gui/sprites/container/slot/leggings.png"),
+        BOOTS("textures/gui/sprites/container/slot/boots.png"),
+        SHIELD("textures/gui/sprites/container/slot/shield.png");
+
+        private final String path;
+
+        SlotGlyph(String path) {
+            this.path = path;
+        }
+    }
+
+    /** Kích thước ô glyph và bố cục atlas glyph (4 cột × 2 hàng). */
+    public static final int GLYPH_SIZE = 16;
+    private static final int GLYPH_COLS = 4;
+    private static final int GLYPH_ROWS = 2;
+    private static final int GLYPH_ATLAS_W = GLYPH_SIZE * GLYPH_COLS;
+    private static final int GLYPH_ATLAS_H = GLYPH_SIZE * GLYPH_ROWS;
+
+    /** UV vùng khung Kho Creative trong ảnh 256 × 256 và UV đầy đủ của con chạy. */
+    private static final float[] CREATIVE_FRAME_UV = {
+            0f, 0f,
+            (float) 195 / 256,
+            (float) 136 / 256
+    };
+    private static final float[] SCROLLER_UV = {0f, 0f, 1f, 1f};
+    private static final float[][] GLYPH_UVS = createGlyphUvs();
+
+    private static float[][] createGlyphUvs() {
+        SlotGlyph[] glyphs = SlotGlyph.values();
+        float[][] table = new float[glyphs.length][];
+        for (int i = 0; i < glyphs.length; i++) {
+            int col = i % GLYPH_COLS;
+            int row = i / GLYPH_COLS;
+            table[i] = new float[]{
+                    col * (float) GLYPH_SIZE / GLYPH_ATLAS_W,
+                    row * (float) GLYPH_SIZE / GLYPH_ATLAS_H,
+                    (col + 1) * (float) GLYPH_SIZE / GLYPH_ATLAS_W,
+                    (row + 1) * (float) GLYPH_SIZE / GLYPH_ATLAS_H
+            };
+        }
+        return table;
+    }
+
+    /** Đóng gói 5 biểu tượng ô giáp/offhand thành atlas 64 × 32; thiếu ảnh thì để trong suốt. */
+    private static com.badlogic.gdx.graphics.Texture buildSlotGlyphTexture() {
+        Pixmap atlas = new Pixmap(GLYPH_ATLAS_W, GLYPH_ATLAS_H, Pixmap.Format.RGBA8888);
+        try {
+            atlas.setBlending(Pixmap.Blending.None);
+            atlas.setColor(0);
+            atlas.fill();
+            SlotGlyph[] glyphs = SlotGlyph.values();
+            for (int i = 0; i < glyphs.length; i++) {
+                Pixmap source = loadPixmap(glyphs[i].path);
+                if (source == null) {
+                    continue;
+                }
+                try {
+                    int col = i % GLYPH_COLS;
+                    int row = i / GLYPH_COLS;
+                    blitNormalized(atlas, source, col * GLYPH_SIZE, row * GLYPH_SIZE, GLYPH_SIZE, GLYPH_SIZE);
+                } finally {
+                    source.dispose();
+                }
+            }
+            com.badlogic.gdx.graphics.Texture texture = new com.badlogic.gdx.graphics.Texture(atlas);
+            texture.setFilter(TextureFilter.Nearest, TextureFilter.Nearest);
+            texture.setWrap(TextureWrap.ClampToEdge, TextureWrap.ClampToEdge);
+            return texture;
+        } catch (RuntimeException | Error failure) {
+            return null;
+        } finally {
+            atlas.dispose();
+        }
+    }
+
+    /** Nạp một ảnh GUI thành Texture riêng; trả {@code null} nếu pack và asset đều thiếu ảnh. */
+    private static com.badlogic.gdx.graphics.Texture loadStandaloneTexture(String path) {
+        Pixmap pixmap = loadPixmap(path);
+        if (pixmap == null) {
+            return null;
+        }
+        try {
+            com.badlogic.gdx.graphics.Texture texture = new com.badlogic.gdx.graphics.Texture(pixmap);
+            texture.setFilter(TextureFilter.Nearest, TextureFilter.Nearest);
+            texture.setWrap(TextureWrap.ClampToEdge, TextureWrap.ClampToEdge);
+            return texture;
+        } catch (RuntimeException | Error failure) {
+            return null;
+        } finally {
+            pixmap.dispose();
+        }
+    }
+
+    /** UV vùng khung Kho Creative (195 × 136) trong ảnh gốc 256 × 256. */
+    public static float[] creativeFrameUv() {
+        return CREATIVE_FRAME_UV;
+    }
+
+    /** UV đầy đủ của sprite con chạy. */
+    public static float[] scrollerUv() {
+        return SCROLLER_UV;
+    }
+
+    /** UV của biểu tượng ô giáp/offhand tương ứng. */
+    public static float[] uvOfSlotGlyph(SlotGlyph glyph) {
+        return GLYPH_UVS[glyph.ordinal()];
+    }
+
+    /**
+     * Ghi UV của một vùng trên skin 64 × 64 (hệ toạ độ pixel tính từ góc trên-trái).
+     *
+     * @param x   toạ độ X vùng trên skin
+     * @param y   toạ độ Y vùng trên skin
+     * @param w   chiều rộng vùng
+     * @param h   chiều cao vùng
+     * @param out mảng 4 phần tử nhận {@code [u0, v0, u1, v1]}
+     */
+    public static void skinUv(int x, int y, int w, int h, float[] out) {
+        out[0] = x / 64f;
+        out[1] = y / 64f;
+        out[2] = (x + w) / 64f;
+        out[3] = (y + h) / 64f;
+    }
+
+    /** Gắn atlas biểu tượng ô giáp/offhand. */
+    public void bindSlotGlyphs() {
+        if (slotGlyphTexture != null) {
+            slotGlyphTexture.bind(0);
+        }
+    }
+
+    /** Gắn khung Kho Creative. */
+    public void bindCreativeFrame() {
+        if (creativeFrameTexture != null) {
+            creativeFrameTexture.bind(0);
+        }
+    }
+
+    /** Gắn sprite con chạy thanh cuộn. */
+    public void bindScroller() {
+        if (scrollerTexture != null) {
+            scrollerTexture.bind(0);
+        }
+    }
+
+    /** Gắn skin người chơi cho ô xem trước. */
+    public void bindPlayerSkin() {
+        if (playerSkinTexture != null) {
+            playerSkinTexture.bind(0);
+        }
+    }
+
+    /** Cho biết pack/asset có đủ ảnh cho khung Kho Creative hay không. */
+    public boolean hasCreativeFrame() {
+        return creativeFrameTexture != null;
+    }
+
+    /** Cho biết pack/asset có sprite con chạy hay không. */
+    public boolean hasScroller() {
+        return scrollerTexture != null;
+    }
+
+    /** Cho biết pack/asset có atlas biểu tượng ô hay không. */
+    public boolean hasSlotGlyphs() {
+        return slotGlyphTexture != null;
+    }
+
+    /** Cho biết pack/asset có skin người chơi hay không. */
+    public boolean hasPlayerSkin() {
+        return playerSkinTexture != null;
+    }
+
+    /** Giải phóng toàn bộ Texture GPU đã cấp phát cho HUD, Widget, Inventory và các ảnh pack. */
     @Override
     public void dispose() {
         if (hudTexture != null) {
@@ -329,6 +528,18 @@ public class GuiTextureAtlas implements Disposable {
         }
         if (inventoryTexture != null) {
             inventoryTexture.dispose();
+        }
+        if (slotGlyphTexture != null) {
+            slotGlyphTexture.dispose();
+        }
+        if (creativeFrameTexture != null) {
+            creativeFrameTexture.dispose();
+        }
+        if (scrollerTexture != null) {
+            scrollerTexture.dispose();
+        }
+        if (playerSkinTexture != null) {
+            playerSkinTexture.dispose();
         }
     }
 }

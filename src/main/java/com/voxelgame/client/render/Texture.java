@@ -359,6 +359,29 @@ public class Texture implements Disposable {
     }
 
     /**
+     * Chuyển một {@link Pixmap} bất kỳ (LuminanceAlpha, Alpha, RGB888, …) sang RGBA8888.
+     *
+     * <p>Bắt buộc trước khi tạo {@link com.badlogic.gdx.graphics.Texture} trên OpenGL Core:
+     * các định dạng như {@code LuminanceAlpha} không còn hợp lệ trong core profile nên
+     * texture sẽ đen hoàn toàn nếu tải trực tiếp.</p>
+     *
+     * @param source ảnh nguồn
+     * @return {@link Pixmap} RGBA8888 mới do người gọi giải phóng
+     */
+    public static Pixmap toRgba8888(Pixmap source) {
+        int width = source.getWidth();
+        int height = source.getHeight();
+        Pixmap target = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+        target.setBlending(Pixmap.Blending.None);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                target.drawPixel(x, y, readNormalizedPixel(source, x, y));
+            }
+        }
+        return target;
+    }
+
+    /**
      * Đọc một pixel tại {@code (sx, sy)} trên {@link Pixmap} nguồn, áp dụng quy tắc nhuộm màu
      * và kênh alpha theo {@link TileStyle}, rồi trả về màu 32-bit dạng {@code RGBA8888}.
      *
@@ -445,6 +468,8 @@ public class Texture implements Disposable {
         byte[] rawBytes = null;
         String matchedPath = null;
 
+        ResourcePack pack = ResourcePack.active();
+
         String[] baseDirs = {
                 "",
                 "src/main/resources/",
@@ -454,6 +479,15 @@ public class Texture implements Disposable {
         };
 
         for (String candidate : candidateNames) {
+            if (pack != null) {
+                Pixmap fromPack = pack.load(candidate);
+                if (fromPack != null) {
+                    System.out.println("[Texture] Nạp từ resource pack: " + candidate
+                            + " (" + fromPack.getWidth() + "x" + fromPack.getHeight() + ")");
+                    return fromPack;
+                }
+            }
+
             String resourcePath = candidate.startsWith("/") ? candidate : "/" + candidate;
             try (InputStream is = Texture.class.getResourceAsStream(resourcePath)) {
                 if (is != null) {

@@ -1,6 +1,7 @@
 package com.voxelgame.engine;
 
 import com.voxelgame.client.audio.AudioOptions;
+import com.voxelgame.client.gui.AbstractContainerScreen;
 import com.voxelgame.client.gui.AudioSettingsMenuScreen;
 import com.voxelgame.client.gui.BitmapFont;
 import com.voxelgame.client.gui.CreativeInventoryScreen;
@@ -378,7 +379,9 @@ public final class OopArchitectureChecks {
         requireAbstract(Screen.class);
         requireAbstract(MenuScreen.class);
         requireAbstract(AudioSettingsMenuScreen.class);
-        requireSubclass(Screen.class, MenuScreen.class, InventoryScreen.class, CreativeInventoryScreen.class);
+        requireAbstract(AbstractContainerScreen.class);
+        requireSubclass(Screen.class, MenuScreen.class, AbstractContainerScreen.class);
+        requireSubclass(AbstractContainerScreen.class, InventoryScreen.class, CreativeInventoryScreen.class);
         requireSubclass(MenuScreen.class, MainMenuScreen.class, AudioSettingsMenuScreen.class,
                 HotkeysScreen.class, CreditsScreen.class);
         requireSubclass(AudioSettingsMenuScreen.class, SettingsScreen.class, PauseScreen.class);
