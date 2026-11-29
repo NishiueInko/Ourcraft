@@ -1,5 +1,6 @@
 package com.voxelgame.client.gui;
 
+import com.voxelgame.client.render.ResourcePack;
 import com.voxelgame.client.render.Texture;
 
 import com.badlogic.gdx.Gdx;
@@ -105,6 +106,14 @@ public class GuiTextureAtlas implements Disposable {
 
     private final com.badlogic.gdx.graphics.Texture inventoryTexture;
 
+    private final com.badlogic.gdx.graphics.Texture slotGlyphTexture;
+
+    private final com.badlogic.gdx.graphics.Texture creativeFrameTexture;
+
+    private final com.badlogic.gdx.graphics.Texture scrollerTexture;
+
+    private final com.badlogic.gdx.graphics.Texture playerSkinTexture;
+
     public GuiTextureAtlas() {
         com.badlogic.gdx.graphics.Texture builtHud = null;
         com.badlogic.gdx.graphics.Texture builtInventory = null;
@@ -138,6 +147,11 @@ public class GuiTextureAtlas implements Disposable {
 
         this.hudTexture = builtHud;
         this.inventoryTexture = builtInventory;
+        this.slotGlyphTexture = buildSlotGlyphTexture();
+        this.creativeFrameTexture = loadStandaloneTexture("textures/gui/container/creative_inventory/tab_items.png");
+        this.scrollerTexture = loadStandaloneTexture(
+                "textures/gui/sprites/container/creative_inventory/scroller.png");
+        this.playerSkinTexture = loadStandaloneTexture("textures/entity/player/wide/steve.png");
     }
 
     public static float[] uvOf(SpriteKey key) {
@@ -215,6 +229,14 @@ public class GuiTextureAtlas implements Disposable {
     }
 
     private static Pixmap loadPixmap(String relativePath) {
+        ResourcePack pack = ResourcePack.active();
+        if (pack != null) {
+            Pixmap fromPack = pack.load(relativePath);
+            if (fromPack != null) {
+                return fromPack;
+            }
+        }
+
         byte[] rawBytes = null;
         String resourcePath = relativePath.startsWith("/") ? relativePath : "/" + relativePath;
         try (InputStream is = GuiTextureAtlas.class.getResourceAsStream(resourcePath)) {
@@ -263,6 +285,157 @@ public class GuiTextureAtlas implements Disposable {
         return inventoryTexture;
     }
 
+    public enum SlotGlyph {
+        HELMET("textures/gui/sprites/container/slot/helmet.png"),
+        CHESTPLATE("textures/gui/sprites/container/slot/chestplate.png"),
+        LEGGINGS("textures/gui/sprites/container/slot/leggings.png"),
+        BOOTS("textures/gui/sprites/container/slot/boots.png"),
+        SHIELD("textures/gui/sprites/container/slot/shield.png");
+
+        private final String path;
+
+        SlotGlyph(String path) {
+            this.path = path;
+        }
+    }
+
+    public static final int GLYPH_SIZE = 16;
+    private static final int GLYPH_COLS = 4;
+    private static final int GLYPH_ROWS = 2;
+    private static final int GLYPH_ATLAS_W = GLYPH_SIZE * GLYPH_COLS;
+    private static final int GLYPH_ATLAS_H = GLYPH_SIZE * GLYPH_ROWS;
+
+    private static final float[] CREATIVE_FRAME_UV = {
+            0f, 0f,
+            (float) 195 / 256,
+            (float) 136 / 256
+    };
+    private static final float[] SCROLLER_UV = {0f, 0f, 1f, 1f};
+    private static final float[][] GLYPH_UVS = createGlyphUvs();
+
+    private static float[][] createGlyphUvs() {
+        SlotGlyph[] glyphs = SlotGlyph.values();
+        float[][] table = new float[glyphs.length][];
+        for (int i = 0; i < glyphs.length; i++) {
+            int col = i % GLYPH_COLS;
+            int row = i / GLYPH_COLS;
+            table[i] = new float[]{
+                    col * (float) GLYPH_SIZE / GLYPH_ATLAS_W,
+                    row * (float) GLYPH_SIZE / GLYPH_ATLAS_H,
+                    (col + 1) * (float) GLYPH_SIZE / GLYPH_ATLAS_W,
+                    (row + 1) * (float) GLYPH_SIZE / GLYPH_ATLAS_H
+            };
+        }
+        return table;
+    }
+
+    private static com.badlogic.gdx.graphics.Texture buildSlotGlyphTexture() {
+        Pixmap atlas = new Pixmap(GLYPH_ATLAS_W, GLYPH_ATLAS_H, Pixmap.Format.RGBA8888);
+        try {
+            atlas.setBlending(Pixmap.Blending.None);
+            atlas.setColor(0);
+            atlas.fill();
+            SlotGlyph[] glyphs = SlotGlyph.values();
+            for (int i = 0; i < glyphs.length; i++) {
+                Pixmap source = loadPixmap(glyphs[i].path);
+                if (source == null) {
+                    continue;
+                }
+                try {
+                    int col = i % GLYPH_COLS;
+                    int row = i / GLYPH_COLS;
+                    blitNormalized(atlas, source, col * GLYPH_SIZE, row * GLYPH_SIZE, GLYPH_SIZE, GLYPH_SIZE);
+                } finally {
+                    source.dispose();
+                }
+            }
+            com.badlogic.gdx.graphics.Texture texture = new com.badlogic.gdx.graphics.Texture(atlas);
+            texture.setFilter(TextureFilter.Nearest, TextureFilter.Nearest);
+            texture.setWrap(TextureWrap.ClampToEdge, TextureWrap.ClampToEdge);
+            return texture;
+        } catch (RuntimeException | Error failure) {
+            return null;
+        } finally {
+            atlas.dispose();
+        }
+    }
+
+    private static com.badlogic.gdx.graphics.Texture loadStandaloneTexture(String path) {
+        Pixmap pixmap = loadPixmap(path);
+        if (pixmap == null) {
+            return null;
+        }
+        try {
+            com.badlogic.gdx.graphics.Texture texture = new com.badlogic.gdx.graphics.Texture(pixmap);
+            texture.setFilter(TextureFilter.Nearest, TextureFilter.Nearest);
+            texture.setWrap(TextureWrap.ClampToEdge, TextureWrap.ClampToEdge);
+            return texture;
+        } catch (RuntimeException | Error failure) {
+            return null;
+        } finally {
+            pixmap.dispose();
+        }
+    }
+
+    public static float[] creativeFrameUv() {
+        return CREATIVE_FRAME_UV;
+    }
+
+    public static float[] scrollerUv() {
+        return SCROLLER_UV;
+    }
+
+    public static float[] uvOfSlotGlyph(SlotGlyph glyph) {
+        return GLYPH_UVS[glyph.ordinal()];
+    }
+
+    public static void skinUv(int x, int y, int w, int h, float[] out) {
+        out[0] = x / 64f;
+        out[1] = y / 64f;
+        out[2] = (x + w) / 64f;
+        out[3] = (y + h) / 64f;
+    }
+
+    public void bindSlotGlyphs() {
+        if (slotGlyphTexture != null) {
+            slotGlyphTexture.bind(0);
+        }
+    }
+
+    public void bindCreativeFrame() {
+        if (creativeFrameTexture != null) {
+            creativeFrameTexture.bind(0);
+        }
+    }
+
+    public void bindScroller() {
+        if (scrollerTexture != null) {
+            scrollerTexture.bind(0);
+        }
+    }
+
+    public void bindPlayerSkin() {
+        if (playerSkinTexture != null) {
+            playerSkinTexture.bind(0);
+        }
+    }
+
+    public boolean hasCreativeFrame() {
+        return creativeFrameTexture != null;
+    }
+
+    public boolean hasScroller() {
+        return scrollerTexture != null;
+    }
+
+    public boolean hasSlotGlyphs() {
+        return slotGlyphTexture != null;
+    }
+
+    public boolean hasPlayerSkin() {
+        return playerSkinTexture != null;
+    }
+
     @Override
     public void dispose() {
         if (hudTexture != null) {
@@ -270,6 +443,18 @@ public class GuiTextureAtlas implements Disposable {
         }
         if (inventoryTexture != null) {
             inventoryTexture.dispose();
+        }
+        if (slotGlyphTexture != null) {
+            slotGlyphTexture.dispose();
+        }
+        if (creativeFrameTexture != null) {
+            creativeFrameTexture.dispose();
+        }
+        if (scrollerTexture != null) {
+            scrollerTexture.dispose();
+        }
+        if (playerSkinTexture != null) {
+            playerSkinTexture.dispose();
         }
     }
 }

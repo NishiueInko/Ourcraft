@@ -4,3 +4,15 @@ build/
 *.iml
 out/
 .DS_Store
+
+# Sản phẩm do jdtls / Eclipse Buildship sinh ra khi import project Gradle.
+.classpath
+.project
+.settings/
+bin/
+
+# Đồ thị do công cụ phân tích sinh ra, không phải mã nguồn.
+diagrams/
+
+# Resource pack người dùng tự cài (chứa asset Mojang, không commit).
+resourcepacks/

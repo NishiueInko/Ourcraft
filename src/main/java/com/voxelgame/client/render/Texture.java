@@ -325,6 +325,19 @@ public class Texture implements Disposable {
         return pixel;
     }
 
+    public static Pixmap toRgba8888(Pixmap source) {
+        int width = source.getWidth();
+        int height = source.getHeight();
+        Pixmap target = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+        target.setBlending(Pixmap.Blending.None);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                target.drawPixel(x, y, readNormalizedPixel(source, x, y));
+            }
+        }
+        return target;
+    }
+
     static int sampleStyledRgba(Pixmap src, int sx, int sy, TileStyle style) {
         int pixel = readNormalizedPixel(src, sx, sy);
         int r = (pixel >>> 24) & 0xFF;
@@ -397,6 +410,8 @@ public class Texture implements Disposable {
         byte[] rawBytes = null;
         String matchedPath = null;
 
+        ResourcePack pack = ResourcePack.active();
+
         String[] baseDirs = {
                 "",
                 "src/main/resources/",
@@ -406,6 +421,15 @@ public class Texture implements Disposable {
         };
 
         for (String candidate : candidateNames) {
+            if (pack != null) {
+                Pixmap fromPack = pack.load(candidate);
+                if (fromPack != null) {
+                    System.out.println("[Texture] Nạp từ resource pack: " + candidate
+                            + " (" + fromPack.getWidth() + "x" + fromPack.getHeight() + ")");
+                    return fromPack;
+                }
+            }
+
             String resourcePath = candidate.startsWith("/") ? candidate : "/" + candidate;
             try (InputStream is = Texture.class.getResourceAsStream(resourcePath)) {
                 if (is != null) {

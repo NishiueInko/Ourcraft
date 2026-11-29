@@ -7,20 +7,13 @@ import com.voxelgame.world.entity.ItemEntity;
 import com.voxelgame.world.entity.player.Player;
 import com.voxelgame.world.entity.player.PlayerInventory;
 import com.voxelgame.world.item.Item;
-import com.voxelgame.world.level.Chunk;
 import com.voxelgame.world.level.World;
-import com.voxelgame.world.level.block.Block;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Mesh;
-import com.badlogic.gdx.graphics.VertexAttribute;
-import com.badlogic.gdx.graphics.VertexAttributes;
-import com.badlogic.gdx.graphics.VertexAttributes.Usage;
 import com.badlogic.gdx.math.Vector3;
 
-public class InventoryScreen extends Screen {
+public class InventoryScreen extends AbstractContainerScreen {
 
     public static final int LEFT_CLICK = Input.Buttons.LEFT;
 
@@ -34,96 +27,38 @@ public class InventoryScreen extends Screen {
     private static final float INV_BACKPACK_Y = 84.0f;
     private static final float INV_HOTBAR_X = 8.0f;
     private static final float INV_HOTBAR_Y = 142.0f;
-    private static final float INV_SLOT_PITCH = 18.0f;
-    private static final float INV_SLOT_INNER = 16.0f;
 
-    private static final VertexAttributes VERTEX_ATTRIBUTES = new VertexAttributes(
-            new VertexAttribute(Usage.Position, 3, "aPos"),
-            new VertexAttribute(Usage.TextureCoordinates, 2, "aTexCoord"),
-            new VertexAttribute(Usage.Generic, 1, "aShade")
-    );
-
-    private static final byte TEXTURE_NONE = 0;
-    private static final byte TEXTURE_BLOCK_ATLAS = 1;
-    private static final byte TEXTURE_ITEM_ATLAS = 2;
-    private static final byte TEXTURE_GUI_INVENTORY = 3;
+    private static final float PREVIEW_SCALE = 1.9f;
 
     private static final int GRID_VERTEX_CAPACITY = 16384;
     private static final int OVERLAY_VERTEX_CAPACITY = 8192;
     private static final int MAX_PASSES = 10;
 
-    private static final String[] NUMBER_LABELS = new String[65];
-
-    static {
-        for (int i = 0; i < NUMBER_LABELS.length; i++) {
-            NUMBER_LABELS[i] = Integer.toString(i);
-        }
-    }
-
-    private Item cursorItem = Item.NONE;
-    private int cursorCount = 0;
-
     private GuiTextureAtlas sharedGuiAtlas;
     private GuiTextureAtlas ownedGuiAtlas;
     private boolean ownedGuiAtlasFailed = false;
-
-    private Mesh gridMesh;
-    private final float[] gridVertices = new float[GRID_VERTEX_CAPACITY * 6];
-    private int gridFloatLength = 0;
-    private int gridPassCount = 0;
-    private final int[] gridPassStart = new int[MAX_PASSES];
-    private final int[] gridPassCountVerts = new int[MAX_PASSES];
-    private final byte[] gridPassTexSource = new byte[MAX_PASSES];
-    private final float[] gridPassTints = new float[MAX_PASSES * 4];
 
     private final Item[] cachedItems = new Item[PlayerInventory.TOTAL_SLOTS];
     private final int[] cachedCounts = new int[PlayerInventory.TOTAL_SLOTS];
     private int cachedScreenW = -1;
     private int cachedScreenH = -1;
     private boolean cachedHasGuiTexture = false;
-    private boolean dirty = true;
 
-    private Mesh overlayMesh;
-    private final float[] overlayVertices = new float[OVERLAY_VERTEX_CAPACITY * 6];
-    private int overlayFloatLength = 0;
-    private int overlayPassCount = 0;
-    private final int[] overlayPassStart = new int[MAX_PASSES];
-    private final int[] overlayPassCountVerts = new int[MAX_PASSES];
-    private final byte[] overlayPassTexSource = new byte[MAX_PASSES];
-    private final float[] overlayPassTints = new float[MAX_PASSES * 4];
-
-    private final float[] itemUvBuffer = new float[4];
     private final Vector3 dropOriginBuffer = new Vector3();
     private final Vector3 dropDirectionBuffer = new Vector3();
     private final Vector3 dropVelocityBuffer = new Vector3();
 
     public InventoryScreen() {
+        super(GRID_VERTEX_CAPACITY, OVERLAY_VERTEX_CAPACITY, MAX_PASSES);
         for (int i = 0; i < PlayerInventory.TOTAL_SLOTS; i++) {
             cachedItems[i] = Item.NONE;
             cachedCounts[i] = 0;
         }
     }
 
-    @Override
-    public boolean pausesWorld() {
-        return false;
-    }
-
-    @Override
-    protected void onOpen() {
-        dirty = true;
-    }
-
-    @Override
-    protected void onClose() {
-        cursorItem = Item.NONE;
-        cursorCount = 0;
-        dirty = true;
-    }
-
     public void setGuiAtlas(GuiTextureAtlas guiAtlas) {
         this.sharedGuiAtlas = guiAtlas;
-        this.dirty = true;
+        markDirty();
     }
 
     public void toggle(PlayerInventory inventory) {
@@ -131,8 +66,8 @@ public class InventoryScreen extends Screen {
             open();
             return;
         }
-        if (inventory != null && !cursorItem.isNone() && cursorCount > 0) {
-            inventory.addItemUpTo(cursorItem, cursorCount);
+        if (inventory != null && hasCursor()) {
+            inventory.addItemUpTo(getCursorItem(), getCursorCount());
         }
         close();
     }
@@ -146,10 +81,11 @@ public class InventoryScreen extends Screen {
     }
 
     public void close(Player player, World world) {
-        if (!cursorItem.isNone() && cursorCount > 0) {
-            int remaining = cursorCount;
+        if (hasCursor()) {
+            Item cursor = getCursorItem();
+            int remaining = getCursorCount();
             if (player != null && player.getInventory() != null) {
-                int added = player.getInventory().addItemUpTo(cursorItem, remaining);
+                int added = player.getInventory().addItemUpTo(cursor, remaining);
                 remaining -= added;
             }
             if (remaining > 0 && world != null && player != null) {
@@ -167,34 +103,17 @@ public class InventoryScreen extends Screen {
                         dropDirectionBuffer.z * 4.5f
                 );
                 world.spawnDroppedItem(new ItemEntity(spawnX, spawnY, spawnZ,
-                        dropVelocityBuffer, cursorItem, remaining, 1.0f));
+                        dropVelocityBuffer, cursor, remaining, 1.0f));
             }
         }
         close();
     }
 
-    public Item getCursorItem() {
-        return cursorItem;
-    }
-
-    public int getCursorCount() {
-        return cursorCount;
-    }
-
-    private float getPanelScale(int screenW, int screenH) {
-        if (screenW <= 0 || screenH <= 0) {
-            return 2.0f;
-        }
-        int scaleW = screenW / 380;
-        int scaleH = screenH / 240;
-        return Math.max(1, Math.min(4, Math.min(scaleW, scaleH)));
-    }
-
     public int getSlotAt(float mouseX, float mouseY, int screenW, int screenH) {
-        float scale = getPanelScale(screenW, screenH);
+        float scale = panelScale(screenW, screenH);
         float panelX = getPanelX(screenW, scale);
         float panelY = getPanelY(screenH, scale);
-        float slotSize = INV_SLOT_INNER * scale;
+        float slotSize = slotSize(scale);
 
         for (int slot = 0; slot < PlayerInventory.TOTAL_SLOTS; slot++) {
             float sx = getSlotX(panelX, scale, slot);
@@ -216,7 +135,7 @@ public class InventoryScreen extends Screen {
             handleSlotInteraction(inv, slot, button, shiftDown);
             return true;
         }
-        float scale = getPanelScale(screenW, screenH);
+        float scale = panelScale(screenW, screenH);
         float panelW = INV_PANEL_W * scale;
         float panelH = INV_PANEL_H * scale;
         float panelX = getPanelX(screenW, scale);
@@ -232,151 +151,32 @@ public class InventoryScreen extends Screen {
 
         Item slotItem = inv.getItem(slot);
         int slotCount = inv.getCount(slot);
-        boolean slotEmpty = slotItem == null || slotItem.isNone() || slotCount <= 0;
-        boolean cursorEmpty = cursorItem == null || cursorItem.isNone() || cursorCount <= 0;
 
+        // Shift + Chuột trái: chuyển nhanh giữa Balo và Hotbar
         if (shiftDown && button == LEFT_CLICK) {
-            if (slotEmpty) {
+            if (isEmpty(slotItem, slotCount)) {
                 return false;
             }
             int rangeStart = (slot >= PlayerInventory.HOTBAR_SLOTS) ? 0 : PlayerInventory.HOTBAR_SLOTS;
             int rangeEnd = (slot >= PlayerInventory.HOTBAR_SLOTS)
                     ? PlayerInventory.HOTBAR_SLOTS - 1
                     : PlayerInventory.TOTAL_SLOTS - 1;
-            int remaining = quickMoveToRange(inv, slotItem, slotCount, rangeStart, rangeEnd);
+            int remaining = SlotTransactions.moveIntoRange(inv, slotItem, slotCount, rangeStart, rangeEnd);
             if (remaining != slotCount) {
                 inv.setSlot(slot, remaining > 0 ? slotItem : Item.NONE, remaining);
-                dirty = true;
+                markDirty();
                 return true;
             }
             return false;
         }
 
         if (button == LEFT_CLICK) {
-            if (cursorEmpty && slotEmpty) {
-                return false;
-            }
-            if (cursorEmpty) {
-                cursorItem = slotItem;
-                cursorCount = slotCount;
-                inv.setSlot(slot, Item.NONE, 0);
-                dirty = true;
-                return true;
-            }
-            if (slotEmpty) {
-                int maxStack = cursorItem.getMaxStackSize();
-                int placed = Math.min(maxStack, cursorCount);
-                inv.setSlot(slot, cursorItem, placed);
-                cursorCount -= placed;
-                if (cursorCount <= 0) {
-                    cursorItem = Item.NONE;
-                    cursorCount = 0;
-                }
-                dirty = true;
-                return true;
-            }
-            if (cursorItem == slotItem) {
-                int maxStack = slotItem.getMaxStackSize();
-                if (slotCount >= maxStack) {
-                    return false;
-                }
-                int add = Math.min(maxStack - slotCount, cursorCount);
-                inv.setSlot(slot, slotItem, slotCount + add);
-                cursorCount -= add;
-                if (cursorCount <= 0) {
-                    cursorItem = Item.NONE;
-                    cursorCount = 0;
-                }
-                dirty = true;
-                return true;
-            }
-            Item prevCursorItem = cursorItem;
-            int prevCursorCount = cursorCount;
-            cursorItem = slotItem;
-            cursorCount = slotCount;
-            inv.setSlot(slot, prevCursorItem, prevCursorCount);
-            dirty = true;
-            return true;
+            return SlotTransactions.leftClick(this, inv, slot, true, false);
         }
-
         if (button == RIGHT_CLICK) {
-            if (cursorEmpty && slotEmpty) {
-                return false;
-            }
-            if (cursorEmpty) {
-                int pick = (slotCount + 1) / 2;
-                int remain = slotCount - pick;
-                cursorItem = slotItem;
-                cursorCount = pick;
-                inv.setSlot(slot, remain > 0 ? slotItem : Item.NONE, remain);
-                dirty = true;
-                return true;
-            }
-            if (slotEmpty) {
-                inv.setSlot(slot, cursorItem, 1);
-                cursorCount -= 1;
-                if (cursorCount <= 0) {
-                    cursorItem = Item.NONE;
-                    cursorCount = 0;
-                }
-                dirty = true;
-                return true;
-            }
-            if (cursorItem == slotItem) {
-                int maxStack = slotItem.getMaxStackSize();
-                if (slotCount >= maxStack) {
-                    return false;
-                }
-                inv.setSlot(slot, slotItem, slotCount + 1);
-                cursorCount -= 1;
-                if (cursorCount <= 0) {
-                    cursorItem = Item.NONE;
-                    cursorCount = 0;
-                }
-                dirty = true;
-                return true;
-            }
-            Item prevCursorItem = cursorItem;
-            int prevCursorCount = cursorCount;
-            cursorItem = slotItem;
-            cursorCount = slotCount;
-            inv.setSlot(slot, prevCursorItem, prevCursorCount);
-            dirty = true;
-            return true;
+            return SlotTransactions.rightClick(this, inv, slot, true);
         }
-
         return false;
-    }
-
-    private int quickMoveToRange(PlayerInventory inv, Item item, int amount, int start, int end) {
-        int remaining = amount;
-        int maxStack = item.getMaxStackSize();
-        if (maxStack <= 0) {
-            return amount;
-        }
-
-        for (int i = start; i <= end && remaining > 0; i++) {
-            if (inv.getItem(i) == item) {
-                int current = inv.getCount(i);
-                if (current < maxStack) {
-                    int add = Math.min(maxStack - current, remaining);
-                    inv.setSlot(i, item, current + add);
-                    remaining -= add;
-                }
-            }
-        }
-
-        for (int i = start; i <= end && remaining > 0; i++) {
-            Item target = inv.getItem(i);
-            int targetCount = inv.getCount(i);
-            if (target == null || target.isNone() || targetCount <= 0) {
-                int add = Math.min(maxStack, remaining);
-                inv.setSlot(i, item, add);
-                remaining -= add;
-            }
-        }
-
-        return remaining;
     }
 
     private GuiTextureAtlas resolveGuiAtlas(GuiTextureAtlas explicitAtlas) {
@@ -417,9 +217,11 @@ public class InventoryScreen extends Screen {
 
         GuiTextureAtlas activeGui = resolveGuiAtlas(guiAtlas);
         boolean hasGuiTexture = activeGui != null;
+        boolean hasSlotGlyphs = hasGuiTexture && activeGui.hasSlotGlyphs();
+        boolean hasPlayerSkin = hasGuiTexture && activeGui.hasPlayerSkin();
         boolean useVt323 = font != null && font.isReady();
 
-        boolean changed = dirty || screenW != cachedScreenW || screenH != cachedScreenH
+        boolean changed = isDirty() || screenW != cachedScreenW || screenH != cachedScreenH
                 || hasGuiTexture != cachedHasGuiTexture;
         for (int i = 0; i < PlayerInventory.TOTAL_SLOTS; i++) {
             Item item = inv.getItem(i);
@@ -435,12 +237,11 @@ public class InventoryScreen extends Screen {
             cachedScreenW = screenW;
             cachedScreenH = screenH;
             cachedHasGuiTexture = hasGuiTexture;
-            dirty = false;
-            rebuildGridMesh(inv, hasGuiTexture, !useVt323, screenW, screenH);
+            clearDirty();
+            rebuildGridMesh(inv, hasGuiTexture, hasSlotGlyphs, hasPlayerSkin, !useVt323, screenW, screenH);
         }
 
-        renderPasses(shader, gridMesh, gridPassCount, gridPassStart, gridPassCountVerts,
-                gridPassTexSource, gridPassTints, blockAtlas, itemAtlas, activeGui);
+        renderGridPasses(shader, blockAtlas, itemAtlas, activeGui);
 
         if (useVt323) {
             renderGridVt323Text(shader, font, inv, hasGuiTexture, screenW, screenH);
@@ -448,8 +249,7 @@ public class InventoryScreen extends Screen {
 
         rebuildOverlayMesh(inv, !useVt323, screenW, screenH, mouseX, mouseY);
         if (overlayFloatLength > 0) {
-            renderPasses(shader, overlayMesh, overlayPassCount, overlayPassStart, overlayPassCountVerts,
-                    overlayPassTexSource, overlayPassTints, blockAtlas, itemAtlas, activeGui);
+            renderOverlayPasses(shader, blockAtlas, itemAtlas, activeGui);
         }
 
         if (useVt323) {
@@ -459,10 +259,10 @@ public class InventoryScreen extends Screen {
 
     private void renderGridVt323Text(ShaderProgram shader, Vt323FontRenderer font, PlayerInventory inv,
                                      boolean hasGuiTexture, int screenW, int screenH) {
-        float scale = getPanelScale(screenW, screenH);
+        float scale = panelScale(screenW, screenH);
         float panelX = getPanelX(screenW, scale);
         float panelY = getPanelY(screenH, scale);
-        float slotSize = INV_SLOT_INNER * scale;
+        float slotSize = slotSize(scale);
 
         if (hasGuiTexture) {
             float titlePxH = Math.max(15.0f, scale * 6.8f);
@@ -475,33 +275,20 @@ public class InventoryScreen extends Screen {
             Item item = inv.getItem(s);
             int count = inv.getCount(s);
             if (item != null && !item.isNone() && count > 1) {
-                int clamped = Math.max(0, Math.min(NUMBER_LABELS.length - 1, count));
-                String countStr = NUMBER_LABELS[clamped];
-                float sx = getSlotX(panelX, scale, s);
-                float sy = getSlotY(panelY, scale, s);
-                float tw = font.measureWidth(countStr, countPxH);
-                font.drawTextWithShadow(shader, countStr,
-                        sx + slotSize - tw - 1.5f, sy + slotSize - countPxH - 1.0f,
-                        countPxH, 1.0f, 1.0f, 1.0f, 1.0f);
+                drawSlotCountVt323(shader, font, count,
+                        getSlotX(panelX, scale, s), getSlotY(panelY, scale, s), slotSize, countPxH);
             }
         }
     }
 
     private void renderOverlayVt323Text(ShaderProgram shader, Vt323FontRenderer font, PlayerInventory inv,
                                         int screenW, int screenH, float mouseX, float mouseY) {
-        float scale = getPanelScale(screenW, screenH);
-        float slotSize = INV_SLOT_INNER * scale;
-        boolean hasCursorItem = cursorItem != null && !cursorItem.isNone() && cursorCount > 0;
-        if (hasCursorItem && cursorCount > 1) {
-            int clamped = Math.max(0, Math.min(NUMBER_LABELS.length - 1, cursorCount));
-            String countStr = NUMBER_LABELS[clamped];
-            float countPxH = Math.max(14.0f, scale * 6.2f);
-            float boxX = mouseX - slotSize * 0.5f;
-            float boxY = mouseY - slotSize * 0.5f;
-            float tw = font.measureWidth(countStr, countPxH);
-            font.drawTextWithShadow(shader, countStr,
-                    boxX + slotSize - tw - 1.5f, boxY + slotSize - countPxH - 1.0f,
-                    countPxH, 1.0f, 1.0f, 1.0f, 1.0f);
+        float scale = panelScale(screenW, screenH);
+        float slotSize = slotSize(scale);
+        boolean hasCursorItem = hasCursor();
+        if (hasCursorItem && getCursorCount() > 1) {
+            drawCursorCountVt323(shader, font, getCursorCount(), mouseX, mouseY, slotSize,
+                    Math.max(14.0f, scale * 6.2f));
         }
 
         int hoveredSlot = getSlotAt(mouseX, mouseY, screenW, screenH);
@@ -509,48 +296,23 @@ public class InventoryScreen extends Screen {
             Item hoveredItem = inv.getItem(hoveredSlot);
             int hoveredCount = inv.getCount(hoveredSlot);
             if (hoveredItem != null && !hoveredItem.isNone() && hoveredCount > 0) {
-                String label = hoveredItem.getDisplayName();
-                float tipPxH = 19.0f;
-                float textW = font.measureWidth(label, tipPxH);
-                float padX = 10.0f;
-                float padY = 6.0f;
-                float tipW = textW + padX * 2.0f;
-                float tipH = tipPxH + padY * 2.0f;
-                float tipX = Math.max(4.0f, Math.min(screenW - tipW - 4.0f, mouseX + 14.0f));
-                float tipY = Math.max(4.0f, Math.min(screenH - tipH - 4.0f, mouseY - tipH - 8.0f));
-
-                drawSolidQuad(shader, tipX - 2f, tipY - 2f, tipW + 4f, tipH + 4f, 0.45f, 0.48f, 0.78f, 0.96f);
-                drawSolidQuad(shader, tipX, tipY, tipW, tipH, 0.08f, 0.09f, 0.14f, 0.96f);
-                font.drawTextWithShadow(shader, label, tipX + padX, tipY + padY, tipPxH, 1.0f, 1.0f, 1.0f, 1.0f);
+                drawTooltipVt323(shader, font, hoveredItem.getDisplayName(), mouseX, mouseY, screenW, screenH);
             }
         }
     }
 
-    private void drawSolidQuad(ShaderProgram shader, float x, float y, float w, float h,
-                               float r, float g, float b, float a) {
-        if (overlayMesh == null) {
-            overlayMesh = new Mesh(Mesh.VertexDataType.VertexBufferObjectWithVAO, false,
-                    OVERLAY_VERTEX_CAPACITY, 0, VERTEX_ATTRIBUTES);
-        }
-        BitmapFont.writeQuad(overlayVertices, 0, x, y + h, 0f, x + w, y + h, 0f,
-                x + w, y, 0f, x, y, 0f, 0f, 0f, 1f, 1f);
-        overlayMesh.setVertices(overlayVertices, 0, 36);
-        shader.setUniform1i("uUseTexture", 0);
-        shader.setUniformVec4("uTintColor", r, g, b, a);
-        overlayMesh.render(shader.getGdxShader(), GL20.GL_TRIANGLES, 0, 6);
-    }
-
-    private void rebuildGridMesh(PlayerInventory inv, boolean hasGuiTexture, boolean bakeLegacyText,
+    private void rebuildGridMesh(PlayerInventory inv, boolean hasGuiTexture, boolean hasSlotGlyphs,
+                                 boolean hasPlayerSkin, boolean bakeLegacyText,
                                  int screenW, int screenH) {
         gridFloatLength = 0;
         gridPassCount = 0;
 
-        float scale = getPanelScale(screenW, screenH);
+        float scale = panelScale(screenW, screenH);
         float panelW = INV_PANEL_W * scale;
         float panelH = INV_PANEL_H * scale;
         float panelX = getPanelX(screenW, scale);
         float panelY = getPanelY(screenH, scale);
-        float slotSize = INV_SLOT_INNER * scale;
+        float slotSize = slotSize(scale);
 
         int pass = beginPass(gridPassStart, gridPassTexSource, gridPassTints, gridPassCount++,
                 gridFloatLength, TEXTURE_NONE, 0.04f, 0.05f, 0.08f, 0.65f);
@@ -594,6 +356,55 @@ public class InventoryScreen extends Screen {
             }
             endPass(gridPassStart, gridPassCountVerts, pass, gridFloatLength);
         }
+
+        // Khung túi đồ chuẩn Minecraft: biểu tượng gợi ý cho 4 ô giáp và ô offhand
+        if (hasSlotGlyphs) {
+            pass = beginPass(gridPassStart, gridPassTexSource, gridPassTints, gridPassCount++,
+                    gridFloatLength, TEXTURE_GUI_SLOT_GLYPHS, 1f, 1f, 1f, 1f);
+            GuiTextureAtlas.SlotGlyph[] glyphs = {
+                    GuiTextureAtlas.SlotGlyph.HELMET,
+                    GuiTextureAtlas.SlotGlyph.CHESTPLATE,
+                    GuiTextureAtlas.SlotGlyph.LEGGINGS,
+                    GuiTextureAtlas.SlotGlyph.BOOTS
+            };
+            for (int i = 0; i < glyphs.length; i++) {
+                if (armorSlotEmpty(inv, i)) {
+                    float[] uv = GuiTextureAtlas.uvOfSlotGlyph(glyphs[i]);
+                    float gx = panelX + 8.0f * scale;
+                    float gy = panelY + (8.0f + i * SLOT_PITCH) * scale;
+                    gridFloatLength = appendTexturedRect(gridVertices, gridFloatLength,
+                            gx, gy, slotSize, slotSize, uv[0], uv[1], uv[2], uv[3]);
+                }
+            }
+            if (inv.getOffhandItem() == null || inv.getOffhandItem().isNone()
+                    || inv.getOffhandCount() <= 0) {
+                float[] uv = GuiTextureAtlas.uvOfSlotGlyph(GuiTextureAtlas.SlotGlyph.SHIELD);
+                float gx = panelX + 77.0f * scale;
+                float gy = panelY + 62.0f * scale;
+                gridFloatLength = appendTexturedRect(gridVertices, gridFloatLength,
+                        gx, gy, slotSize, slotSize, uv[0], uv[1], uv[2], uv[3]);
+            }
+            endPass(gridPassStart, gridPassCountVerts, pass, gridFloatLength);
+        }
+
+        // Ô xem trước nhân vật: vẽ skin người chơi theo bố cục phẳng chuẩn 64 × 64
+        if (hasPlayerSkin) {
+            pass = beginPass(gridPassStart, gridPassTexSource, gridPassTints, gridPassCount++,
+                    gridFloatLength, TEXTURE_GUI_PLAYER_SKIN, 1f, 1f, 1f, 1f);
+            gridFloatLength = appendPlayerPreview(gridVertices, gridFloatLength, panelX, panelY, scale);
+            endPass(gridPassStart, gridPassCountVerts, pass, gridFloatLength);
+        }
+
+        // Trang bị và ô chế tạo: hiển thị vật phẩm đang chứa nếu có
+        pass = beginPass(gridPassStart, gridPassTexSource, gridPassTints, gridPassCount++,
+                gridFloatLength, TEXTURE_BLOCK_ATLAS, 1f, 1f, 1f, 1f);
+        gridFloatLength = appendExtraSlotBlocks(inv, gridVertices, gridFloatLength, panelX, panelY, scale, slotSize, true);
+        endPass(gridPassStart, gridPassCountVerts, pass, gridFloatLength);
+
+        pass = beginPass(gridPassStart, gridPassTexSource, gridPassTints, gridPassCount++,
+                gridFloatLength, TEXTURE_ITEM_ATLAS, 1f, 1f, 1f, 1f);
+        gridFloatLength = appendExtraSlotBlocks(inv, gridVertices, gridFloatLength, panelX, panelY, scale, slotSize, false);
+        endPass(gridPassStart, gridPassCountVerts, pass, gridFloatLength);
 
         pass = beginPass(gridPassStart, gridPassTexSource, gridPassTints, gridPassCount++,
                 gridFloatLength, TEXTURE_BLOCK_ATLAS, 1f, 1f, 1f, 1f);
@@ -652,10 +463,7 @@ public class InventoryScreen extends Screen {
             endPass(gridPassStart, gridPassCountVerts, pass, gridFloatLength);
         }
 
-        if (gridMesh == null) {
-            gridMesh = new Mesh(Mesh.VertexDataType.VertexBufferObjectWithVAO, false,
-                    GRID_VERTEX_CAPACITY, 0, VERTEX_ATTRIBUTES);
-        }
+        ensureGridMesh();
         gridMesh.setVertices(gridVertices, 0, gridFloatLength);
     }
 
@@ -664,10 +472,10 @@ public class InventoryScreen extends Screen {
         overlayFloatLength = 0;
         overlayPassCount = 0;
 
-        float scale = getPanelScale(screenW, screenH);
-        float slotSize = INV_SLOT_INNER * scale;
+        float scale = panelScale(screenW, screenH);
+        float slotSize = slotSize(scale);
         int hoveredSlot = getSlotAt(mouseX, mouseY, screenW, screenH);
-        boolean hasCursorItem = cursorItem != null && !cursorItem.isNone() && cursorCount > 0;
+        boolean hasCursorItem = hasCursor();
         Item hoveredItem = (hoveredSlot >= 0) ? inv.getItem(hoveredSlot) : Item.NONE;
         int hoveredCount = (hoveredSlot >= 0) ? inv.getCount(hoveredSlot) : 0;
         boolean showTooltip = !hasCursorItem && hoveredSlot >= 0
@@ -690,127 +498,82 @@ public class InventoryScreen extends Screen {
         }
 
         if (hasCursorItem) {
-            byte texSource = cursorItem.isBlock() ? TEXTURE_BLOCK_ATLAS : TEXTURE_ITEM_ATLAS;
-            int pass = beginPass(overlayPassStart, overlayPassTexSource, overlayPassTints, overlayPassCount++,
-                    overlayFloatLength, texSource, 1f, 1f, 1f, 1f);
-            float boxX = mouseX - slotSize * 0.5f;
-            float boxY = mouseY - slotSize * 0.5f;
-            overlayFloatLength = appendItemIcon(overlayVertices, overlayFloatLength,
-                    cursorItem, boxX, boxY, slotSize);
-            endPass(overlayPassStart, overlayPassCountVerts, pass, overlayFloatLength);
-
-            if (bakeLegacyText && cursorCount > 1) {
-                float countScale = Math.max(1.2f, scale * 0.55f);
-                pass = beginPass(overlayPassStart, overlayPassTexSource, overlayPassTints, overlayPassCount++,
-                        overlayFloatLength, TEXTURE_NONE, 0.05f, 0.05f, 0.05f, 0.95f);
-                overlayFloatLength = appendSlotCountText(overlayVertices, overlayFloatLength, cursorCount,
-                        boxX, boxY, slotSize, countScale, 1.5f, overlayVertices.length);
-                endPass(overlayPassStart, overlayPassCountVerts, pass, overlayFloatLength);
-
-                pass = beginPass(overlayPassStart, overlayPassTexSource, overlayPassTints, overlayPassCount++,
-                        overlayFloatLength, TEXTURE_NONE, 1f, 1f, 1f, 1f);
-                overlayFloatLength = appendSlotCountText(overlayVertices, overlayFloatLength, cursorCount,
-                        boxX, boxY, slotSize, countScale, 0f, overlayVertices.length);
-                endPass(overlayPassStart, overlayPassCountVerts, pass, overlayFloatLength);
-            }
+            overlayFloatLength = appendCursorItemOverlay(overlayVertices, overlayFloatLength,
+                    getCursorItem(), getCursorCount(), mouseX, mouseY, slotSize, scale, bakeLegacyText);
         }
 
         if (bakeLegacyText && showTooltip) {
-            String label = hoveredItem.getDisplayName();
-            float tipScale = 1.6f;
-            float textW = BitmapFont.measureWidth(label, tipScale);
-            float textH = BitmapFont.measureHeight(tipScale);
-            float padX = 8.0f;
-            float padY = 6.0f;
-            float tipW = textW + padX * 2.0f;
-            float tipH = textH + padY * 2.0f;
-            float tipX = Math.max(4.0f, Math.min(screenW - tipW - 4.0f, mouseX + 14.0f));
-            float tipY = Math.max(4.0f, Math.min(screenH - tipH - 4.0f, mouseY - tipH - 8.0f));
-
-            int pass = beginPass(overlayPassStart, overlayPassTexSource, overlayPassTints, overlayPassCount++,
-                    overlayFloatLength, TEXTURE_NONE, 0.45f, 0.48f, 0.78f, 0.96f);
-            overlayFloatLength = appendRect(overlayVertices, overlayFloatLength,
-                    tipX - 2f, tipY - 2f, tipW + 4f, tipH + 4f);
-            endPass(overlayPassStart, overlayPassCountVerts, pass, overlayFloatLength);
-
-            pass = beginPass(overlayPassStart, overlayPassTexSource, overlayPassTints, overlayPassCount++,
-                    overlayFloatLength, TEXTURE_NONE, 0.08f, 0.09f, 0.14f, 0.96f);
-            overlayFloatLength = appendRect(overlayVertices, overlayFloatLength, tipX, tipY, tipW, tipH);
-            endPass(overlayPassStart, overlayPassCountVerts, pass, overlayFloatLength);
-
-            pass = beginPass(overlayPassStart, overlayPassTexSource, overlayPassTints, overlayPassCount++,
-                    overlayFloatLength, TEXTURE_NONE, 0.05f, 0.05f, 0.05f, 0.95f);
-            overlayFloatLength = BitmapFont.appendTextVertices(overlayVertices, overlayFloatLength, label,
-                    tipX + padX + 1.2f, tipY + padY + 1.2f, tipScale, overlayVertices.length);
-            endPass(overlayPassStart, overlayPassCountVerts, pass, overlayFloatLength);
-
-            pass = beginPass(overlayPassStart, overlayPassTexSource, overlayPassTints, overlayPassCount++,
-                    overlayFloatLength, TEXTURE_NONE, 1.0f, 1.0f, 1.0f, 1.0f);
-            overlayFloatLength = BitmapFont.appendTextVertices(overlayVertices, overlayFloatLength, label,
-                    tipX + padX, tipY + padY, tipScale, overlayVertices.length);
-            endPass(overlayPassStart, overlayPassCountVerts, pass, overlayFloatLength);
+            overlayFloatLength = appendLegacyTooltip(overlayVertices, overlayFloatLength,
+                    hoveredItem.getDisplayName(), mouseX, mouseY, screenW, screenH);
         }
 
         if (overlayFloatLength > 0) {
-            if (overlayMesh == null) {
-                overlayMesh = new Mesh(Mesh.VertexDataType.VertexBufferObjectWithVAO, false,
-                        OVERLAY_VERTEX_CAPACITY, 0, VERTEX_ATTRIBUTES);
-            }
+            ensureOverlayMesh();
             overlayMesh.setVertices(overlayVertices, 0, overlayFloatLength);
         }
     }
 
-    private void renderPasses(ShaderProgram shader, Mesh mesh, int passCount,
-                              int[] passStart, int[] passVertCount, byte[] passTexSource,
-                              float[] passTints, Texture blockAtlas, ItemTextureAtlas itemAtlas,
-                              GuiTextureAtlas guiAtlas) {
-        if (mesh == null || passCount == 0) {
-            return;
-        }
-        var program = shader.getGdxShader();
-        byte boundSource = TEXTURE_NONE;
-        mesh.bind(program);
-        for (int i = 0; i < passCount; i++) {
-            int vertCount = passVertCount[i];
-            if (vertCount <= 0) {
-                continue;
-            }
-            byte source = passTexSource[i];
-            if (source == TEXTURE_BLOCK_ATLAS && blockAtlas != null && boundSource != TEXTURE_BLOCK_ATLAS) {
-                blockAtlas.bind();
-                boundSource = TEXTURE_BLOCK_ATLAS;
-            } else if (source == TEXTURE_ITEM_ATLAS && itemAtlas != null && boundSource != TEXTURE_ITEM_ATLAS) {
-                itemAtlas.bind();
-                boundSource = TEXTURE_ITEM_ATLAS;
-            } else if (source == TEXTURE_GUI_INVENTORY && guiAtlas != null && boundSource != TEXTURE_GUI_INVENTORY) {
-                guiAtlas.bindInventoryTexture();
-                boundSource = TEXTURE_GUI_INVENTORY;
-            }
-            int tint = i * 4;
-            boolean useTexture = (source == TEXTURE_BLOCK_ATLAS && blockAtlas != null)
-                    || (source == TEXTURE_ITEM_ATLAS && itemAtlas != null)
-                    || (source == TEXTURE_GUI_INVENTORY && guiAtlas != null);
-            shader.setUniform1i("uUseTexture", useTexture ? 1 : 0);
-            shader.setUniformVec4("uTintColor", passTints[tint], passTints[tint + 1],
-                    passTints[tint + 2], passTints[tint + 3]);
-            mesh.render(program, GL20.GL_TRIANGLES, passStart[i], vertCount, false);
-        }
-        mesh.unbind(program);
-        if (boundSource == TEXTURE_GUI_INVENTORY && guiAtlas != null) {
-            guiAtlas.unbind();
-        } else if (boundSource == TEXTURE_ITEM_ATLAS && itemAtlas != null) {
-            itemAtlas.unbind();
-        } else if (boundSource == TEXTURE_BLOCK_ATLAS && blockAtlas != null) {
-            blockAtlas.unbind();
-        }
+    private static boolean armorSlotEmpty(PlayerInventory inv, int index) {
+        Item item = inv.getArmorItem(index);
+        return item == null || item.isNone() || inv.getArmorCount(index) <= 0;
     }
 
-    private float getPanelX(int screenW, float scale) {
-        return Math.round((screenW - INV_PANEL_W * scale) * 0.5f);
+    private int appendExtraSlotBlocks(PlayerInventory inv, float[] buffer, int offset,
+                                      float panelX, float panelY, float scale, float slotSize,
+                                      boolean blocks) {
+        for (int i = 0; i < PlayerInventory.ARMOR_SLOTS; i++) {
+            offset = appendSlotItem(inv, inv.getArmorItem(i), inv.getArmorCount(i), buffer, offset,
+                    panelX + 8.0f * scale, panelY + (8.0f + i * SLOT_PITCH) * scale, slotSize, blocks);
+        }
+        offset = appendSlotItem(inv, inv.getOffhandItem(), inv.getOffhandCount(), buffer, offset,
+                panelX + 77.0f * scale, panelY + 62.0f * scale, slotSize, blocks);
+        for (int i = 0; i < PlayerInventory.CRAFT_SLOTS; i++) {
+            float cx = panelX + (98.0f + (i % 2) * SLOT_PITCH) * scale;
+            float cy = panelY + (18.0f + (i / 2) * SLOT_PITCH) * scale;
+            offset = appendSlotItem(inv, inv.getCraftItem(i), inv.getCraftCount(i), buffer, offset,
+                    cx, cy, slotSize, blocks);
+        }
+        return offset;
     }
 
-    private float getPanelY(int screenH, float scale) {
-        return Math.round((screenH - INV_PANEL_H * scale) * 0.5f);
+    private int appendSlotItem(PlayerInventory inv, Item item, int count, float[] buffer, int offset,
+                               float x, float y, float slotSize, boolean blocks) {
+        if (item == null || item.isNone() || count <= 0 || item.isBlock() != blocks) {
+            return offset;
+        }
+        return appendItemIcon(buffer, offset, item, x, y, slotSize);
+    }
+
+    private int appendPlayerPreview(float[] buffer, int offset, float panelX, float panelY, float scale) {
+        final float unitScale = PREVIEW_SCALE;
+        float modelWidth = 16f * unitScale;
+        float modelHeight = 32f * unitScale;
+        // Vùng tối thực tế của inventory.png là 49 × 70 tại (26, 8); canh giữa theo vùng này
+        float baseX = panelX + (26f + (49f - modelWidth) * 0.5f) * scale;
+        float baseY = panelY + (8f + (70f - modelHeight) * 0.5f) * scale;
+        float unit = unitScale * scale;
+        float[] uv = itemUvBuffer;
+
+        // Chân phải, chân trái, thân, tay trái, tay phải, rồi đầu ở trên cùng
+        GuiTextureAtlas.skinUv(4, 20, 4, 12, uv);
+        offset = appendTexturedRect(buffer, offset, baseX + 4 * unit, baseY + 20 * unit,
+                4 * unit, 12 * unit, uv[0], uv[1], uv[2], uv[3]);
+        GuiTextureAtlas.skinUv(20, 52, 4, 12, uv);
+        offset = appendTexturedRect(buffer, offset, baseX + 8 * unit, baseY + 20 * unit,
+                4 * unit, 12 * unit, uv[0], uv[1], uv[2], uv[3]);
+        GuiTextureAtlas.skinUv(20, 20, 8, 12, uv);
+        offset = appendTexturedRect(buffer, offset, baseX + 4 * unit, baseY + 8 * unit,
+                8 * unit, 12 * unit, uv[0], uv[1], uv[2], uv[3]);
+        GuiTextureAtlas.skinUv(36, 52, 4, 12, uv);
+        offset = appendTexturedRect(buffer, offset, baseX, baseY + 8 * unit,
+                4 * unit, 12 * unit, uv[0], uv[1], uv[2], uv[3]);
+        GuiTextureAtlas.skinUv(44, 20, 4, 12, uv);
+        offset = appendTexturedRect(buffer, offset, baseX + 12 * unit, baseY + 8 * unit,
+                4 * unit, 12 * unit, uv[0], uv[1], uv[2], uv[3]);
+        GuiTextureAtlas.skinUv(8, 8, 8, 8, uv);
+        offset = appendTexturedRect(buffer, offset, baseX + 4 * unit, baseY,
+                8 * unit, 8 * unit, uv[0], uv[1], uv[2], uv[3]);
+        return offset;
     }
 
     private float getSlotX(float panelX, float scale, int slot) {
@@ -818,7 +581,7 @@ public class InventoryScreen extends Screen {
                 ? slot
                 : (slot - PlayerInventory.HOTBAR_SLOTS) % COLS;
         float baseX = (slot < PlayerInventory.HOTBAR_SLOTS) ? INV_HOTBAR_X : INV_BACKPACK_X;
-        return panelX + (baseX + col * INV_SLOT_PITCH) * scale;
+        return panelX + (baseX + col * SLOT_PITCH) * scale;
     }
 
     private float getSlotY(float panelY, float scale, int slot) {
@@ -826,114 +589,32 @@ public class InventoryScreen extends Screen {
             return panelY + INV_HOTBAR_Y * scale;
         }
         int row = (slot - PlayerInventory.HOTBAR_SLOTS) / COLS;
-        return panelY + (INV_BACKPACK_Y + row * INV_SLOT_PITCH) * scale;
+        return panelY + (INV_BACKPACK_Y + row * SLOT_PITCH) * scale;
     }
 
-    private int beginPass(int[] starts, byte[] sources, float[] tints, int index,
-                          int currentFloatLen, byte texSource, float r, float g, float b, float a) {
-        starts[index] = currentFloatLen / 6;
-        sources[index] = texSource;
-        int t = index * 4;
-        tints[t] = r;
-        tints[t + 1] = g;
-        tints[t + 2] = b;
-        tints[t + 3] = a;
-        return index;
+    @Override
+    protected float panelWidth() {
+        return INV_PANEL_W;
     }
 
-    private void endPass(int[] starts, int[] counts, int index, int newFloatLen) {
-        counts[index] = (newFloatLen / 6) - starts[index];
+    @Override
+    protected float panelHeight() {
+        return INV_PANEL_H;
     }
 
-    private int appendItemIcon(float[] buffer, int offset, Item item, float slotX, float slotY, float slotSize) {
-        float iconW = slotSize;
-        float iconH = slotSize;
-        float u0;
-        float v0;
-        float u1;
-        float v1;
-
-        if (item.isBlock()) {
-            Block itemBlock = item.getBlock();
-            if (itemBlock.getGeometryType() == Block.GeometryType.CACTUS) {
-                Block.Bounds shape = itemBlock.getSelectionBounds(0);
-                iconW *= shape.maxX() - shape.minX();
-            } else if (itemBlock.getGeometryType() == Block.GeometryType.SNOW_LAYER) {
-                iconH *= itemBlock.getSelectionBounds(0).maxY();
-            }
-            float[] uv = Chunk.tileUv(itemBlock.getTileIndex(Block.Face.SOUTH));
-            u0 = uv[0];
-            v0 = uv[1];
-            u1 = uv[2];
-            v1 = uv[3];
-        } else {
-            computeStandaloneUv(item.getAtlasTileIndex(), itemUvBuffer);
-            u0 = itemUvBuffer[0];
-            v0 = itemUvBuffer[1];
-            u1 = itemUvBuffer[2];
-            v1 = itemUvBuffer[3];
+    @Override
+    protected float panelScale(int screenW, int screenH) {
+        if (screenW <= 0 || screenH <= 0) {
+            return 2.0f;
         }
-
-        float iconX = slotX + (slotSize - iconW) * 0.5f;
-        float iconY = slotY + (slotSize - iconH) * 0.5f;
-        return appendTexturedRect(buffer, offset, iconX, iconY, iconW, iconH, u0, v0, u1, v1);
-    }
-
-    private static void computeStandaloneUv(int tileIndex, float[] out) {
-        if (tileIndex < 0) {
-            out[0] = 0f;
-            out[1] = 0f;
-            out[2] = 1f;
-            out[3] = 1f;
-            return;
-        }
-        int col = tileIndex % ItemTextureAtlas.ATLAS_COLS;
-        int row = tileIndex / ItemTextureAtlas.ATLAS_COLS;
-        float tileW = 1.0f / ItemTextureAtlas.ATLAS_COLS;
-        float tileH = 1.0f / ItemTextureAtlas.ATLAS_ROWS;
-        float eps = 0.0008f;
-        out[0] = col * tileW + eps;
-        out[1] = row * tileH + eps;
-        out[2] = (col + 1) * tileW - eps;
-        out[3] = (row + 1) * tileH - eps;
-    }
-
-    private int appendSlotCountText(float[] buffer, int offset, int count,
-                                    float slotX, float slotY, float slotSize,
-                                    float textScale, float shadowOffset, int capacity) {
-        int clamped = Math.max(0, Math.min(NUMBER_LABELS.length - 1, count));
-        String countStr = NUMBER_LABELS[clamped];
-        float textW = BitmapFont.measureWidth(countStr, textScale);
-        float tx = slotX + slotSize - textW - 1.0f + shadowOffset;
-        float ty = slotY + slotSize - BitmapFont.measureHeight(textScale) - 1.0f + shadowOffset;
-        return BitmapFont.appendTextVertices(buffer, offset, countStr, tx, ty, textScale, capacity);
-    }
-
-    private int appendRect(float[] buffer, int offset, float x, float y, float w, float h) {
-        return appendTexturedRect(buffer, offset, x, y, w, h, 0f, 0f, 1f, 1f);
-    }
-
-    private int appendTexturedRect(float[] buffer, int offset, float x, float y, float w, float h,
-                                   float u0, float v0, float u1, float v1) {
-        if (offset + 36 > buffer.length) {
-            return offset;
-        }
-        BitmapFont.writeQuad(buffer, offset, x, y + h, 0f, x + w, y + h, 0f,
-                x + w, y, 0f, x, y, 0f, u0, v0, u1, v1);
-        return offset + 36;
+        int scaleW = screenW / 380;
+        int scaleH = screenH / 240;
+        return Math.max(1, Math.min(4, Math.min(scaleW, scaleH)));
     }
 
     @Override
     public void dispose() {
         super.dispose();
-        if (gridMesh != null) {
-            gridMesh.dispose();
-            gridMesh = null;
-        }
-        if (overlayMesh != null) {
-            overlayMesh.dispose();
-            overlayMesh = null;
-        }
         if (ownedGuiAtlas != null) {
             ownedGuiAtlas.dispose();
             ownedGuiAtlas = null;
@@ -942,6 +623,6 @@ public class InventoryScreen extends Screen {
         cachedScreenW = -1;
         cachedScreenH = -1;
         cachedHasGuiTexture = false;
-        dirty = true;
+        markDirty();
     }
 }

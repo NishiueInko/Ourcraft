@@ -1,6 +1,7 @@
 package com.voxelgame.client.render;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.Texture;
@@ -10,7 +11,9 @@ import com.badlogic.gdx.utils.Disposable;
 
 final class EnvironmentMesh implements Disposable {
 
-    private static final int STRIDE = 6;
+    private static final int STRIDE = 7;
+
+    private static final float WHITE_COLOR = Color.toFloatBits(1f, 1f, 1f, 1f);
     private final Mesh mesh;
     private final float[] data;
     private int size;
@@ -20,7 +23,8 @@ final class EnvironmentMesh implements Disposable {
         mesh = new Mesh(Mesh.VertexDataType.VertexBufferObjectWithVAO, false, maxVertices, 0,
                 new VertexAttribute(VertexAttributes.Usage.Position, 3, "aPos"),
                 new VertexAttribute(VertexAttributes.Usage.TextureCoordinates, 2, "aTexCoord"),
-                new VertexAttribute(VertexAttributes.Usage.Generic, 1, "aShade"));
+                new VertexAttribute(VertexAttributes.Usage.Generic, 1, "aShade"),
+                new VertexAttribute(VertexAttributes.Usage.ColorPacked, 4, "aColor"));
         data = new float[maxVertices * STRIDE];
     }
 
@@ -46,6 +50,7 @@ final class EnvironmentMesh implements Disposable {
         data[size++] = u;
         data[size++] = v;
         data[size++] = shade;
+        data[size++] = WHITE_COLOR;
     }
 
     void upload() {
@@ -61,7 +66,22 @@ final class EnvironmentMesh implements Disposable {
     }
 
     static Texture loadTexture(String name, Texture.TextureWrap wrapU, Texture.TextureWrap wrapV) {
-        Texture texture = new Texture(Gdx.files.classpath("textures/environment/" + name));
+        com.badlogic.gdx.graphics.Pixmap pixmap =
+                com.voxelgame.client.render.Texture.loadPixmapFlexible("textures/environment/" + name);
+        Texture texture = null;
+        if (pixmap != null) {
+            com.badlogic.gdx.graphics.Pixmap rgba =
+                    com.voxelgame.client.render.Texture.toRgba8888(pixmap);
+            try {
+                texture = new Texture(rgba);
+            } finally {
+                rgba.dispose();
+                pixmap.dispose();
+            }
+        }
+        if (texture == null) {
+            texture = new Texture(Gdx.files.classpath("textures/environment/" + name));
+        }
         texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         texture.setWrap(wrapU, wrapV);
         return texture;

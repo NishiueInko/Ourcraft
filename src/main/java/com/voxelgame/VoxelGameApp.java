@@ -190,6 +190,23 @@ public class VoxelGameApp extends ApplicationAdapter implements InputProcessor, 
         uiRenderer.getCreditsScreen().close();
         Gdx.input.setCursorCatched(false);
         controller.skipNextMouseDelta();
+        applyDebugScreen(controller);
+    }
+
+    private void applyDebugScreen(GameInputController controller) {
+        String requested = System.getProperty("ourcraft.debug.screen");
+        if (requested == null || requested.isBlank()) {
+            return;
+        }
+        controller.enterWorldFromMenu();
+        if (Gdx.input != null) {
+            Gdx.input.setCursorCatched(false);
+        }
+        if ("inventory".equalsIgnoreCase(requested) && inventoryScreen != null) {
+            inventoryScreen.open();
+        } else if ("creative".equalsIgnoreCase(requested) && creativeInventoryScreen != null) {
+            creativeInventoryScreen.open();
+        }
     }
 
     @Override

@@ -404,7 +404,7 @@ public class HudRenderer implements Disposable {
             debugOverlay.render(shader, uiFacade, debugWorld, player, camera, windowWidth, windowHeight);
         }
         if (creativeInventoryScreen != null && creativeInventoryScreen.isOpen() && player != null) {
-            creativeInventoryScreen.render(shader, player.getInventory(), textureAtlas, itemAtlas,
+            creativeInventoryScreen.render(shader, player.getInventory(), textureAtlas, itemAtlas, atlas,
                     ensureFont(), windowWidth, windowHeight, (float) mouseX, (float) mouseY);
         } else if (inventoryScreen != null && inventoryScreen.isOpen() && player != null) {
             inventoryScreen.render(shader, player.getInventory(), textureAtlas, itemAtlas, atlas,

@@ -5,6 +5,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Disposable;
+import com.voxelgame.client.render.ResourcePack;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -46,6 +47,19 @@ public final class MobTextureManager implements Disposable {
         String path = key.path();
         Texture texture = null;
         try {
+            ResourcePack pack = ResourcePack.active();
+            if (pack != null) {
+                Pixmap override = pack.load(path);
+                if (override != null) {
+                    try {
+                        texture = new Texture(override, false);
+                        configure(texture);
+                        return new Skin(texture, texture.getWidth(), texture.getHeight(), false);
+                    } finally {
+                        override.dispose();
+                    }
+                }
+            }
             FileHandle file = Gdx.files.classpath(path);
             if (!file.exists()) {
                 throw new IllegalArgumentException("Thiếu tệp PNG");
