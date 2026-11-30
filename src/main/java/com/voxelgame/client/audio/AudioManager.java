@@ -1,5 +1,6 @@
 package com.voxelgame.client.audio;
 
+import com.voxelgame.client.render.ResourcePack;
 import com.voxelgame.world.level.block.Block;
 
 import com.badlogic.gdx.Gdx;
@@ -162,6 +163,13 @@ public class AudioManager implements Disposable {
     }
 
     static FileHandle findAsset(String path) {
+        ResourcePack pack = ResourcePack.active();
+        if (pack != null) {
+            FileHandle fromPack = pack.file(path);
+            if (fromPack != null) {
+                return fromPack;
+            }
+        }
         FileHandle file = Gdx.files.classpath(path);
         return file.exists() ? file : null;
     }

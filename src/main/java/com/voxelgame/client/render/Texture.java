@@ -414,8 +414,8 @@ public class Texture implements Disposable {
 
         String[] baseDirs = {
                 "",
-                "src/main/resources/",
-                "src/main/resources/textures/",
+                "resourcepacks/vanilla/assets/minecraft/",
+                "resourcepacks/vanilla/assets/minecraft/textures/",
                 "textures/",
                 "texture/"
         };

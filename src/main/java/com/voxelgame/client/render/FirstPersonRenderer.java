@@ -745,8 +745,8 @@ public final class FirstPersonRenderer implements Disposable {
     private static com.badlogic.gdx.graphics.Texture loadTextureSafe(String path, int fallbackRgb) {
         com.badlogic.gdx.graphics.Texture texture = null;
         try {
-            FileHandle file = Gdx.files.classpath(path);
-            if (!file.exists()) {
+            FileHandle file = resolveTextureFile(path);
+            if (file == null || !file.exists()) {
                 throw new IllegalArgumentException("Thiếu tệp PNG: " + path);
             }
             texture = new com.badlogic.gdx.graphics.Texture(file, Pixmap.Format.RGBA8888, false);
@@ -762,6 +762,18 @@ public final class FirstPersonRenderer implements Disposable {
             Gdx.app.error("FirstPersonRenderer", "Dùng ảnh dự phòng cho " + path + ": " + error.getMessage());
             return createFallbackTexture(fallbackRgb);
         }
+    }
+
+    private static FileHandle resolveTextureFile(String path) {
+        ResourcePack pack = ResourcePack.active();
+        if (pack != null) {
+            FileHandle fromPack = pack.file(path);
+            if (fromPack != null) {
+                return fromPack;
+            }
+        }
+        FileHandle classpathFile = Gdx.files.classpath(path);
+        return classpathFile.exists() ? classpathFile : null;
     }
 
     private static com.badlogic.gdx.graphics.Texture createFallbackTexture(int rgb) {

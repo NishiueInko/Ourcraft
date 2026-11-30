@@ -1,5 +1,6 @@
 package com.voxelgame.client.render;
 
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Pixmap;
 
 import java.io.IOException;
@@ -74,10 +75,7 @@ public final class ResourcePack {
         if (relativePath == null) {
             return null;
         }
-        String clean = relativePath.replace('\\', '/');
-        while (clean.startsWith("/")) {
-            clean = clean.substring(1);
-        }
+        String clean = normalize(relativePath);
         if (clean.isEmpty()) {
             return null;
         }
@@ -98,8 +96,33 @@ public final class ResourcePack {
         return null;
     }
 
-    private Pixmap readPixmap(String entryPath) {
-        byte[] bytes = readBytes(entryPath);
+    public FileHandle file(String relativePath) {
+        if (directory == null || relativePath == null) {
+            return null;
+        }
+        String clean = normalize(relativePath);
+        if (clean.isEmpty()) {
+            return null;
+        }
+        if (!clean.startsWith("assets/")) {
+            clean = ASSET_ROOT + clean;
+        }
+        Path target = directory.resolve(clean);
+        if (!Files.isRegularFile(target)) {
+            return null;
+        }
+        return new FileHandle(target.toFile());
+    }
+
+    private static String normalize(String relativePath) {
+        String clean = relativePath.replace('\\', '/');
+        while (clean.startsWith("/")) {
+            clean = clean.substring(1);
+        }
+        return clean;
+    }
+
+    private Pixmap readPixmap(String entryPath) {        byte[] bytes = readBytes(entryPath);
         if (bytes == null) {
             return null;
         }
