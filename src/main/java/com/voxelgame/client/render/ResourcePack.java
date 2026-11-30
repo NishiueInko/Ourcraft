@@ -1,5 +1,6 @@
 package com.voxelgame.client.render;
 
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Pixmap;
 
 import java.io.IOException;
@@ -119,10 +120,7 @@ public final class ResourcePack {
         if (relativePath == null) {
             return null;
         }
-        String clean = relativePath.replace('\\', '/');
-        while (clean.startsWith("/")) {
-            clean = clean.substring(1);
-        }
+        String clean = normalize(relativePath);
         if (clean.isEmpty()) {
             return null;
         }
@@ -143,9 +141,47 @@ public final class ResourcePack {
         return null;
     }
 
+    /**
+     * Mở một tệp bất kỳ trong pack (âm thanh, font, dữ liệu nhị phân) dưới dạng
+     * {@link FileHandle} để OpenAL hoặc FreeType đọc trực tiếp từ đĩa.
+     *
+     * <p>Chỉ pack dạng thư mục mới hỗ trợ phương thức này; pack ZIP trả {@code null} vì
+     * OpenAL/FreeType cần đường dẫn tệp thật. Người gọi nên quay về classpath khi nhận
+     * {@code null}.</p>
+     *
+     * @param relativePath đường dẫn tương đối của game, ví dụ {@code audio/music/calm1.ogg}
+     *                     hoặc {@code fonts/VT323-Regular.ttf}
+     * @return tệp đã tồn tại trong pack, hoặc {@code null} nếu thiếu
+     */
+    public FileHandle file(String relativePath) {
+        if (directory == null || relativePath == null) {
+            return null;
+        }
+        String clean = normalize(relativePath);
+        if (clean.isEmpty()) {
+            return null;
+        }
+        if (!clean.startsWith("assets/")) {
+            clean = ASSET_ROOT + clean;
+        }
+        Path target = directory.resolve(clean);
+        if (!Files.isRegularFile(target)) {
+            return null;
+        }
+        return new FileHandle(target.toFile());
+    }
+
+    /** Chuẩn hoá đường dẫn tương đối: đổi {@code \\} thành {@code /} và bỏ dấu {@code /} đầu. */
+    private static String normalize(String relativePath) {
+        String clean = relativePath.replace('\\', '/');
+        while (clean.startsWith("/")) {
+            clean = clean.substring(1);
+        }
+        return clean;
+    }
+
     /** Đọc byte của một entry rồi giải mã thành {@link Pixmap}. */
-    private Pixmap readPixmap(String entryPath) {
-        byte[] bytes = readBytes(entryPath);
+    private Pixmap readPixmap(String entryPath) {        byte[] bytes = readBytes(entryPath);
         if (bytes == null) {
             return null;
         }

@@ -16,7 +16,7 @@ import java.nio.file.Files;
 
 /**
  * Đóng gói toàn bộ bộ sprite giao diện (HUD & Widget) chuẩn Minecraft 1.21.11 trong
- * {@code src/main/resources/textures/gui/} thành một Texture Atlas 512 × 256 trên VRAM GPU
+ * {@code resourcepacks/vanilla/assets/minecraft/textures/gui/} thành một Texture Atlas 512 × 256 trên VRAM GPU
  * (lọc điểm gần nhất {@code Nearest} + {@code ClampToEdge}), đồng thời quản lý riêng
  * {@code inventoryTexture} (256 × 256) cho màn hình túi đồ 36 ô.
  *
@@ -92,7 +92,7 @@ public class GuiTextureAtlas implements Disposable {
         WIDGET_SLIDER("textures/gui/sprites/widget/slider.png", 0, 140, 200, 20),
         WIDGET_SLIDER_HIGHLIGHTED("textures/gui/sprites/widget/slider_highlighted.png", 0, 162, 200, 20);
 
-        /** Đường dẫn tệp PNG trong classpath hoặc thư mục {@code src/main/resources/}. */
+        /** Đường dẫn tệp PNG trong resource pack hoặc classpath. */
         public final String resourcePath;
         /** Tọa độ góc trên-trái (pixel) trên atlas 512 × 256. */
         public final int atlasX;
@@ -281,7 +281,7 @@ public class GuiTextureAtlas implements Disposable {
         }
     }
 
-    /** Tìm và giải mã tệp PNG từ resource pack, classpath hoặc thư mục {@code src/main/resources/}. */
+    /** Tìm và giải mã tệp PNG từ resource pack, classpath hoặc thư mục {@code resourcepacks/vanilla/}. */
     private static Pixmap loadPixmap(String relativePath) {
         ResourcePack pack = ResourcePack.active();
         if (pack != null) {
@@ -300,7 +300,7 @@ public class GuiTextureAtlas implements Disposable {
         } catch (IOException ignored) {
         }
         if (rawBytes == null) {
-            File file = new File("src/main/resources/" + relativePath);
+            File file = new File("resourcepacks/vanilla/assets/minecraft/" + relativePath);
             if (file.exists() && file.isFile()) {
                 try {
                     rawBytes = Files.readAllBytes(file.toPath());

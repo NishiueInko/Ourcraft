@@ -809,12 +809,15 @@ public final class FirstPersonRenderer implements Disposable {
         return offset;
     }
 
-    /** Nạp PNG từ classpath với định dạng RGBA8888, dùng màu dự phòng an toàn nếu thiếu tệp. */
+    /**
+     * Nạp PNG từ resource pack đang hoạt động trước, sau đó tới classpath; dùng màu
+     * dự phòng an toàn nếu thiếu tệp.
+     */
     private static com.badlogic.gdx.graphics.Texture loadTextureSafe(String path, int fallbackRgb) {
         com.badlogic.gdx.graphics.Texture texture = null;
         try {
-            FileHandle file = Gdx.files.classpath(path);
-            if (!file.exists()) {
+            FileHandle file = resolveTextureFile(path);
+            if (file == null || !file.exists()) {
                 throw new IllegalArgumentException("Thiếu tệp PNG: " + path);
             }
             texture = new com.badlogic.gdx.graphics.Texture(file, Pixmap.Format.RGBA8888, false);
@@ -830,6 +833,25 @@ public final class FirstPersonRenderer implements Disposable {
             Gdx.app.error("FirstPersonRenderer", "Dùng ảnh dự phòng cho " + path + ": " + error.getMessage());
             return createFallbackTexture(fallbackRgb);
         }
+    }
+
+    /**
+     * Chọn tệp PNG cho viewmodel: ưu tiên resource pack (thư mục {@code resourcepacks/}),
+     * sau đó tới classpath của JAR.
+     *
+     * @param path đường dẫn tương đối, ví dụ {@code textures/entity/player/steve.png}
+     * @return tệp tồn tại, hoặc {@code null} nếu cả hai nguồn đều thiếu
+     */
+    private static FileHandle resolveTextureFile(String path) {
+        ResourcePack pack = ResourcePack.active();
+        if (pack != null) {
+            FileHandle fromPack = pack.file(path);
+            if (fromPack != null) {
+                return fromPack;
+            }
+        }
+        FileHandle classpathFile = Gdx.files.classpath(path);
+        return classpathFile.exists() ? classpathFile : null;
     }
 
     /** Tạo texture đơn sắc 16×16 dự phòng và luôn giải phóng {@link Pixmap} ngoài heap ngay sau tải. */

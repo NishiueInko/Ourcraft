@@ -120,7 +120,7 @@ public final class ItemTextureAtlas implements Disposable {
         } catch (IOException ignored) {
         }
         if (rawBytes == null) {
-            File file = new File("src/main/resources/" + relativePath);
+            File file = new File("resourcepacks/vanilla/assets/minecraft/" + relativePath);
             if (file.exists() && file.isFile()) {
                 try {
                     rawBytes = Files.readAllBytes(file.toPath());

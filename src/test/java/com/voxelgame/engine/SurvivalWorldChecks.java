@@ -659,7 +659,6 @@ public final class SurvivalWorldChecks {
      */
     private static void checkGuiTexturesPresent() {
         GdxNativesLoader.load();
-        ClassLoader loader = SurvivalWorldChecks.class.getClassLoader();
 
         String[] paths = {
                 "textures/gui/container/inventory.png",
@@ -713,8 +712,7 @@ public final class SurvivalWorldChecks {
 
         for (int i = 0; i < paths.length; i++) {
             String path = paths[i];
-            try (InputStream stream = loader.getResourceAsStream(path)) {
-                require(stream != null, "Thiếu tài nguyên GUI bắt buộc: " + path);
+            try (InputStream stream = AssetChecks.open(path)) {
                 byte[] bytes = stream.readAllBytes();
                 Pixmap pixmap = new Pixmap(bytes, 0, bytes.length);
                 try {

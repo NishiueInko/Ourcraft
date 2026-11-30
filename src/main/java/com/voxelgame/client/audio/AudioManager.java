@@ -1,5 +1,6 @@
 package com.voxelgame.client.audio;
 
+import com.voxelgame.client.render.ResourcePack;
 import com.voxelgame.world.level.block.Block;
 
 import com.badlogic.gdx.Gdx;
@@ -170,8 +171,21 @@ public class AudioManager implements Disposable {
         mobSounds = new MobSoundBank();
     }
 
-    /** Chỉ tìm tài nguyên có đường dẫn cố định trong classpath của trò chơi. */
+    /**
+     * Tìm tệp âm thanh theo thứ tự: resource pack đang hoạt động (thư mục
+     * {@code resourcepacks/}) trước, sau đó tới classpath của JAR.
+     *
+     * @param path đường dẫn tương đối, ví dụ {@code audio/music/calm1.ogg}
+     * @return tệp tồn tại, hoặc {@code null} nếu cả pack lẫn classpath đều thiếu
+     */
     static FileHandle findAsset(String path) {
+        ResourcePack pack = ResourcePack.active();
+        if (pack != null) {
+            FileHandle fromPack = pack.file(path);
+            if (fromPack != null) {
+                return fromPack;
+            }
+        }
         FileHandle file = Gdx.files.classpath(path);
         return file.exists() ? file : null;
     }

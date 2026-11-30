@@ -1,5 +1,6 @@
 package com.voxelgame.client.gui;
 
+import com.voxelgame.client.render.ResourcePack;
 import com.voxelgame.client.render.ShaderProgram;
 
 import com.badlogic.gdx.Gdx;
@@ -92,8 +93,8 @@ public final class Vt323FontRenderer implements Disposable {
 
     /** Nạp tệp {@code VT323-Regular.ttf} và tạo 2 atlas glyph tối ưu cho văn bản và tiêu đề. */
     private void initFonts() {
-        FileHandle fontFile = Gdx.files.classpath(FONT_RESOURCE_PATH);
-        if (!fontFile.exists()) {
+        FileHandle fontFile = resolveFontFile();
+        if (fontFile == null || !fontFile.exists()) {
             System.err.println("[Vt323FontRenderer] Không tìm thấy tài nguyên " + FONT_RESOURCE_PATH);
             return;
         }
@@ -129,6 +130,24 @@ public final class Vt323FontRenderer implements Disposable {
                 generator.dispose();
             }
         }
+    }
+
+    /**
+     * Chọn tệp font để nạp: ưu tiên resource pack đang hoạt động (thư mục
+     * {@code resourcepacks/}), sau đó tới classpath của JAR.
+     *
+     * @return tệp font tồn tại, hoặc {@code null} nếu cả hai nguồn đều thiếu
+     */
+    private static FileHandle resolveFontFile() {
+        ResourcePack pack = ResourcePack.active();
+        if (pack != null) {
+            FileHandle fromPack = pack.file(FONT_RESOURCE_PATH);
+            if (fromPack != null) {
+                return fromPack;
+            }
+        }
+        FileHandle classpathFile = Gdx.files.classpath(FONT_RESOURCE_PATH);
+        return classpathFile.exists() ? classpathFile : null;
     }
 
     /**

@@ -53,6 +53,10 @@ public final class ResourcePackChecks {
         Files.write(blockFile, stonePng);
 
         require(ResourcePack.use(packDir), "ResourcePack phải nhận pack dạng thư mục");
+        require(ResourcePack.active().file("textures/block/stone.png") != null,
+                "Pack thư mục phải mở được tệp bất kỳ qua file() cho âm thanh/font");
+        require(ResourcePack.active().file("textures/block/khong_ton_tai.png") == null,
+                "file() phải trả null khi pack thiếu tệp");
         Pixmap directoryImage = ResourcePack.active().load("textures/stone.png");
         try {
             require(directoryImage != null, "Pack thư mục phải nạp được textures/stone.png qua nhánh block/");
@@ -98,10 +102,9 @@ public final class ResourcePackChecks {
                 "ResourcePack không được nhận thư mục thiếu assets/minecraft");
     }
 
-    /** Đọc PNG stone.png đóng gói sẵn để làm dữ liệu kiểm thử. */
+    /** Đọc PNG stone.png từ resource pack của repo để làm dữ liệu kiểm thử. */
     private static byte[] readBundledStonePng() throws IOException {
-        try (InputStream input = ResourcePackChecks.class.getResourceAsStream("/textures/stone.png")) {
-            require(input != null, "Thiếu tài nguyên /textures/stone.png cho kiểm thử");
+        try (InputStream input = AssetChecks.open("textures/stone.png")) {
             return input.readAllBytes();
         }
     }

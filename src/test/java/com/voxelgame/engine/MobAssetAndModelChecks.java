@@ -423,11 +423,13 @@ final class MobAssetAndModelChecks {
         }
     }
 
-    /** Mở đúng đường dẫn đóng gói thay vì dựa vào thư mục chạy Gradle. */
+    /** Mở tài nguyên từ resource pack của repo (hoặc classpath) thay vì phụ thuộc thư mục chạy. */
     private static InputStream openAsset(String path) {
-        InputStream stream = MobAssetAndModelChecks.class.getClassLoader().getResourceAsStream(path);
-        require(stream != null, "Thiếu tài nguyên " + path);
-        return stream;
+        try {
+            return AssetChecks.open(path);
+        } catch (IOException error) {
+            throw new AssertionError("Thiếu tài nguyên " + path, error);
+        }
     }
 
     /** Kiểm tra độ dốc suy giảm, khoảng nghe mặc định và cao độ mob non. */

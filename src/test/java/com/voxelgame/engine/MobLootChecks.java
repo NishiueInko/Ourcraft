@@ -492,9 +492,11 @@ final class MobLootChecks {
     }
 
     private static InputStream openAsset(String path) {
-        InputStream stream = MobLootChecks.class.getClassLoader().getResourceAsStream(path);
-        require(stream != null, "Thiếu tài nguyên: " + path);
-        return stream;
+        try {
+            return AssetChecks.open(path);
+        } catch (IOException error) {
+            throw new AssertionError("Thiếu tài nguyên: " + path, error);
+        }
     }
 
     private static String sha1Hex(byte[] bytes) {
