@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120mm" height="86mm" viewBox="0 0 120 86">
+  <rect x="0" y="0" width="120" height="86" fill="#ffffff"/>
+  <g font-family="Liberation Sans, Noto Sans, Arial, sans-serif">
+<rect x="2" y="31" width="32" height="20" rx="2.2" fill="#eef3fa" stroke="#0f3d6e" stroke-width="0.4"/>
+<text x="18" y="39.5" font-size="4.2" text-anchor="middle" fill="#0f3d6e" font-weight="bold">Block</text>
+<text x="18" y="44.1" font-size="2.5" text-anchor="middle" fill="#64748b">33 loại khối</text>
+<text x="18" y="48.0" font-size="2.2" text-anchor="middle" fill="#64748b">ID 0..32</text>
+<rect x="44" y="2" width="73" height="19" rx="2.2" fill="#ffffff" stroke="#0f766e" stroke-width="0.4"/>
+<rect x="44" y="2" width="0.9" height="19" rx="0.4" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="47" y="7.0" font-size="3.2" text-anchor="start" fill="#0f766e" font-weight="bold">SolidBlock</text>
+<text x="47" y="10.4" font-size="2.2" text-anchor="start" fill="#64748b">khối rắn, đục</text>
+<text x="47" y="14.0" font-size="2.45" text-anchor="start" fill="#1e293b">GravityBlock: Sand, Gravel</text>
+<text x="47" y="16.6" font-size="2.45" text-anchor="start" fill="#1e293b">LogBlock: Oak, Spruce</text>
+<text x="47" y="19.200000000000003" font-size="2.45" text-anchor="start" fill="#1e293b">Dirt, Stone, Grass, Sandstone…</text>
+<rect x="44" y="23" width="73" height="19" rx="2.2" fill="#ffffff" stroke="#0f766e" stroke-width="0.4"/>
+<rect x="44" y="23" width="0.9" height="19" rx="0.4" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="47" y="28.0" font-size="3.2" text-anchor="start" fill="#0f766e" font-weight="bold">LiquidBlock</text>
+<text x="47" y="31.4" font-size="2.2" text-anchor="start" fill="#64748b">chất lỏng</text>
+<text x="47" y="35.0" font-size="2.45" text-anchor="start" fill="#1e293b">WaterBlock, LavaBlock</text>
+<text x="47" y="37.6" font-size="2.45" text-anchor="start" fill="#1e293b">chảy lan; nước + dung nham → đá</text>
+<rect x="44" y="44" width="73" height="19" rx="2.2" fill="#ffffff" stroke="#0f766e" stroke-width="0.4"/>
+<rect x="44" y="44" width="0.9" height="19" rx="0.4" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="47" y="49.0" font-size="3.2" text-anchor="start" fill="#0f766e" font-weight="bold">LeavesBlock</text>
+<text x="47" y="52.4" font-size="2.2" text-anchor="start" fill="#64748b">lá cây</text>
+<text x="47" y="56.0" font-size="2.45" text-anchor="start" fill="#1e293b">OakLeaves, SpruceLeaves</text>
+<text x="47" y="58.6" font-size="2.45" text-anchor="start" fill="#1e293b">rụng khi thân gỗ bị chặt</text>
+<rect x="44" y="65" width="73" height="19" rx="2.2" fill="#ffffff" stroke="#0f766e" stroke-width="0.4"/>
+<rect x="44" y="65" width="0.9" height="19" rx="0.4" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="47" y="70.0" font-size="3.2" text-anchor="start" fill="#0f766e" font-weight="bold">PlantBlock</text>
+<text x="47" y="73.4" font-size="2.2" text-anchor="start" fill="#64748b">cây trồng</text>
+<text x="47" y="77.0" font-size="2.45" text-anchor="start" fill="#1e293b">Grass, Flower, Cactus</text>
+<text x="47" y="79.6" font-size="2.45" text-anchor="start" fill="#1e293b">SugarCane, DeadBush</text>
+<path d="M 34 41 L 39 41 L 39 11.5 L 44 11.5" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 39 11.5 L 39 32.5 L 44 32.5" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 39 32.5 L 39 53.5 L 44 53.5" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 39 53.5 L 39 74.5 L 44 74.5" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+  </g>
+</svg>

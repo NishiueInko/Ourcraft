@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150mm" height="88mm" viewBox="0 0 150 88">
+  <rect x="0" y="0" width="150" height="88" fill="#ffffff"/>
+  <g font-family="Liberation Sans, Noto Sans, Arial, sans-serif">
+<rect x="53" y="2" width="44" height="11" rx="2.2" fill="#eef3fa" stroke="#0f3d6e" stroke-width="0.4"/>
+<text x="75" y="7.2" font-size="4.0" text-anchor="middle" fill="#0f3d6e" font-weight="bold">Entity</text>
+<text x="75" y="10.9" font-size="2.15" text-anchor="middle" fill="#64748b">lớp gốc của mọi đối tượng</text>
+<rect x="2" y="20" width="32" height="17" rx="2.0" fill="#ffffff" stroke="#0f3d6e" stroke-width="0.35"/>
+<text x="18" y="26.2" font-size="2.75" text-anchor="middle" fill="#0f3d6e" font-weight="bold">ItemEntity</text>
+<text x="18" y="30.6" font-size="2.2" text-anchor="middle" fill="#64748b">vật phẩm rơi</text>
+<text x="18" y="34.0" font-size="2.2" text-anchor="middle" fill="#64748b">hút nam châm</text>
+<rect x="37" y="20" width="32" height="17" rx="2.0" fill="#ffffff" stroke="#0f3d6e" stroke-width="0.35"/>
+<text x="53" y="26.2" font-size="2.75" text-anchor="middle" fill="#0f3d6e" font-weight="bold">FallingBlockEntity</text>
+<text x="53" y="30.6" font-size="2.2" text-anchor="middle" fill="#64748b">cát, sỏi rơi</text>
+<text x="53" y="34.0" font-size="2.2" text-anchor="middle" fill="#64748b">đặt lại khối</text>
+<rect x="72" y="20" width="34" height="17" rx="2.0" fill="#ffffff" stroke="#0f3d6e" stroke-width="0.35"/>
+<text x="89" y="26.2" font-size="2.75" text-anchor="middle" fill="#0f3d6e" font-weight="bold">ProjectileEntity</text>
+<text x="89" y="30.6" font-size="2.2" text-anchor="middle" fill="#64748b">Arrow · Potion</text>
+<text x="89" y="34.0" font-size="2.2" text-anchor="middle" fill="#64748b">Ender Pearl · Egg</text>
+<rect x="109" y="20" width="40" height="17" rx="2.0" fill="#ffffff" stroke="#0f3d6e" stroke-width="0.35"/>
+<text x="129" y="26.2" font-size="2.75" text-anchor="middle" fill="#0f3d6e" font-weight="bold">LivingEntity</text>
+<text x="129" y="30.6" font-size="2.2" text-anchor="middle" fill="#64748b">máu · giáp</text>
+<text x="129" y="34.0" font-size="2.2" text-anchor="middle" fill="#64748b">hiệu ứng trạng thái</text>
+<path d="M 75 13 L 75 17 L 18 17 L 18 20" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 75 17 L 53 17 L 53 20" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 75 17 L 89 17 L 89 20" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 75 17 L 129 17 L 129 20" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<rect x="76" y="41" width="28" height="9" rx="1.8" fill="#ffffff" stroke="#0f3d6e" stroke-width="0.35"/>
+<text x="90" y="45.1" font-size="2.9" text-anchor="middle" fill="#0f3d6e" font-weight="bold">Player</text>
+<text x="90" y="48.4" font-size="2.15" text-anchor="middle" fill="#64748b">túi đồ 36 ô</text>
+<rect x="112" y="40" width="36" height="10" rx="1.8" fill="#ffffff" stroke="#0f3d6e" stroke-width="0.35"/>
+<text x="130" y="44.5" font-size="2.9" text-anchor="middle" fill="#0f3d6e" font-weight="bold">MobEntity</text>
+<text x="130" y="48.0" font-size="2.15" text-anchor="middle" fill="#64748b">AI · 23 loài</text>
+<path d="M 129 37 L 129 39 L 90 39 L 90 41" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 129 39 L 130 39 L 130 40" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<rect x="2" y="54" width="34" height="32" rx="2.2" fill="#ffffff" stroke="#0f766e" stroke-width="0.4"/>
+<rect x="2" y="54" width="34" height="0.9" rx="0.4" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="19" y="59.2" font-size="2.95" text-anchor="middle" fill="#0f766e" font-weight="bold">HostileMob</text>
+<text x="19" y="64.2" font-size="2.7" text-anchor="middle" fill="#1e293b">Zombie · Husk</text>
+<text x="19" y="68.4" font-size="2.7" text-anchor="middle" fill="#1e293b">Creeper · Skeleton</text>
+<text x="19" y="72.60000000000001" font-size="2.7" text-anchor="middle" fill="#1e293b">Stray · Parched</text>
+<text x="19" y="76.80000000000001" font-size="2.7" text-anchor="middle" fill="#1e293b">Witch · ZombieVillager</text>
+<text x="19" y="82.40000000000002" font-size="2.25" text-anchor="middle" fill="#64748b" font-style="italic">tấn công người chơi</text>
+<rect x="39" y="54" width="34" height="32" rx="2.2" fill="#ffffff" stroke="#0f766e" stroke-width="0.4"/>
+<rect x="39" y="54" width="34" height="0.9" rx="0.4" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="56" y="59.2" font-size="2.95" text-anchor="middle" fill="#0f766e" font-weight="bold">PassiveMob</text>
+<text x="56" y="64.2" font-size="2.7" text-anchor="middle" fill="#1e293b">Cow · Sheep · Pig</text>
+<text x="56" y="68.4" font-size="2.7" text-anchor="middle" fill="#1e293b">Chicken · Rabbit</text>
+<text x="56" y="74.00000000000001" font-size="2.25" text-anchor="middle" fill="#64748b" font-style="italic">bỏ chạy khi bị đánh</text>
+<rect x="76" y="54" width="34" height="32" rx="2.2" fill="#ffffff" stroke="#0f766e" stroke-width="0.4"/>
+<rect x="76" y="54" width="34" height="0.9" rx="0.4" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="93" y="59.2" font-size="2.95" text-anchor="middle" fill="#0f766e" font-weight="bold">NeutralMob</text>
+<text x="93" y="64.2" font-size="2.7" text-anchor="middle" fill="#1e293b">Spider · Enderman</text>
+<text x="93" y="68.4" font-size="2.7" text-anchor="middle" fill="#1e293b">Wolf · Snow Fox</text>
+<text x="93" y="72.60000000000001" font-size="2.7" text-anchor="middle" fill="#1e293b">Goat · Polar Bear</text>
+<text x="93" y="78.20000000000002" font-size="2.25" text-anchor="middle" fill="#64748b" font-style="italic">nổi giận khi bị kích động</text>
+<rect x="113" y="54" width="34" height="32" rx="2.2" fill="#ffffff" stroke="#0f766e" stroke-width="0.4"/>
+<rect x="113" y="54" width="34" height="0.9" rx="0.4" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="130" y="59.2" font-size="2.95" text-anchor="middle" fill="#0f766e" font-weight="bold">MountableMob</text>
+<text x="130" y="64.2" font-size="2.7" text-anchor="middle" fill="#1e293b">Horse · Donkey</text>
+<text x="130" y="68.4" font-size="2.7" text-anchor="middle" fill="#1e293b">Camel · CamelHusk</text>
+<text x="130" y="74.00000000000001" font-size="2.25" text-anchor="middle" fill="#64748b" font-style="italic">thuần hóa · cưỡi</text>
+<path d="M 130 50 L 130 52 L 19 52 L 19 54" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 56 52 L 56 54" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 93 52 L 93 54" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+<path d="M 130 52 L 130 54" fill="none" stroke="#94a3b8" stroke-width="0.35"/>
+  </g>
+</svg>

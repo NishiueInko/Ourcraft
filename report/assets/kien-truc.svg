@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150mm" height="116mm" viewBox="0 0 150 116">
+  <rect x="0" y="0" width="150" height="116" fill="#ffffff"/>
+  <g font-family="Liberation Sans, Noto Sans, Arial, sans-serif">
+<rect x="2" y="2" width="146" height="18" rx="2.5" fill="#eef3fa" stroke="#0f3d6e" stroke-width="0.4"/>
+<line x1="35" y1="4.2" x2="35" y2="17.8" stroke="#0f3d6e" stroke-width="0.3" stroke-dasharray="1.2 1.2"/>
+<text x="6" y="10.0" font-size="2.8" text-anchor="start" fill="#0f3d6e" font-weight="bold">TẦNG KHỞI CHẠY</text>
+<text x="6" y="14.4" font-size="2.4" text-anchor="start" fill="#64748b">com.voxelgame · 2 tệp</text>
+<rect x="2" y="26" width="146" height="26" rx="2.5" fill="#eaf3fb" stroke="#2563a6" stroke-width="0.4"/>
+<line x1="35" y1="28.2" x2="35" y2="49.8" stroke="#2563a6" stroke-width="0.3" stroke-dasharray="1.2 1.2"/>
+<text x="6" y="38.0" font-size="2.8" text-anchor="start" fill="#2563a6" font-weight="bold">TẦNG HIỂN THỊ</text>
+<text x="6" y="42.4" font-size="2.4" text-anchor="start" fill="#64748b">client · 44 tệp</text>
+<rect x="2" y="58" width="146" height="34" rx="2.5" fill="#eaf6f1" stroke="#0f766e" stroke-width="0.4"/>
+<line x1="35" y1="60.2" x2="35" y2="89.8" stroke="#0f766e" stroke-width="0.3" stroke-dasharray="1.2 1.2"/>
+<text x="6" y="74.0" font-size="2.8" text-anchor="start" fill="#0f766e" font-weight="bold">TẦNG THẾ GIỚI</text>
+<text x="6" y="78.4" font-size="2.4" text-anchor="start" fill="#64748b">world.* · 135 tệp</text>
+<rect x="2" y="98" width="146" height="16" rx="2.5" fill="#fff7e8" stroke="#b45309" stroke-width="0.4"/>
+<line x1="35" y1="100.2" x2="35" y2="111.8" stroke="#b45309" stroke-width="0.3" stroke-dasharray="1.2 1.2"/>
+<text x="6" y="105.0" font-size="2.8" text-anchor="start" fill="#b45309" font-weight="bold">TẦNG HỢP ĐỒNG</text>
+<text x="6" y="109.4" font-size="2.4" text-anchor="start" fill="#64748b">core · 4 tệp</text>
+<rect x="41" y="6" width="36" height="10" rx="1.8" fill="#ffffff" stroke="#0f3d6e" stroke-width="0.35"/>
+<text x="59.0" y="10.6" font-size="2.9" text-anchor="middle" fill="#0f3d6e" font-weight="bold">Main</text>
+<text x="59.0" y="13.2" font-size="2.4" text-anchor="middle" fill="#64748b">cấu hình LWJGL 3</text>
+<rect x="81" y="6" width="36" height="10" rx="1.8" fill="#ffffff" stroke="#0f3d6e" stroke-width="0.35"/>
+<text x="99.0" y="10.6" font-size="2.9" text-anchor="middle" fill="#0f3d6e" font-weight="bold">VoxelGameApp</text>
+<text x="99.0" y="13.2" font-size="2.4" text-anchor="middle" fill="#64748b">vòng đời game</text>
+<rect x="38.0" y="33" width="24.5" height="13" rx="1.8" fill="#ffffff" stroke="#2563a6" stroke-width="0.35"/>
+<text x="50.25" y="38.800000000000004" font-size="2.8" text-anchor="middle" fill="#2563a6" font-weight="bold">render</text>
+<text x="50.25" y="42.36" font-size="2.4" text-anchor="middle" fill="#64748b">OpenGL · shader</text>
+<rect x="65.0" y="33" width="24.5" height="13" rx="1.8" fill="#ffffff" stroke="#2563a6" stroke-width="0.35"/>
+<text x="77.25" y="38.800000000000004" font-size="2.8" text-anchor="middle" fill="#2563a6" font-weight="bold">gui</text>
+<text x="77.25" y="42.36" font-size="2.4" text-anchor="middle" fill="#64748b">menu · HUD · túi đồ</text>
+<rect x="92.0" y="33" width="24.5" height="13" rx="1.8" fill="#ffffff" stroke="#2563a6" stroke-width="0.35"/>
+<text x="104.25" y="38.800000000000004" font-size="2.8" text-anchor="middle" fill="#2563a6" font-weight="bold">input</text>
+<text x="104.25" y="42.36" font-size="2.4" text-anchor="middle" fill="#64748b">bàn phím · chuột</text>
+<rect x="119.0" y="33" width="24.5" height="13" rx="1.8" fill="#ffffff" stroke="#2563a6" stroke-width="0.35"/>
+<text x="131.25" y="38.800000000000004" font-size="2.8" text-anchor="middle" fill="#2563a6" font-weight="bold">audio</text>
+<text x="131.25" y="42.36" font-size="2.4" text-anchor="middle" fill="#64748b">nhạc · 340 SFX</text>
+<rect x="38.0" y="66" width="19.6" height="18" rx="1.8" fill="#ffffff" stroke="#0f766e" stroke-width="0.35"/>
+<text x="47.8" y="73.8" font-size="2.7" text-anchor="middle" fill="#0f766e" font-weight="bold">level</text>
+<text x="47.8" y="78.96" font-size="2.4" text-anchor="middle" fill="#64748b">World · Chunk</text>
+<text x="47.8" y="82.74000000000001" font-size="2.3" text-anchor="middle" fill="#64748b">ánh sáng</text>
+<rect x="59.6" y="66" width="19.6" height="18" rx="1.8" fill="#ffffff" stroke="#0f766e" stroke-width="0.35"/>
+<text x="69.4" y="73.8" font-size="2.7" text-anchor="middle" fill="#0f766e" font-weight="bold">block</text>
+<text x="69.4" y="78.96" font-size="2.4" text-anchor="middle" fill="#64748b">33 loại khối</text>
+<text x="69.4" y="82.74000000000001" font-size="2.3" text-anchor="middle" fill="#64748b">độ cứng riêng</text>
+<rect x="81.2" y="66" width="19.6" height="18" rx="1.8" fill="#ffffff" stroke="#0f766e" stroke-width="0.35"/>
+<text x="91.0" y="73.8" font-size="2.7" text-anchor="middle" fill="#0f766e" font-weight="bold">item</text>
+<text x="91.0" y="78.96" font-size="2.4" text-anchor="middle" fill="#64748b">56 vật phẩm</text>
+<text x="91.0" y="82.74000000000001" font-size="2.3" text-anchor="middle" fill="#64748b">+ 32 BlockItem</text>
+<rect x="102.80000000000001" y="66" width="19.6" height="18" rx="1.8" fill="#ffffff" stroke="#0f766e" stroke-width="0.35"/>
+<text x="112.60000000000001" y="73.8" font-size="2.7" text-anchor="middle" fill="#0f766e" font-weight="bold">entity</text>
+<text x="112.60000000000001" y="78.96" font-size="2.4" text-anchor="middle" fill="#64748b">Player · 23 mob</text>
+<text x="112.60000000000001" y="82.74000000000001" font-size="2.3" text-anchor="middle" fill="#64748b">AI · đạn bay</text>
+<rect x="124.4" y="66" width="19.6" height="18" rx="1.8" fill="#ffffff" stroke="#0f766e" stroke-width="0.35"/>
+<text x="134.20000000000002" y="73.8" font-size="2.7" text-anchor="middle" fill="#0f766e" font-weight="bold">biome</text>
+<text x="134.20000000000002" y="78.96" font-size="2.4" text-anchor="middle" fill="#64748b">5 biome</text>
+<text x="134.20000000000002" y="82.74000000000001" font-size="2.3" text-anchor="middle" fill="#64748b">3 thời tiết</text>
+<rect x="38.0" y="102" width="25.0" height="9" rx="1.8" fill="#ffffff" stroke="#b45309" stroke-width="0.35"/>
+<text x="50.5" y="108.17999999999999" font-size="2.7" text-anchor="middle" fill="#b45309" font-weight="bold">Tickable</text>
+<rect x="66.0" y="102" width="25.0" height="9" rx="1.8" fill="#ffffff" stroke="#b45309" stroke-width="0.35"/>
+<text x="78.5" y="108.17999999999999" font-size="2.7" text-anchor="middle" fill="#b45309" font-weight="bold">Renderable</text>
+<rect x="94.0" y="102" width="25.0" height="9" rx="1.8" fill="#ffffff" stroke="#b45309" stroke-width="0.35"/>
+<text x="106.5" y="108.17999999999999" font-size="2.7" text-anchor="middle" fill="#b45309" font-weight="bold">Interactable</text>
+<rect x="122.0" y="102" width="25.0" height="9" rx="1.8" fill="#ffffff" stroke="#b45309" stroke-width="0.35"/>
+<text x="134.5" y="108.17999999999999" font-size="2.7" text-anchor="middle" fill="#b45309" font-weight="bold">SlotAccess</text>
+<line x1="76" y1="20" x2="76" y2="25.0" stroke="#64748b" stroke-width="0.45"/><polygon points="74.9,24.3 77.1,24.3 76,26" fill="#64748b"/>
+<text x="78.5" y="24.2" font-size="2.3" text-anchor="start" fill="#64748b">khởi tạo</text>
+<line x1="76" y1="52" x2="76" y2="57.0" stroke="#64748b" stroke-width="0.45"/><polygon points="74.9,56.3 77.1,56.3 76,58" fill="#64748b"/>
+<text x="78.5" y="56.2" font-size="2.3" text-anchor="start" fill="#64748b">gọi logic</text>
+<line x1="76" y1="92" x2="76" y2="97.0" stroke="#64748b" stroke-width="0.45"/><polygon points="74.9,96.3 77.1,96.3 76,98" fill="#64748b"/>
+<text x="78.5" y="96.2" font-size="2.3" text-anchor="start" fill="#64748b">dùng hợp đồng</text>
+  </g>
+</svg>
