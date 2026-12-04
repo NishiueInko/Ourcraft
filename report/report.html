@@ -4,43 +4,41 @@
 <meta charset="utf-8">
 <title>Báo cáo bài tập lớn OOP — OurCraft</title>
 <style>
-  /* ===== Trang in ===== */
+  /* ===== Trang in A4 ===== */
   @page {
     size: A4;
-    margin: 2.5cm 2.5cm 2.5cm 3.5cm;
+    margin: 2.2cm 2.2cm 2.2cm 3cm;
     @top-left {
       content: "Báo cáo bài tập lớn — Lập trình hướng đối tượng";
       font-family: "Liberation Serif", serif;
-      font-size: 8.5pt;
+      font-size: 8pt;
       color: #6b7a90;
       vertical-align: bottom;
-      padding-bottom: 4pt;
+      padding-bottom: 3pt;
     }
     @top-right {
       content: "OurCraft · HUST";
       font-family: "Liberation Serif", serif;
-      font-size: 8.5pt;
+      font-size: 8pt;
       color: #6b7a90;
       vertical-align: bottom;
-      padding-bottom: 4pt;
+      padding-bottom: 3pt;
     }
     @bottom-center {
       content: counter(page);
       font-family: "Liberation Serif", serif;
-      font-size: 10pt;
+      font-size: 9.5pt;
       color: #334155;
       vertical-align: top;
-      padding-top: 6pt;
+      padding-top: 5pt;
     }
   }
-
   @page cover {
     margin: 0;
     @top-left { content: none; }
     @top-right { content: none; }
     @bottom-center { content: none; }
   }
-
   @page front {
     @top-left { content: none; }
     @top-right { content: none; }
@@ -50,59 +48,53 @@
   /* ===== Chung ===== */
   html {
     font-family: "Liberation Serif", "Noto Serif", serif;
-    font-size: 13pt;
-    line-height: 1.38;
+    font-size: 12.5pt;
+    line-height: 1.32;
     color: #1e293b;
   }
   body { margin: 0; }
-
   p {
-    margin: 0 0 6pt;
+    margin: 0 0 4.5pt;
     text-align: justify;
-    text-indent: 1cm;
+    text-indent: 0.9cm;
     orphans: 2;
     widows: 2;
   }
   p.no-indent { text-indent: 0; }
 
-  h1, h2, h3 {
+  h1, h2 {
     font-family: "Liberation Serif", "Noto Serif", serif;
     color: #0f3d6e;
     break-after: avoid;
     page-break-after: avoid;
   }
   h1 {
-    font-size: 17pt;
-    line-height: 1.25;
-    margin: 0 0 14pt;
-    padding-bottom: 6pt;
-    border-bottom: 1.6pt solid #0f3d6e;
+    font-size: 16pt;
+    line-height: 1.2;
+    margin: 0 0 9pt;
+    padding-bottom: 4pt;
+    border-bottom: 1.4pt solid #0f3d6e;
     text-transform: uppercase;
-    letter-spacing: 0.2pt;
-    break-before: page;
+    letter-spacing: 0.15pt;
+    break-before: auto;
+    margin-top: 14pt;
   }
-  h1.nobreak { break-before: auto; }
+  h1#c1, h1#c4 { break-before: page; margin-top: 0; }
+  h1#refs { break-before: auto; margin-top: 12pt; }
   h2 {
-    font-size: 14pt;
-    margin: 16pt 0 6pt;
+    font-size: 13.2pt;
+    margin: 9pt 0 4pt;
   }
-  h3 {
-    font-size: 13pt;
-    margin: 12pt 0 4pt;
-    color: #163e6b;
-  }
-
   .chapter-no {
     display: block;
-    font-size: 10.5pt;
-    letter-spacing: 1.4pt;
+    font-size: 9.5pt;
+    letter-spacing: 1.2pt;
     color: #b45309;
-    margin-bottom: 3pt;
+    margin-bottom: 2pt;
   }
 
-  ul, ol { margin: 0 0 7pt 1.1cm; padding: 0; }
-  li { margin-bottom: 3pt; text-align: justify; }
-
+  ul, ol { margin: 0 0 5pt 1cm; padding: 0; }
+  li { margin-bottom: 2pt; text-align: justify; }
   strong { color: #0f2748; }
 
   /* ===== Bìa ===== */
@@ -110,286 +102,158 @@
     page: cover;
     height: 29.7cm;
     box-sizing: border-box;
-    padding: 2.2cm 2.6cm 2.2cm 2.6cm;
+    padding: 2.1cm 2.6cm 2.1cm 2.6cm;
     position: relative;
   }
   .cover .band {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1.5cm;
-    background: #0f3d6e;
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 1.5cm; background: #0f3d6e;
   }
   .cover .band-thin {
-    position: absolute;
-    top: 1.5cm; left: 0; right: 0;
-    height: 0.18cm;
-    background: #b45309;
+    position: absolute; top: 1.5cm; left: 0; right: 0;
+    height: 0.18cm; background: #b45309;
   }
   .cover .uni {
-    margin-top: 2.2cm;
-    text-align: center;
-    font-size: 14pt;
-    font-weight: bold;
-    letter-spacing: 0.4pt;
-    color: #0f3d6e;
+    margin-top: 2.1cm; text-align: center; font-size: 14pt;
+    font-weight: bold; letter-spacing: 0.4pt; color: #0f3d6e;
   }
   .cover .school {
-    text-align: center;
-    font-size: 13pt;
-    font-weight: bold;
-    color: #0f3d6e;
-    margin-top: 2pt;
+    text-align: center; font-size: 13pt; font-weight: bold;
+    color: #0f3d6e; margin-top: 2pt;
   }
   .cover .rule {
-    width: 4.2cm;
-    height: 2pt;
-    background: #b45309;
-    margin: 10pt auto 0;
+    width: 4.2cm; height: 2pt; background: #b45309; margin: 10pt auto 0;
   }
   .cover .type {
-    margin-top: 2.1cm;
-    text-align: center;
-    font-size: 21pt;
-    font-weight: bold;
-    letter-spacing: 1pt;
-    color: #0f2748;
+    margin-top: 2cm; text-align: center; font-size: 21pt;
+    font-weight: bold; letter-spacing: 1pt; color: #0f2748;
   }
   .cover .course {
-    margin-top: 8pt;
-    text-align: center;
-    font-size: 12.5pt;
-    font-style: italic;
-    color: #334155;
+    margin-top: 8pt; text-align: center; font-size: 12.5pt;
+    font-style: italic; color: #334155;
   }
   .cover .topic-label {
-    margin-top: 1.5cm;
-    text-align: center;
-    font-size: 11pt;
-    letter-spacing: 2pt;
-    color: #b45309;
-    font-weight: bold;
+    margin-top: 1.4cm; text-align: center; font-size: 11pt;
+    letter-spacing: 2pt; color: #b45309; font-weight: bold;
   }
   .cover .topic {
-    margin-top: 10pt;
-    text-align: center;
-    font-size: 16pt;
-    line-height: 1.35;
-    font-weight: bold;
-    color: #0f2748;
+    margin-top: 10pt; text-align: center; font-size: 16pt;
+    line-height: 1.35; font-weight: bold; color: #0f2748;
     padding: 0 0.6cm;
   }
   .cover .meta {
-    margin-top: 1.5cm;
-    font-size: 12pt;
-    line-height: 1.6;
-    text-align: center;
-    color: #1e293b;
+    margin-top: 1.4cm; font-size: 12pt; line-height: 1.6;
+    text-align: center; color: #1e293b;
   }
   .cover .meta span { color: #64748b; }
   .cover .members {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 0.9cm;
+    width: 100%; border-collapse: collapse; margin-top: 0.8cm;
     font-size: 10.5pt;
   }
   .cover .members th {
-    color: #0f3d6e;
-    border-bottom: 1pt solid #94a3b8;
-    padding: 4pt 6pt;
-    text-align: left;
-    font-weight: bold;
+    color: #0f3d6e; border-bottom: 1pt solid #94a3b8;
+    padding: 4pt 6pt; text-align: left; font-weight: bold;
   }
   .cover .members td {
-    padding: 4pt 6pt;
-    border-bottom: 0.4pt dotted #cbd5e1;
+    padding: 4pt 6pt; border-bottom: 0.4pt dotted #cbd5e1;
   }
   .cover .members td:first-child { width: 0.9cm; color: #64748b; }
   .cover .place {
-    position: absolute;
-    bottom: 2.1cm;
-    left: 0; right: 0;
-    text-align: center;
-    font-size: 12pt;
-    font-weight: bold;
+    position: absolute; bottom: 2cm; left: 0; right: 0;
+    text-align: center; font-size: 12pt; font-weight: bold;
     color: #0f2748;
   }
 
-  /* ===== Mục lục ===== */
+  /* ===== Mục lục + tóm tắt ===== */
   .toc-page { page: front; }
   .toc-title {
-    font-size: 18pt;
-    font-weight: bold;
-    color: #0f3d6e;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 1pt;
-    margin: 0 0 18pt;
-    padding-bottom: 8pt;
-    border-bottom: 1.6pt solid #0f3d6e;
+    font-size: 17pt; font-weight: bold; color: #0f3d6e;
+    text-align: center; text-transform: uppercase; letter-spacing: 1pt;
+    margin: 0 0 12pt; padding-bottom: 6pt;
+    border-bottom: 1.4pt solid #0f3d6e;
   }
-  .toc { font-size: 12pt; }
-  .toc a {
-    color: #1e293b;
-    text-decoration: none;
-    display: block;
-  }
-  .toc-l1 {
-    margin-top: 8pt;
-    font-weight: bold;
-    color: #0f3d6e;
-  }
-  .toc-l2 {
-    margin-left: 0.8cm;
-    font-size: 11.5pt;
-    margin-top: 2pt;
-  }
+  .toc { font-size: 11.5pt; }
+  .toc a { color: #1e293b; text-decoration: none; display: block; }
+  .toc-l1 { margin-top: 6pt; font-weight: bold; color: #0f3d6e; }
+  .toc-l2 { margin-left: 0.8cm; font-size: 11pt; margin-top: 1.5pt; }
   .toc a::after {
     content: leader('.') " " target-counter(attr(href), page);
-    color: #64748b;
-    font-weight: normal;
+    color: #64748b; font-weight: normal;
   }
-  .toc-note {
-    margin-top: 22pt;
-    font-size: 10.5pt;
-    font-style: italic;
-    color: #64748b;
-    text-align: center;
-    text-indent: 0;
-  }
-
-  /* ===== Hộp tóm tắt ===== */
   .abstract {
-    background: #f1f5fb;
-    border-left: 3pt solid #0f3d6e;
-    padding: 10pt 12pt 9pt;
-    margin: 0 0 12pt;
+    background: #f1f5fb; border-left: 3pt solid #0f3d6e;
+    padding: 8pt 10pt 7pt; margin-top: 16pt;
   }
   .abstract .label {
-    font-size: 9.5pt;
-    letter-spacing: 1.2pt;
-    color: #b45309;
-    font-weight: bold;
-    text-transform: uppercase;
-    margin-bottom: 4pt;
+    font-size: 9pt; letter-spacing: 1.2pt; color: #b45309;
+    font-weight: bold; text-transform: uppercase; margin-bottom: 3pt;
   }
   .abstract p {
-    margin: 0;
-    text-indent: 0;
-    font-size: 12pt;
-    line-height: 1.4;
+    margin: 0; text-indent: 0; font-size: 11.3pt; line-height: 1.35;
   }
 
   /* ===== Bảng ===== */
   table.data {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    margin: 7pt 0 11pt;
-    font-size: 10.5pt;
-    line-height: 1.3;
+    width: 100%; table-layout: fixed; border-collapse: collapse;
+    margin: 5pt 0 7pt; font-size: 9.7pt; line-height: 1.25;
     break-inside: avoid;
   }
-  table.data th, table.data td { overflow-wrap: break-word; }
   table.data th {
-    background: #e6edf7;
-    color: #0f2748;
-    font-weight: bold;
-    text-align: left;
-    padding: 5pt 6pt;
-    border: 0.5pt solid #b8c7da;
-    vertical-align: middle;
+    background: #e6edf7; color: #0f2748; font-weight: bold;
+    text-align: left; padding: 3.4pt 4pt;
+    border: 0.5pt solid #b8c7da; vertical-align: middle;
   }
   table.data td {
-    padding: 5pt 6pt;
-    border: 0.5pt solid #cbd5e1;
+    padding: 3.2pt 4pt; border: 0.5pt solid #cbd5e1;
     vertical-align: top;
   }
+  table.data th, table.data td { overflow-wrap: break-word; }
   table.data tr:nth-child(even) td { background: #f8fafc; }
   table.data td.center, table.data th.center { text-align: center; }
-  table.data td.num { text-align: center; white-space: nowrap; }
-  table.data.compact { font-size: 10pt; }
   .tbl-caption {
-    font-size: 10.5pt;
-    font-style: italic;
-    color: #475569;
-    text-align: center;
-    margin: -6pt 0 11pt;
-    text-indent: 0;
+    font-size: 9.8pt; font-style: italic; color: #475569;
+    text-align: center; margin: -3pt 0 7pt; text-indent: 0;
   }
 
   /* ===== Hình ===== */
   figure {
-    margin: 8pt 0 12pt;
-    text-align: center;
-    break-inside: avoid;
+    margin: 4pt 0 7pt; text-align: center; break-inside: avoid;
   }
   figure img {
-    max-width: 100%;
-    display: block;
-    margin: 0 auto;
+    max-width: 100%; display: block; margin: 0 auto;
     border: 0.5pt solid #dbe3ee;
   }
-  figure img.arch { width: 15.2cm; }
-  figure img.tree-entity { width: 15.4cm; }
-  figure img.tree-block { width: 14.8cm; }
+  figure img.arch { width: 14.2cm; }
+  figure img.tree-entity { width: 14cm; }
+  figure img.tree-block { width: 13.2cm; }
   figcaption {
-    font-size: 10.5pt;
-    font-style: italic;
-    color: #475569;
-    margin-top: 5pt;
-    text-align: center;
+    font-size: 9.8pt; font-style: italic; color: #475569;
+    margin-top: 3pt; text-align: center;
   }
 
   /* ===== Mã ===== */
   pre.code {
     font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 8.8pt;
-    line-height: 1.35;
-    background: #f8fafc;
-    border: 0.5pt solid #dbe3ee;
-    border-left: 3pt solid #b45309;
-    padding: 8pt 10pt;
-    margin: 7pt 0 10pt;
-    white-space: pre-wrap;
-    color: #1e293b;
+    font-size: 8.3pt; line-height: 1.3;
+    background: #f8fafc; border: 0.5pt solid #dbe3ee;
+    border-left: 3pt solid #b45309; padding: 5pt 8pt;
+    margin: 4pt 0 6pt; white-space: pre-wrap; color: #1e293b;
     break-inside: avoid;
   }
   .code-caption {
-    font-size: 10.5pt;
-    font-style: italic;
-    color: #475569;
-    text-align: center;
-    margin: -4pt 0 11pt;
-    text-indent: 0;
+    font-size: 9.8pt; font-style: italic; color: #475569;
+    text-align: center; margin: -2pt 0 7pt; text-indent: 0;
   }
 
-  /* ===== Ghi chú ===== */
-  .note {
-    background: #fffbf2;
-    border: 0.5pt solid #f0d9a8;
-    padding: 8pt 11pt;
-    margin: 8pt 0 11pt;
-    font-size: 11pt;
-    break-inside: avoid;
+  /* ===== Tài liệu tham khảo ===== */
+  .refs {
+    margin: 0; padding-left: 0; list-style: none;
+    column-count: 2; column-gap: 0.7cm;
+    font-size: 9.4pt; line-height: 1.3;
   }
-  .note p { text-indent: 0; margin: 0; }
-
-  .refs { margin: 0; padding-left: 0; list-style: none; }
   .refs li {
-    margin-bottom: 7pt;
-    padding-left: 1.2cm;
-    text-indent: -1.2cm;
-    font-size: 11.5pt;
-    text-align: left;
-  }
-
-  .end-note {
-    margin-top: 18pt;
-    text-align: center;
-    font-size: 11pt;
-    font-style: italic;
-    color: #64748b;
-    text-indent: 0;
+    margin: 0 0 4pt; padding-left: 0.8cm; text-indent: -0.8cm;
+    text-align: left; break-inside: avoid;
   }
 </style>
 </head>
@@ -429,15 +293,14 @@
   <div class="place">Hà Nội — 12/2026</div>
 </div>
 
-<!-- ==================== MỤC LỤC ==================== -->
+<!-- ==================== MỤC LỤC + TÓM TẮT ==================== -->
 <div class="toc-page">
   <div class="toc-title">Mục lục</div>
   <div class="toc">
     <a class="toc-l1" href="#c1">Chương 1. Giới thiệu đề tài</a>
-    <a class="toc-l2" href="#c1-1">1.1. Bối cảnh và lý do chọn đề tài</a>
-    <a class="toc-l2" href="#c1-2">1.2. Mục tiêu và phạm vi</a>
-    <a class="toc-l2" href="#c1-3">1.3. Công nghệ sử dụng</a>
-    <a class="toc-l2" href="#c1-4">1.4. Phân công và đánh giá thành viên</a>
+    <a class="toc-l2" href="#c1-1">1.1. Bối cảnh và mục tiêu</a>
+    <a class="toc-l2" href="#c1-2">1.2. Phạm vi và công nghệ</a>
+    <a class="toc-l2" href="#c1-3">1.3. Phân công và đánh giá thành viên</a>
 
     <a class="toc-l1" href="#c2">Chương 2. Phân tích và thiết kế hướng đối tượng</a>
     <a class="toc-l2" href="#c2-1">2.1. Kiến trúc tổng thể</a>
@@ -457,262 +320,195 @@
 
     <a class="toc-l1" href="#refs">Tài liệu tham khảo</a>
   </div>
-  <p class="toc-note">Báo cáo tóm tắt — nội dung chính được rút gọn từ mã nguồn và tài liệu kỹ thuật của dự án.</p>
+
+  <div class="abstract">
+    <div class="label">Tóm tắt</div>
+    <p>OurCraft là trò chơi sandbox 3D dạng khối viết bằng Java 17 và libGDX. Sản phẩm có thế giới 4000 × 256 × 2048 khối với 5 vùng khí hậu, 33 loại khối, 56 vật phẩm, 23 loài sinh vật, chu kỳ ngày — đêm và hai chế độ Creative/Survival. Báo cáo tóm tắt cách nhóm tổ chức gần 200 tệp mã nguồn thành ba tầng, vận dụng bốn tính chất OOP, nguyên lý LSP, composition và sáu mẫu thiết kế; đồng thời trình bày kết quả kiểm thử và hướng phát triển.</p>
+  </div>
 </div>
 
 <!-- ==================== CHƯƠNG 1 ==================== -->
 <h1 id="c1"><span class="chapter-no">CHƯƠNG 1</span>Giới thiệu đề tài</h1>
 
-<div class="abstract">
-  <div class="label">Tóm tắt</div>
-  <p>OurCraft là trò chơi sandbox 3D dạng khối chạy trên máy tính, được viết bằng Java 17 và libGDX. Nhóm xây dựng một thế giới gồm 5 vùng khí hậu, 33 loại khối, 56 vật phẩm và 23 loài sinh vật, có chu kỳ ngày — đêm, thời tiết và hai chế độ chơi Creative/Survival. Báo cáo tập trung vào cách nhóm dùng bốn tính chất của OOP, các nguyên lý thiết kế và mẫu thiết kế để tổ chức một hệ thống gần 200 tệp mã nguồn, thay vì đi sâu vào toàn bộ chi tiết cài đặt.</p>
-</div>
+<h2 id="c1-1">1.1. Bối cảnh và mục tiêu</h2>
+<p>Trong học phần Lập trình hướng đối tượng, nhóm chọn một trò chơi thế giới mở 3D thay vì bài quản lý dữ liệu. Một thế giới voxel chứa nhiều loại đối tượng có quan hệ tự nhiên — khối rắn, chất lỏng, cây, động vật, quái vật, vật phẩm — nên rất phù hợp để kiểm chứng đồng thời bốn tính chất OOP. Cách tổ chức này cũng buộc nhóm phải cân bằng giữa thiết kế sạch và hiệu năng thực tế.</p>
+<p>Mục tiêu của nhóm là xây dựng game desktop một người chơi chạy 60 FPS; thế giới 4000 × 256 × 2048 khối với 5 dải khí hậu; 33 loại khối, 56 vật phẩm và 23 loài sinh vật; chu kỳ ngày — đêm 20 phút, thời tiết theo vùng; hai chế độ Creative/Survival; và 20 bộ kiểm thử tự động chạy trên CPU.</p>
 
-<h2 id="c1-1">1.1. Bối cảnh và lý do chọn đề tài</h2>
-<p>Trong học phần Lập trình hướng đối tượng, các bài tập quản lý sinh viên hay quản lý thư viện thường chỉ dùng vài lớp và rất khó thể hiện hết sức mạnh của kế thừa, đa hình hay trừu tượng. Nhóm chọn một trò chơi thế giới mở 3D vì bài toán này chứa nhiều loại đối tượng có quan hệ tự nhiên: khối đất, khối nước, cát rơi, lá cây; động vật hiền, quái vật, thú cưỡi; vật phẩm ăn được, công cụ, đạn bay. Mỗi loại có dữ liệu và hành vi riêng nhưng chia sẻ nhiều điểm chung.</p>
-<p>Một thế giới voxel có thể chứa hàng triệu ô khối. Nếu mỗi ô giữ một đối tượng riêng hoặc xử lý bằng chuỗi <em>if/else</em> theo loại, chương trình sẽ vừa tốn bộ nhớ vừa khó mở rộng. Đây chính là lý do nhóm xem OurCraft như một bài kiểm chứng thực tế cho thiết kế hướng đối tượng: vừa phải đúng về mô hình, vừa phải chạy đủ nhanh để giữ 60 khung hình/giây.</p>
-<p>Sản phẩm lấy cảm hứng từ Minecraft Java Edition nhưng không sao chép nguyên bản. Nhóm tự xây dựng kiến trúc, thuật toán sinh địa hình, hệ thống ánh sáng, AI sinh vật và giao diện tiếng Việt, với mục tiêu là một bản rút gọn chơi được hoàn chỉnh.</p>
-
-<h2 id="c1-2">1.2. Mục tiêu và phạm vi</h2>
-<p class="no-indent">Mục tiêu của bài tập lớn được nhóm cụ thể hóa thành các đầu việc sau:</p>
-<ul>
-  <li>Xây dựng trò chơi desktop một người chơi, cửa sổ mặc định 1280 × 720, chạy ổn định ở mục tiêu 60 FPS.</li>
-  <li>Tạo thế giới 4000 × 256 × 2048 khối, chia thành 5 dải khí hậu: Snowy Plains, Forest, Plains, Flower Forest và Desert.</li>
-  <li>Cài đặt chu kỳ ngày — đêm 20 phút, thời tiết nắng/mưa/tuyết theo từng vùng, cùng hệ thống ánh sáng trời và ánh sáng khối.</li>
-  <li>Hiện thực 33 loại khối, 56 vật phẩm độc lập (kèm 32 vật phẩm đặt được từ khối), 23 loài sinh vật và 2 chế độ chơi Creative/Survival.</li>
-  <li>Áp dụng đầy đủ bốn tính chất OOP, nguyên lý thay thế Liskov, hợp thành thay vì kế thừa gượng ép và các mẫu thiết kế phù hợp.</li>
-  <li>Xây dựng 20 bộ kiểm thử tự động chạy trên CPU, không cần OpenGL, để bảo vệ các hành vi cốt lõi khi mã nguồn thay đổi.</li>
-</ul>
-<p><strong>Phạm vi:</strong> phiên bản hiện tại là game đơn người chơi, chưa có lưu bản đồ, chưa có chế tạo vật phẩm và chưa hỗ trợ nhiều người chơi qua mạng. Các phần này được nêu ở hướng phát triển trong Chương 4.</p>
-
-<h2 id="c1-3">1.3. Công nghệ sử dụng</h2>
-<p>Nhóm ưu tiên một bộ công nghệ đủ nhẹ, mã nguồn mở và phù hợp với Java để có thể kiểm soát toàn bộ vòng đời chương trình, từ cửa sổ, vòng lặp game đến shader và âm thanh. Bảng 1.1 tóm tắt các thành phần chính.</p>
+<h2 id="c1-2">1.2. Phạm vi và công nghệ</h2>
+<p>Dự án dùng Java 17, Gradle và libGDX 1.13.1. Đồ họa qua LWJGL 3/OpenGL 3.3 Core, âm thanh qua OpenAL; tài nguyên được tổ chức theo resource pack để có thể ghi đè bằng pack ngoài. Bảng 1.1 tóm tắt các thành phần chính.</p>
 
 <table class="data">
-  <tr><th style="width: 3.6cm;">Thành phần</th><th style="width: 4.6cm;">Lựa chọn</th><th>Vai trò trong dự án</th></tr>
-  <tr><td>Ngôn ngữ</td><td>Java 17</td><td>Ngôn ngữ chính, dùng record, pattern matching cho <em>instanceof</em>, API hiện đại của JDK 17.</td></tr>
-  <tr><td>Quản lý build</td><td>Gradle</td><td>Biên dịch, đóng gói, chạy game và chạy 20 bộ kiểm thử qua task <em>regressionChecks</em>.</td></tr>
-  <tr><td>Framework game</td><td>libGDX 1.13.1</td><td>Cung cấp vòng lặp game, quản lý tài nguyên, input, âm thanh và lớp trừu tượng đồ họa.</td></tr>
-  <tr><td>Đồ họa</td><td>LWJGL 3 + OpenGL 3.3 Core</td><td>Kết xuất chunk, mô hình sinh vật, bầu trời, hạt thời tiết và giao diện.</td></tr>
-  <tr><td>Âm thanh</td><td>OpenAL (qua libGDX)</td><td>Phát 5 bản nhạc nền và hơn 340 hiệu ứng âm thanh.</td></tr>
-  <tr><td>Tài nguyên</td><td>Resource pack <em>vanilla</em></td><td>Tổ chức texture, font, âm thanh theo cấu trúc pack; hỗ trợ ghi đè bằng pack ngoài.</td></tr>
+  <tr><th style="width: 3.6cm;">Thành phần</th><th style="width: 4.8cm;">Lựa chọn</th><th>Vai trò</th></tr>
+  <tr><td>Ngôn ngữ / build</td><td>Java 17 · Gradle</td><td>Biên dịch, đóng gói và chạy 20 bộ kiểm thử qua task <em>regressionChecks</em>.</td></tr>
+  <tr><td>Framework</td><td>libGDX 1.13.1</td><td>Vòng lặp game, quản lý tài nguyên, input và lớp trừu tượng đồ họa.</td></tr>
+  <tr><td>Đồ họa</td><td>LWJGL 3 · OpenGL 3.3 Core</td><td>Kết xuất chunk, mô hình sinh vật, bầu trời, hạt thời tiết và giao diện.</td></tr>
+  <tr><td>Âm thanh / tài nguyên</td><td>OpenAL · resource pack</td><td>5 bản nhạc, hơn 340 hiệu ứng; texture, font và âm thanh theo cấu trúc pack.</td></tr>
 </table>
-<p class="tbl-caption">Bảng 1.1. Các công nghệ chính của OurCraft.</p>
+<p class="tbl-caption">Bảng 1.1. Công nghệ chính của OurCraft.</p>
 
-<h2 id="c1-4">1.4. Phân công và đánh giá thành viên</h2>
-<p>Nhóm chia công việc theo miền nghiệp vụ thay vì chia theo tệp, để mỗi thành viên sở hữu trọn một mảng từ dữ liệu đến hành vi. Bốn hợp đồng dùng chung <em>Tickable</em>, <em>Renderable</em>, <em>Interactable</em> và <em>SlotAccess</em> được thống nhất trước khi viết chi tiết, nhờ đó các phần có thể ghép nối mà không phụ thuộc vào cài đặt cụ thể của nhau.</p>
+<p><strong>Phạm vi:</strong> phiên bản hiện tại là game đơn người chơi, chưa có lưu bản đồ, chế tạo vật phẩm và chơi qua mạng. Các phần này được nêu ở hướng phát triển trong Chương 4.</p>
 
-<table class="data compact">
+<h2 id="c1-3">1.3. Phân công và đánh giá thành viên</h2>
+<p>Nhóm chia việc theo miền nghiệp vụ để mỗi thành viên sở hữu trọn một mảng từ dữ liệu đến hành vi. Bốn hợp đồng chung <em>Tickable</em>, <em>Renderable</em>, <em>Interactable</em> và <em>SlotAccess</em> được thống nhất trước khi viết chi tiết, nhờ đó các phần ghép nối mà không phụ thuộc cài đặt cụ thể.</p>
+
+<table class="data">
+  <tr><th style="width: 4.1cm;">Thành viên</th><th>Phần việc chính</th><th class="center" style="width: 2.6cm;">Kết quả</th></tr>
   <tr>
-    <th class="center" style="width: 0.8cm;">STT</th>
-    <th style="width: 4.1cm;">Thành viên</th>
-    <th>Phần việc chính</th>
-    <th class="center" style="width: 1.5cm;">Hoàn thành</th>
-    <th class="center" style="width: 1.4cm;">Điểm</th>
-  </tr>
-  <tr>
-    <td class="center">1</td>
     <td><strong>Nguyễn Tử Khuyến</strong><br>202516408</td>
-    <td>Thế giới, địa hình, khí hậu và khối: <em>World</em>, <em>Chunk</em>, <em>ChunkLighting</em>, <em>TerrainGenerator</em>, 5 biome, 33 loại khối, cơ chế chất lỏng chảy, lá rụng và kim tự tháp sa mạc.</td>
-    <td class="center">100%</td>
-    <td class="center">10/10</td>
+    <td>Thế giới, địa hình, khí hậu và khối: <em>World</em>, <em>Chunk</em>, <em>ChunkLighting</em>, <em>TerrainGenerator</em>, 5 biome, 33 loại khối, chất lỏng chảy, lá rụng, kim tự tháp sa mạc.</td>
+    <td class="center">100%<br>10/10</td>
   </tr>
   <tr>
-    <td class="center">2</td>
     <td><strong>Đặng Vương Trung Hiếu</strong><br>202516087</td>
-    <td>Sinh vật và AI: cây kế thừa 23 loài, <em>MobGoalSelector</em>, điều hướng lưới, sinh sản theo vùng, rơi vật phẩm, thú cưỡi và đạn bay (tên, thuốc, ngọc Ender, trứng).</td>
-    <td class="center">100%</td>
-    <td class="center">10/10</td>
+    <td>Sinh vật và AI: cây kế thừa 23 loài, <em>MobGoalSelector</em>, điều hướng lưới, sinh sản theo vùng, rơi vật phẩm, thú cưỡi và đạn bay.</td>
+    <td class="center">100%<br>10/10</td>
   </tr>
   <tr>
-    <td class="center">3</td>
     <td><strong>Phạm Thế Dũng</strong><br>202516352</td>
-    <td>Nhân vật, chế độ chơi, vật phẩm và va chạm: <em>Player</em>, túi đồ 36 ô, hotbar, hai chế độ Creative/Survival, 56 vật phẩm, raycast voxel và va chạm AABB.</td>
-    <td class="center">100%</td>
-    <td class="center">10/10</td>
+    <td>Nhân vật, chế độ chơi, vật phẩm và va chạm: <em>Player</em>, túi đồ 36 ô, hotbar, Creative/Survival, 56 vật phẩm, raycast voxel và AABB.</td>
+    <td class="center">100%<br>10/10</td>
   </tr>
   <tr>
-    <td class="center">4</td>
     <td><strong>Điền Hải Đăng</strong><br>202516334</td>
-    <td>Đồ họa, giao diện, âm thanh và kiểm thử: bầu trời, mây, mặt trời/mặt trăng, mưa tuyết, menu tiếng Việt, HUD, túi đồ kéo — thả, 5 bản nhạc, hơn 340 hiệu ứng và 20 bộ kiểm thử.</td>
-    <td class="center">100%</td>
-    <td class="center">10/10</td>
+    <td>Đồ họa, giao diện, âm thanh và kiểm thử: bầu trời, mây, mưa tuyết, menu tiếng Việt, HUD, túi đồ kéo — thả, 5 bản nhạc, hơn 340 hiệu ứng, 20 bộ kiểm thử.</td>
+    <td class="center">100%<br>10/10</td>
   </tr>
 </table>
-<p class="tbl-caption">Bảng 1.2. Phân công, mức độ hoàn thành và đánh giá thành viên.</p>
+<p class="tbl-caption">Bảng 1.2. Phân công và đánh giá thành viên.</p>
 
-<p>Cả bốn thành viên đều hoàn thành 100% phần việc được giao và tham gia kiểm tra chéo các phần còn lại. Nhóm thống nhất đánh giá mỗi thành viên 10/10 vì khối lượng công việc được chia tương đương, tiến độ được theo dõi theo từng tuần và không có phần việc nào bị dồn vào giai đoạn cuối.</p>
+<p>Cả bốn thành viên hoàn thành 100% phần việc, tham gia kiểm tra chéo và thống nhất đánh giá 10/10 vì khối lượng được chia tương đương, tiến độ theo dõi theo tuần và không có phần việc nào bị dồn vào cuối.</p>
 
 <!-- ==================== CHƯƠNG 2 ==================== -->
 <h1 id="c2"><span class="chapter-no">CHƯƠNG 2</span>Phân tích và thiết kế hướng đối tượng</h1>
 
-<p>Chương này trình bày phần quan trọng nhất của báo cáo: cách nhóm biến một trò chơi lớn thành các tầng, các cây kế thừa và các hợp đồng hành vi rõ ràng. Nội dung được rút gọn để tập trung vào quyết định thiết kế, không liệt kê toàn bộ 185 tệp mã nguồn.</p>
-
 <h2 id="c2-1">2.1. Kiến trúc tổng thể</h2>
-<p>Sơ đồ dưới đây tóm tắt các tầng và chiều phụ thuộc của mã nguồn.</p>
-
 <figure>
   <img class="arch" src="assets/kien-truc.svg" alt="Sơ đồ kiến trúc gói của OurCraft">
-  <figcaption>Hình 2.1. Kiến trúc phân tầng và quan hệ giữa các gói chính.</figcaption>
+  <figcaption>Hình 2.1. Kiến trúc phân tầng và chiều phụ thuộc.</figcaption>
 </figure>
 
-<p>Mã nguồn được chia thành ba tầng với quan hệ phụ thuộc một chiều: tầng hiển thị phụ thuộc tầng logic thế giới, tầng logic phụ thuộc tầng hợp đồng dùng chung. Tầng hợp đồng không biết gì về OpenGL hay cửa sổ, còn tầng thế giới không phụ thuộc vào lớp giao diện. Cách chia này cho phép kiểm thử logic trên CPU mà không cần khởi tạo đồ họa.</p>
+<p>Mã nguồn chia thành ba tầng với quan hệ phụ thuộc một chiều: tầng hiển thị phụ thuộc tầng logic thế giới, tầng logic phụ thuộc tầng hợp đồng dùng chung. Tầng hợp đồng không biết gì về OpenGL hay cửa sổ, còn tầng thế giới không phụ thuộc lớp giao diện; nhờ đó có thể kiểm thử logic trên CPU mà không cần khởi tạo đồ họa.</p>
 
-<table class="data compact">
-  <tr><th style="width: 4.6cm;">Tầng / gói</th><th class="center" style="width: 2.1cm;">Số tệp Java</th><th>Trách nhiệm</th></tr>
-  <tr><td><em>com.voxelgame</em></td><td class="center">2</td><td>Khởi chạy LWJGL 3, cấu hình cửa sổ và điều phối vòng đời <em>create / render / resize / dispose</em>.</td></tr>
-  <tr><td><em>com.voxelgame.core</em></td><td class="center">4</td><td>Bốn hợp đồng dùng chung: <em>Tickable</em>, <em>Renderable</em>, <em>Interactable</em>, <em>SlotAccess</em>.</td></tr>
-  <tr><td><em>com.voxelgame.world.*</em></td><td class="center">135</td><td>Thế giới, chunk, ánh sáng, địa hình, khối, biome, thời tiết, vật phẩm, thực thể, AI và vật lý.</td></tr>
-  <tr><td><em>com.voxelgame.client.*</em></td><td class="center">44</td><td>Kết xuất, camera, shader, mô hình sinh vật, giao diện, input và âm thanh.</td></tr>
-</table>
-<p class="tbl-caption">Bảng 2.1. Phân bố mã nguồn theo tầng (tổng 185 tệp Java chính).</p>
-
-<p>Điểm đáng chú ý là tầng <em>world</em> chiếm phần lớn mã nguồn nhưng không hề gọi trực tiếp OpenGL. Mọi thứ liên quan đến vẽ, shader hay texture đều nằm ở tầng <em>client</em>. Ngược lại, tầng <em>client</em> chỉ đọc trạng thái từ thế giới và gửi ý định của người chơi trở lại, không tự quyết định luật chơi. Ranh giới này giúp nhóm thay đổi giao diện mà không phải sửa logic, và kiểm thử AI, chiến đấu hay túi đồ mà không cần màn hình.</p>
+<p>Bootstrap có 2 tệp, tầng hợp đồng 4 tệp, tầng thế giới 135 tệp và tầng hiển thị 44 tệp, tổng 185 tệp Java chính. Tầng <em>client</em> chỉ đọc trạng thái từ thế giới và gửi ý định của người chơi trở lại; mọi luật chơi nằm ở <em>world</em>. Ranh giới này giúp thay giao diện mà không sửa logic, đồng thời cho phép kiểm thử AI, chiến đấu hay túi đồ mà không cần màn hình.</p>
 
 <h2 id="c2-2">2.2. Bốn tính chất của OOP</h2>
-<p>Bốn tính chất không được trình bày như lý thuyết riêng lẻ mà gắn với một module cụ thể trong dự án. Bảng 2.2 tóm tắt cách thể hiện, các mục con bên dưới giải thích ngắn gọn kèm ví dụ.</p>
+<p>Bảng 2.1 tóm tắt cách thể hiện bốn tính chất; các đoạn dưới gắn mỗi tính chất với một module cụ thể thay vì trình bày lại lý thuyết.</p>
 
-<table class="data compact">
-  <tr><th style="width: 2.9cm;">Tính chất</th><th style="width: 7.0cm;">Cách thể hiện trong OurCraft</th><th style="width: 5.1cm;">Ví dụ tiêu biểu</th></tr>
-  <tr><td><strong>Đóng gói</strong></td><td>Trường dữ liệu quan trọng để <em>private</em>, chỉ thay đổi qua phương thức có kiểm tra; getter trả bản sao phòng thủ.</td><td><em>Block</em>, <em>LivingEntity</em>, <em>PlayerInventory</em></td></tr>
-  <tr><td><strong>Kế thừa</strong></td><td>Cây phân cấp theo quan hệ “is-a”, lớp cha giữ phần chung, lớp con chỉ bổ sung điểm khác.</td><td><em>Entity → LivingEntity → MobEntity → RangedMob → Skeleton → Stray</em></td></tr>
-  <tr><td><strong>Trừu tượng</strong></td><td>Lớp trừu tượng cho “là gì”, giao diện cho “có thể làm gì”; tách hợp đồng khỏi cài đặt.</td><td><em>Tickable</em>, <em>Interactable</em>, <em>ConsumableItem</em></td></tr>
-  <tr><td><strong>Đa hình</strong></td><td>Gọi cùng một phương thức trên danh sách kiểu cha; hành vi thực tế do lớp con quyết định tại thời điểm chạy.</td><td><em>World.updateEntities()</em>, <em>ItemUseHandler</em></td></tr>
+<table class="data">
+  <tr><th style="width: 2.8cm;">Tính chất</th><th style="width: 7.3cm;">Biểu hiện trong OurCraft</th><th style="width: 5.5cm;">Ví dụ</th></tr>
+  <tr><td><strong>Đóng gói</strong></td><td>Trường quan trọng để <em>private</em>; getter trả bản sao phòng thủ; thay đổi qua phương thức có kiểm tra.</td><td><em>Block</em>, <em>LivingEntity</em>, <em>PlayerInventory</em></td></tr>
+  <tr><td><strong>Kế thừa</strong></td><td>Cây phân cấp “is-a”, lớp cha giữ phần chung, lớp con bổ sung điểm khác.</td><td><em>Entity → LivingEntity → MobEntity → RangedMob → Skeleton → Stray</em></td></tr>
+  <tr><td><strong>Trừu tượng</strong></td><td>Lớp trừu tượng cho “là gì”, giao diện cho “có thể làm gì”.</td><td><em>Tickable</em>, <em>Interactable</em>, <em>ConsumableItem</em></td></tr>
+  <tr><td><strong>Đa hình</strong></td><td>Gọi cùng phương thức trên danh sách kiểu cha; hành vi do lớp con quyết định.</td><td><em>World.updateEntities()</em>, <em>ItemUseHandler</em></td></tr>
 </table>
-<p class="tbl-caption">Bảng 2.2. Bốn tính chất OOP và vị trí áp dụng.</p>
+<p class="tbl-caption">Bảng 2.1. Bốn tính chất OOP và vị trí áp dụng.</p>
 
-<h3>2.2.1. Đóng gói</h3>
-<p><em>Block</em> giữ các thông số bất biến như <em>id</em>, <em>name</em>, <em>hardness</em>, <em>solid</em>, <em>liquid</em>, <em>opaque</em> ở mức <em>private final</em>. Phương thức <em>getIconColor()</em> trả về bản sao của mảng màu thay vì trả tham chiếu, nên mã bên ngoài không thể sửa màu biểu tượng của một khối dùng chung. Việc tra cứu khối đi qua <em>Block.fromId(byte)</em>, không cho phép ghi trực tiếp vào bảng đăng ký.</p>
-<p><em>PlayerInventory</em> đóng gói mảng 36 ô và mảng số lượng. Mọi thao tác thêm, bớt, gộp stack hay đặt ô đều đi qua <em>addItem</em>, <em>consumeSlot</em>, <em>setSlot</em> có kiểm tra <em>maxStackSize</em>. Nhờ đó không xảy ra số lượng âm, vượt giới hạn stack hoặc lệch dữ liệu giữa hotbar 9 ô và phần balo còn lại. Tương tự, <em>LivingEntity</em> giữ máu, giáp và hiệu ứng ở mức <em>private</em>; chỉ <em>damage</em>, <em>heal</em>, <em>applyEffect</em> được phép thay đổi và luôn kẹp giá trị trong khoảng hợp lệ.</p>
+<p><strong>Đóng gói.</strong> <em>Block</em> giữ <em>id</em>, <em>name</em>, <em>hardness</em>, <em>solid</em>, <em>liquid</em>, <em>opaque</em> ở mức <em>private final</em>; <em>getIconColor()</em> trả bản sao mảng màu. <em>PlayerInventory</em> đóng gói 36 ô, mọi thao tác qua <em>addItem</em>, <em>consumeSlot</em>, <em>setSlot</em> có kiểm tra <em>maxStackSize</em>. <em>LivingEntity</em> giữ máu, giáp và hiệu ứng ở mức <em>private</em>, chỉ đổi qua <em>damage</em>, <em>heal</em>, <em>applyEffect</em> và luôn kẹp trong khoảng hợp lệ.</p>
 
-<h3>2.2.2. Kế thừa</h3>
-<p>Dự án có ba cây kế thừa lớn. Cây <em>Block</em> gồm 3 tầng: <em>Block</em> → các lớp trung gian <em>SolidBlock</em>, <em>GravityBlock</em>, <em>LiquidBlock</em>, <em>LogBlock</em>, <em>LeavesBlock</em>, <em>PlantBlock</em> → các khối cụ thể. Cây <em>Entity</em> sâu tới 7 tầng, tách rõ <em>LivingEntity</em>, <em>MobEntity</em>, <em>HostileMob</em>, <em>RangedMob</em> và từng loài. Cây <em>Item</em> gồm 3 tầng với <em>ConsumableItem</em>, <em>ToolItem</em> và các lớp con như <em>FoodItem</em>, <em>PotionItem</em>, <em>ShearsItem</em>.</p>
-<p>Kế thừa chỉ được dùng khi quan hệ “is-a” thật sự đúng. Nhân vật không kế thừa túi đồ mà sở hữu túi đồ bằng hợp thành. Ngựa và Lừa không nằm trên cùng một nhánh cha — con này kế thừa con kia — mà cùng kế thừa <em>EquineMob</em>, vì chúng có chung cơ chế cưỡi nhưng khác nhau về màu lông, tốc độ và độ nhảy. Cách làm này tránh vi phạm nguyên lý thay thế Liskov.</p>
+<p><strong>Kế thừa.</strong> Ba cây chính là <em>Block</em> (3 tầng), <em>Entity</em> (7 tầng) và <em>Item</em> (3 tầng). Lớp cha giữ phần chung, lớp con chỉ override điểm khác. Nhân vật sở hữu túi đồ bằng composition thay vì kế thừa; Ngựa và Lừa cùng kế thừa <em>EquineMob</em> thay vì con này kế thừa con kia, tránh vi phạm nguyên lý thay thế Liskov.</p>
 
-<h3>2.2.3. Trừu tượng</h3>
-<p>Nhóm phân biệt rõ hai loại trừu tượng. Lớp trừu tượng biểu diễn quan hệ “là gì”: không ai có thể tạo một <em>MobEntity</em> vô định hay một <em>Block</em> không rõ loại. Giao diện biểu diễn quan hệ “có thể làm gì”: <em>Tickable</em> cho vòng cập nhật, <em>Renderable</em> cho khả năng vẽ, <em>Interactable</em> cho tương tác chuột phải và <em>SlotAccess</em> cho truy cập ô chứa.</p>
-<p>Cách tách này giúp tránh nhồi mọi khả năng vào lớp cha. Chỉ Cừu, Bò, Dê, Sói và các thú cưỡi triển khai <em>Interactable</em>; Zombie hay Creeper hoàn toàn không cần biết đến giao diện này. Tương tự, <em>MobGoal</em> trừu tượng hóa một mục tiêu AI với các bước <em>canStart</em>, <em>shouldContinue</em>, <em>start</em>, <em>stop</em>, <em>tick</em>, nhờ đó mỗi loài có thể lắp các mục tiêu khác nhau mà không cần viết lại vòng lặp AI.</p>
+<p><strong>Trừu tượng.</strong> Abstract class biểu diễn quan hệ “là gì”; giao diện biểu diễn “có thể làm gì”. <em>Tickable</em>, <em>Renderable</em>, <em>Interactable</em> và <em>SlotAccess</em> tách hợp đồng khỏi cài đặt. Chỉ Cừu, Bò, Dê, Sói và thú cưỡi triển khai <em>Interactable</em>; Zombie hay Creeper không cần biết giao diện này. <em>MobGoal</em> trừu tượng hóa từng mục tiêu AI để mỗi loài lắp hành vi riêng.</p>
 
-<h3>2.2.4. Đa hình</h3>
-<p>Đa hình là tính chất được dùng nhiều nhất trong vòng lặp game. <em>World</em> giữ một danh sách <em>List&lt;Entity&gt;</em> và gọi <em>entity.update(this, deltaTime)</em> cho từng phần tử. Cùng một lời gọi, nhưng <em>Player</em> đọc input và xử lý va chạm, <em>ItemEntity</em> xoay và bị hút về phía người chơi, <em>FallingBlockEntity</em> rơi rồi đặt khối, <em>ArrowEntity</em> bay theo đường parabol và gây hiệu ứng, còn mỗi loài mob chạy AI riêng.</p>
+<p><strong>Đa hình.</strong> <em>World</em> giữ <em>List&lt;Entity&gt;</em> và gọi <em>entity.update(this, deltaTime)</em> cho từng phần tử. Cùng một lời gọi, <em>Player</em> đọc input và xử lý va chạm, <em>ItemEntity</em> bị hút về phía người chơi, <em>FallingBlockEntity</em> rơi rồi đặt khối, <em>ArrowEntity</em> bay theo parabol, còn mỗi loài mob chạy AI riêng. <em>ItemUseHandler</em> cũng gọi đa hình <em>onInstantUse</em>/<em>onConsumeComplete</em> để cung, giáo, thức ăn, thuốc và đồ ném tự xử lý.</p>
 
 <pre class="code">for (int i = 0; i &lt; frameEntityCount; i++) {
     Entity entity = entities.get(i);
-    // ... kiểm tra khoảng cách và điều kiện despawn ...
     entity.update(this, deltaTime);   // gọi đa hình
 }</pre>
 <p class="code-caption">Trích rút gọn từ <em>World.updateEntities(float)</em>.</p>
 
-<p>Bảng 2.3 minh họa thêm các điểm gọi đa hình khác. Điểm chung là nơi gọi chỉ biết kiểu cha hoặc giao diện, không cần biết lớp cụ thể.</p>
-
-<table class="data compact">
-  <tr><th style="width: 4.7cm;">Nơi gọi</th><th>Hành vi thay đổi theo lớp con</th></tr>
-  <tr><td><em>ItemUseHandler</em></td><td><em>BowItem</em> kéo dây và bắn tên; <em>SpearItem</em> đâm hoặc lao; <em>FoodItem</em> hồi đói; <em>PotionItem</em> áp hiệu ứng và trả chai; <em>ThrowableItem</em> ném ngọc hoặc trứng.</td></tr>
-  <tr><td><em>Block.onNeighborChange()</em></td><td>Cát và sỏi biến thành thực thể rơi; xương rồng, mía, hoa tự gãy khi mất nền; băng và tuyết tan khi gần dung nham.</td></tr>
-  <tr><td><em>Weather.targetSkyStrength()</em></td><td>Trời quang làm sáng dần; mưa làm tối và dập lửa; tuyết làm tối, tích tuyết và không phát tiếng mưa.</td></tr>
-  <tr><td><em>Biome.getSpawnTable()</em></td><td>Mỗi biome trả về bảng sinh vật riêng; vùng tuyết ưu tiên sói tuyết, cáo tuyết; sa mạc ưu tiên thỏ sa mạc, Husk và Parched.</td></tr>
-</table>
-<p class="tbl-caption">Bảng 2.3. Các điểm gọi đa hình tiêu biểu.</p>
-
 <h2 id="c2-3">2.3. Cây kế thừa tiêu biểu</h2>
-<p>Cây <em>Entity</em> là phần thể hiện rõ nhất sự phân cấp của dự án. Từ lớp gốc <em>Entity</em>, nhóm tách <em>LivingEntity</em> cho các đối tượng có máu và <em>ProjectileEntity</em> cho đạn bay. Dưới <em>LivingEntity</em> là <em>Player</em> và <em>MobEntity</em>; dưới <em>MobEntity</em> là bốn nhánh <em>HostileMob</em>, <em>PassiveMob</em>, <em>NeutralMob</em>, <em>MountableMob</em>. Mỗi nhánh tiếp tục chia theo hành vi thay vì theo tên loài.</p>
+<p>Cây <em>Entity</em> tách <em>LivingEntity</em> cho đối tượng có máu và <em>ProjectileEntity</em> cho đạn bay. Dưới <em>LivingEntity</em> là <em>Player</em> và <em>MobEntity</em>; dưới <em>MobEntity</em> là bốn nhánh hành vi <em>HostileMob</em>, <em>PassiveMob</em>, <em>NeutralMob</em>, <em>MountableMob</em>. Hình 2.2 chỉ giữ các loài tiêu biểu để sơ đồ đọc được ở khổ A4.</p>
 
 <figure>
   <img class="tree-entity" src="assets/cay-entity.svg" alt="Cây kế thừa Entity và Mob">
-  <figcaption>Hình 2.2. Cây kế thừa <em>Entity</em> — <em>LivingEntity</em> — <em>MobEntity</em> và các loài tiêu biểu.</figcaption>
+  <figcaption>Hình 2.2. Cây kế thừa <em>Entity</em> — <em>MobEntity</em> và các nhánh tiêu biểu.</figcaption>
 </figure>
-
-<p>Cây <em>Block</em> ngắn hơn nhưng cũng cho thấy cách nhóm gom hành vi. <em>SolidBlock</em> giữ đặc tính khối rắn; <em>GravityBlock</em> bổ sung hành vi rơi; <em>LiquidBlock</em> xử lý mặt thoáng và lan chảy; <em>PlantBlock</em> kiểm tra nền đỡ và hình học chữ X. Các khối cụ thể chỉ cần kế thừa đúng lớp trung gian và khai báo thông số.</p>
 
 <figure>
   <img class="tree-block" src="assets/cay-block.svg" alt="Cây kế thừa Block">
   <figcaption>Hình 2.3. Cây kế thừa <em>Block</em> với 33 loại khối.</figcaption>
 </figure>
 
-<p>Với <em>Item</em>, nhóm dùng registry thay vì một cây quá sâu: 56 vật phẩm độc lập cùng 32 <em>BlockItem</em> bao bọc các khối đặt được. Ba nhánh chính là <em>SimpleItem</em>, <em>ConsumableItem</em> và <em>ToolItem</em>; các vật phẩm đặc biệt như cung, giáo, đồ ném nằm trực tiếp dưới <em>Item</em> để tránh tạo tầng trung gian không cần thiết. Cách tổ chức này giữ cây nông, dễ tra cứu và phù hợp với đặc điểm của vật phẩm là dữ liệu bất biến dùng chung.</p>
+<p>Cây <em>Block</em> gồm 3 tầng: <em>Block</em> → 6 lớp trung gian → 33 khối cụ thể. <em>SolidBlock</em>, <em>GravityBlock</em>, <em>LiquidBlock</em>, <em>LeavesBlock</em> và <em>PlantBlock</em> gom hành vi; khối cụ thể chỉ khai báo thông số và vài điểm riêng. <em>Item</em> dùng registry với 56 vật phẩm độc lập và 32 <em>BlockItem</em>, chia ba nhánh <em>SimpleItem</em>, <em>ConsumableItem</em>, <em>ToolItem</em>; các vật phẩm đặc biệt nằm trực tiếp dưới <em>Item</em> để cây nông, dễ tra cứu.</p>
 
 <h2 id="c2-4">2.4. Các mẫu thiết kế được áp dụng</h2>
-<p>Ngoài bốn tính chất OOP, nhóm dùng một số mẫu thiết kế để giải quyết các vấn đề cụ thể về bộ nhớ, hành vi và khởi tạo. Bảng 2.4 tóm tắt mẫu, vị trí và mục đích.</p>
+<p>Sáu mẫu thiết kế dưới đây giải quyết ba vấn đề cụ thể: bộ nhớ, hành vi thay đổi theo loài và khởi tạo đối tượng.</p>
 
-<table class="data compact">
-  <tr><th style="width: 3.1cm;">Mẫu</th><th style="width: 5.6cm;">Vị trí áp dụng</th><th style="width: 6.3cm;">Mục đích</th></tr>
-  <tr><td><strong>Flyweight</strong></td><td><em>Block</em> (33 singleton), <em>Item</em> (56 + 32), <em>Biome</em> (5), <em>Weather</em> (3)</td><td>Chia sẻ một thực thể bất biến cho hàng triệu ô khối và vật phẩm, giảm mạnh bộ nhớ và hạn chế cấp phát trong vòng lặp.</td></tr>
-  <tr><td><strong>Strategy</strong></td><td><em>MobGoal</em> + <em>MobGoalSelector</em>, <em>Biome</em></td><td>Thay đổi hành vi AI và quy tắc sinh học của từng loài/biome mà không sửa vòng lặp trung tâm.</td></tr>
-  <tr><td><strong>State</strong></td><td><em>WeatherManager</em> với <em>ClearWeather</em>, <em>RainWeather</em>, <em>SnowWeather</em></td><td>Chuyển trạng thái thời tiết mượt mà, tránh chuỗi điều kiện rải rác.</td></tr>
-  <tr><td><strong>Template Method</strong></td><td><em>ConsumableItem</em>, <em>RangedMob</em>, <em>Block.onNeighborChange</em></td><td>Giữ khung thuật toán ở lớp cha, để lớp con điền bước đặc thù.</td></tr>
-  <tr><td><strong>Factory</strong></td><td><em>MobType</em>, <em>ThrowableItem.ProjectileFactory</em></td><td>Tách logic khởi tạo mob và đạn khỏi nơi sử dụng.</td></tr>
-  <tr><td><strong>Composition</strong></td><td><em>Player</em> sở hữu <em>PlayerInventory</em>, <em>Hotbar</em>; <em>MobEntity</em> sở hữu <em>MobGoalSelector</em></td><td>Ưu tiên “has-a” cho các thành phần độc lập, tránh kế thừa gượng ép.</td></tr>
+<table class="data">
+  <tr><th style="width: 3.1cm;">Mẫu</th><th style="width: 5.8cm;">Vị trí</th><th style="width: 6.7cm;">Mục đích</th></tr>
+  <tr><td><strong>Flyweight</strong></td><td><em>Block</em> (33), <em>Item</em> (56 + 32), <em>Biome</em> (5), <em>Weather</em> (3)</td><td>Chia sẻ một thực thể bất biến cho hàng triệu ô khối, giảm bộ nhớ và hạn chế cấp phát.</td></tr>
+  <tr><td><strong>Strategy</strong></td><td><em>MobGoal</em> + <em>MobGoalSelector</em>, <em>Biome</em></td><td>Thay đổi hành vi AI và quy tắc sinh học mà không sửa vòng lặp trung tâm.</td></tr>
+  <tr><td><strong>State</strong></td><td><em>WeatherManager</em> với Clear/Rain/Snow</td><td>Chuyển trạng thái thời tiết mượt, tránh chuỗi điều kiện rải rác.</td></tr>
+  <tr><td><strong>Template Method</strong></td><td><em>ConsumableItem</em>, <em>RangedMob</em>, <em>Block.onNeighborChange</em></td><td>Giữ khung thuật toán ở lớp cha, lớp con điền bước đặc thù.</td></tr>
+  <tr><td><strong>Factory</strong></td><td><em>MobType</em>, <em>ThrowableItem.ProjectileFactory</em></td><td>Tách khởi tạo mob và đạn khỏi nơi sử dụng.</td></tr>
+  <tr><td><strong>Composition</strong></td><td><em>Player</em> sở hữu <em>PlayerInventory</em>, <em>Hotbar</em>; <em>MobEntity</em> sở hữu <em>MobGoalSelector</em></td><td>Ưu tiên “has-a” cho thành phần độc lập, tránh kế thừa gượng ép.</td></tr>
 </table>
-<p class="tbl-caption">Bảng 2.4. Các mẫu thiết kế chính và lý do sử dụng.</p>
+<p class="tbl-caption">Bảng 2.2. Các mẫu thiết kế chính.</p>
+
+<p>Flyweight là mẫu quan trọng nhất về hiệu năng: mỗi loại khối chỉ có một đối tượng bất biến, dữ liệu từng ô chỉ là một byte ID. Khi đọc thuộc tính, chương trình tra cứu qua <em>Block.fromId(id)</em>, nhờ đó hàng triệu ô dùng chung một bản mẫu thay vì tạo đối tượng riêng.</p>
 
 <!-- ==================== CHƯƠNG 3 ==================== -->
 <h1 id="c3"><span class="chapter-no">CHƯƠNG 3</span>Hiện thực và kết quả</h1>
 
 <h2 id="c3-1">3.1. Các chức năng chính</h2>
-<p>Sản phẩm cuối cùng là một trò chơi chạy được từ đầu đến cuối, không chỉ là bản mô phỏng giao diện. Bảng 3.1 tóm tắt các nhóm chức năng đã hoàn thiện.</p>
+<p>Sản phẩm chạy được từ menu đến gameplay, không chỉ là mockup giao diện. Bảng 3.1 tóm tắt các nhóm chức năng đã hoàn thiện.</p>
 
-<table class="data compact">
-  <tr><th style="width: 3.5cm;">Nhóm chức năng</th><th>Kết quả đạt được</th></tr>
-  <tr><td><strong>Thế giới</strong></td><td>Bản đồ 4000 × 256 × 2048 khối, chia thành 250 × 16 × 128 chunk; 5 dải khí hậu rộng 800 khối; sông, núi, rừng, sa mạc và kim tự tháp; ánh sáng trời/khối bằng BFS; chu kỳ ngày — đêm 20 phút và thời tiết theo vùng.</td></tr>
-  <tr><td><strong>Khối và vật phẩm</strong></td><td>33 loại khối có độ cứng, độ trong suốt và hành vi riêng; cát/sỏi rơi, nước/dung nham chảy và tương tác, lá rụng khi mất thân; 56 vật phẩm độc lập cùng 32 vật phẩm đặt được từ khối.</td></tr>
-  <tr><td><strong>Sinh vật và AI</strong></td><td>23 loài (11 quái vật, 12 động vật), điều hướng tránh vực và dung nham, sinh sản theo biome/ánh sáng, rơi vật phẩm khi bị hạ, thuần hóa và cưỡi ngựa/lừa/lạc đà; đạn bay có trọng lực và hiệu ứng.</td></tr>
-  <tr><td><strong>Nhân vật và lối chơi</strong></td><td>Hai chế độ Creative/Survival chuyển bằng F2; bay, chạy, bơi, lặn; 20 máu, 20 độ đói, 15 giây hơi thở; túi đồ 36 ô và hotbar 9 ô kéo — thả; chiến đấu bằng cung, giáo, đồ ném và công cụ.</td></tr>
-  <tr><td><strong>Đồ họa, giao diện, âm thanh</strong></td><td>OpenGL 3.3, bầu trời đổi màu theo giờ, mây, mặt trời, 8 pha mặt trăng, mưa/tuyết; góc nhìn thứ nhất và thứ ba; menu, HUD, bảng phím tắt tiếng Việt; 5 bản nhạc và hơn 340 hiệu ứng.</td></tr>
+<table class="data">
+  <tr><th style="width: 3.4cm;">Nhóm</th><th>Kết quả</th></tr>
+  <tr><td><strong>Thế giới</strong></td><td>4000 × 256 × 2048 khối, 250 × 16 × 128 chunk, 5 dải khí hậu rộng 800 khối; ánh sáng trời/khối BFS; ngày — đêm 20 phút; nắng/mưa/tuyết theo vùng.</td></tr>
+  <tr><td><strong>Khối, vật phẩm</strong></td><td>33 loại khối có độ cứng và hành vi riêng; cát/sỏi rơi, nước/dung nham chảy và tương tác, lá rụng; 56 vật phẩm + 32 <em>BlockItem</em>.</td></tr>
+  <tr><td><strong>Sinh vật, AI</strong></td><td>23 loài (11 quái vật, 12 động vật); điều hướng tránh vực/lava; sinh sản theo biome và ánh sáng; rơi vật phẩm; thuần hóa và cưỡi; đạn bay có trọng lực.</td></tr>
+  <tr><td><strong>Nhân vật</strong></td><td>Creative/Survival chuyển bằng F2; bay, chạy, bơi, lặn; 20 máu, 20 độ đói, 15 giây hơi thở; túi 36 ô và hotbar 9 ô kéo — thả; cung, giáo, đồ ném.</td></tr>
+  <tr><td><strong>Giao diện, âm thanh</strong></td><td>OpenGL 3.3, bầu trời đổi màu, mây, mặt trời, 8 pha mặt trăng, mưa/tuyết; góc nhìn 1/3; menu và HUD tiếng Việt; 5 bản nhạc, hơn 340 hiệu ứng.</td></tr>
 </table>
-<p class="tbl-caption">Bảng 3.1. Tóm tắt các chức năng đã hoàn thiện.</p>
+<p class="tbl-caption">Bảng 3.1. Tóm tắt chức năng đã hoàn thiện.</p>
 
 <h2 id="c3-2">3.2. Thống kê mã nguồn và tài nguyên</h2>
-<p>Các con số dưới đây được đếm trực tiếp trên mã nguồn và gói tài nguyên của phiên bản nộp kèm báo cáo. Chúng cho thấy quy mô thực tế của dự án và mức độ phân tách trách nhiệm giữa các tầng.</p>
-
-<table class="data compact">
-  <tr><th style="width: 7.2cm;">Hạng mục</th><th class="center" style="width: 2.8cm;">Số lượng</th><th>Ghi chú</th></tr>
-  <tr><td>Tệp Java chính</td><td class="center">185</td><td>Chưa tính mã kiểm thử.</td></tr>
-  <tr><td>Bộ kiểm thử tự động</td><td class="center">20</td><td>Chạy headless trên CPU, gắn với task <em>regressionChecks</em>.</td></tr>
-  <tr><td>Loại khối</td><td class="center">33</td><td>Gồm không khí, khối rắn, chất lỏng, cây, cây trồng và trang trí.</td></tr>
-  <tr><td>Vật phẩm độc lập</td><td class="center">56</td><td>Chưa tính 32 <em>BlockItem</em> đặt được từ khối.</td></tr>
-  <tr><td>Loài sinh vật</td><td class="center">23</td><td>11 quái vật và 12 động vật/thú cưỡi.</td></tr>
-  <tr><td>Biome / trạng thái thời tiết</td><td class="center">5 / 3</td><td>Nắng, mưa, tuyết; khí hậu quyết định theo biome.</td></tr>
-  <tr><td>Chế độ chơi</td><td class="center">2</td><td>Creative và Survival, chuyển đổi trong game.</td></tr>
-  <tr><td>Nhạc nền / hiệu ứng âm thanh</td><td class="center">5 / 340+</td><td>Nhạc nền và tiếng bước chân, chiến đấu, môi trường, mob.</td></tr>
+<table class="data">
+  <tr><th style="width: 3.4cm;">Hạng mục</th><th>Giá trị</th></tr>
+  <tr><td>Mã nguồn</td><td>185 tệp Java chính · 20 bộ kiểm thử tự động</td></tr>
+  <tr><td>Nội dung</td><td>33 block · 56 item · 23 mob · 5 biome · 3 trạng thái thời tiết · 2 chế độ chơi</td></tr>
+  <tr><td>Thế giới</td><td>4000 × 256 × 2048 khối · chunk 250 × 16 × 128</td></tr>
+  <tr><td>Hiệu năng, tài nguyên</td><td>60 FPS · cửa sổ 1280 × 720 · 5 bản nhạc · hơn 340 hiệu ứng</td></tr>
 </table>
-<p class="tbl-caption">Bảng 3.2. Thống kê mã nguồn và tài nguyên của dự án.</p>
+<p class="tbl-caption">Bảng 3.2. Thống kê mã nguồn và tài nguyên.</p>
 
 <h2 id="c3-3">3.3. Kiểm thử và đánh giá</h2>
-<p>Vì phần lớn logic thế giới không phụ thuộc OpenGL, nhóm có thể kiểm thử trực tiếp trên CPU. Hai mươi bộ kiểm thử bao phủ các nhóm hành vi sau: kiến trúc OOP và cây kế thừa; chiến đấu, máu, giáp và hiệu ứng; AI, mục tiêu, sinh sản và rơi vật phẩm; vật lý mob và va chạm; thú cưỡi và kỵ sĩ; đạn bay; tài nguyên và resource pack; chế độ chơi và thế giới sinh tồn. Task Gradle <em>check</em> phụ thuộc vào <em>regressionChecks</em>, nên một thay đổi làm hỏng hành vi cũ sẽ bị phát hiện trước khi đóng gói.</p>
-<p>Kết quả chạy kiểm thử của phiên bản hiện tại là tất cả bộ đều đạt. Trò chơi duy trì mục tiêu 60 FPS ở độ phân giải 1280 × 720 trên máy thử, nhờ V-Sync, giới hạn <em>deltaTime</em> và thiết kế hướng zero-GC ở các vòng lặp nóng. Phần kết xuất và giao diện được kiểm tra thủ công vì cần ngữ cảnh OpenGL; nhóm ghi nhận đây là khoảng trống cần bổ sung nếu muốn kiểm thử hồi quy hình ảnh tự động.</p>
-
+<p>Hai mươi bộ kiểm thử headless bao phủ kiến trúc OOP, chiến đấu, AI/spawn/loot, vật lý, thú cưỡi, đạn bay, resource pack và thế giới sinh tồn. Task Gradle <em>check</em> phụ thuộc <em>regressionChecks</em>, nên thay đổi làm hỏng hành vi cũ sẽ bị phát hiện trước khi đóng gói; phiên bản hiện tại tất cả bộ đều đạt.</p>
+<p>Trò chơi giữ 60 FPS ở 1280 × 720 nhờ V-Sync, giới hạn <em>deltaTime</em> và thiết kế hướng zero-GC ở các vòng lặp nóng. Phần kết xuất và giao diện vẫn kiểm tra thủ công vì cần ngữ cảnh OpenGL; đây là khoảng trống cần bổ sung nếu muốn kiểm thử hồi quy hình ảnh tự động.</p>
 
 <!-- ==================== CHƯƠNG 4 ==================== -->
 <h1 id="c4"><span class="chapter-no">CHƯƠNG 4</span>Kết luận</h1>
 
 <h2 id="c4-1">4.1. Bài học rút ra</h2>
-<p><strong>Thiết kế trước khi viết mã.</strong> Xác định tầng, hợp đồng và cây kế thừa từ đầu giúp bốn người làm song song mà ít xung đột; thêm một loài mob mới không phải sửa vòng lặp AI hay lớp giao diện.</p>
-<p><strong>OOP có giá trị thực sự ở quy mô lớn.</strong> Với gần 200 tệp, đóng gói, trừu tượng và đa hình giúp mã nguồn không rối. Interface cho khả năng, abstract class cho quan hệ “is-a” và composition cho thành phần độc lập giúp mô hình vừa sát thực tế vừa dễ mở rộng.</p>
-<p><strong>Kiến trúc phải cân bằng với hiệu năng.</strong> Flyweight, tái sử dụng vector và hạn chế cấp phát trong vòng lặp là những quyết định kỹ thuật đi kèm thiết kế để giữ 60 FPS.</p>
-<p><strong>Kiểm thử tự động là lưới an toàn.</strong> Hai mươi bộ kiểm thử headless giúp sửa AI, vật lý hay túi đồ mà vẫn biết ngay hành vi cũ có bị phá.</p>
+<ul>
+  <li><strong>Thiết kế trước khi viết mã:</strong> xác định tầng, hợp đồng và cây kế thừa từ đầu giúp bốn người làm song song mà ít xung đột; thêm một loài mob mới không phải sửa vòng lặp AI hay lớp giao diện.</li>
+  <li><strong>OOP có giá trị thực sự ở quy mô lớn:</strong> với gần 200 tệp, interface cho khả năng, abstract class cho quan hệ “is-a” và composition cho thành phần độc lập giúp mã nguồn vừa sát thực tế vừa dễ mở rộng.</li>
+  <li><strong>Cân bằng kiến trúc và hiệu năng:</strong> Flyweight, tái sử dụng vector và hạn chế cấp phát trong vòng lặp là những quyết định kỹ thuật đi kèm thiết kế để giữ 60 FPS.</li>
+</ul>
 
 <h2 id="c4-2">4.2. Hạn chế của sản phẩm</h2>
 <ul>
-  <li>Chỉ hỗ trợ một người chơi, chưa có lưu/nạp bản đồ và chưa có chế tạo vật phẩm.</li>
-  <li>Nội dung thế giới còn giới hạn ở 5 biome, 23 loài và 33 loại khối; chưa có hệ thống nhiệm vụ hay tiến trình dài hạn.</li>
+  <li>Chỉ hỗ trợ một người chơi; chưa có lưu/nạp bản đồ và chưa có chế tạo vật phẩm.</li>
+  <li>Nội dung còn giới hạn ở 5 biome, 23 loài và 33 loại khối; chưa có hệ thống nhiệm vụ dài hạn.</li>
   <li>Kiểm thử tập trung vào logic CPU; phần kết xuất, shader và giao diện vẫn phải kiểm tra thủ công.</li>
-  <li>Chưa có cơ chế modding chính thức ngoài việc ghi đè resource pack.</li>
 </ul>
 
 <h2 id="c4-3">4.3. Hướng phát triển</h2>
-<p>Trong thời gian tới, nhóm dự kiến bổ sung lưu/nạp thế giới, bàn chế tạo và chơi nhiều người qua mạng nội bộ. Về hiệu năng, nhóm muốn thử greedy meshing, frustum culling và nén dữ liệu chunk; về nội dung, mở rộng biome, sinh vật, cây trồng và nhiệm vụ, đồng thời hoàn thiện kiểm thử hồi quy hình ảnh.</p>
+<p>Thời gian tới, nhóm dự kiến bổ sung lưu/nạp chunk, bàn chế tạo và chơi nhiều người qua mạng nội bộ. Về hiệu năng, nhóm muốn thử greedy meshing, frustum culling và nén dữ liệu chunk; về nội dung, mở rộng biome, sinh vật, cây trồng và nhiệm vụ, đồng thời hoàn thiện kiểm thử hồi quy hình ảnh.</p>
 <p>Bài tập lớn đã giúp nhóm trải qua đầy đủ vòng đời một dự án hướng đối tượng: phân tích, thiết kế, hiện thực, kiểm thử và đóng gói. Sản phẩm chạy được, kiến trúc rõ ràng và phản ánh trung thực kiến thức nhóm học được từ học phần tại Đại học Bách khoa Hà Nội.</p>
 
 <!-- ==================== TÀI LIỆU THAM KHẢO ==================== -->
 <h1 id="refs"><span class="chapter-no">PHẦN CUỐI</span>Tài liệu tham khảo</h1>
 
 <ol class="refs">
-  <li>[1] Bộ môn Lập trình, Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội. <em>Bài thực hành Lập trình hướng đối tượng (IT3600)</em>. Hà Nội, 2017.</li>
-  <li>[2] Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội. <em>Quy định trình bày báo cáo bài tập lớn</em> — khổ A4, Times New Roman 13pt, giãn dòng 1,15, căn đều hai bên, lề trái 3,5 cm, phải 2,5 cm, trên/dưới 2,5 cm. https://users.soict.hust.edu.vn/tungbt/it4060</li>
-  <li>[3] libGDX. <em>libGDX Documentation — A cross-platform Java game development framework</em>. https://libgdx.com/wiki/</li>
+  <li>[1] Bộ môn Lập trình, Trường CNTT&amp;TT, ĐH Bách khoa Hà Nội. <em>Bài thực hành Lập trình hướng đối tượng (IT3600)</em>. Hà Nội, 2017.</li>
+  <li>[2] Trường CNTT&amp;TT, ĐH Bách khoa Hà Nội. <em>Quy định trình bày báo cáo bài tập lớn</em>. https://users.soict.hust.edu.vn/tungbt/it4060</li>
+  <li>[3] libGDX. <em>libGDX Documentation</em>. https://libgdx.com/wiki/</li>
   <li>[4] Oracle. <em>Java Platform, Standard Edition 17 API Specification</em>. https://docs.oracle.com/en/java/javase/17/docs/api/</li>
-  <li>[5] E. Gamma, R. Helm, R. Johnson, J. Vlissides. <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>. Addison-Wesley, 1994.</li>
-  <li>[6] Nhóm phát triển OurCraft. <em>Mã nguồn và tài liệu kỹ thuật dự án OurCraft</em>. Kho lưu trữ cục bộ, 2026.</li>
+  <li>[5] E. Gamma, R. Helm, R. Johnson, J. Vlissides. <em>Design Patterns</em>. Addison-Wesley, 1994.</li>
+  <li>[6] Nhóm OurCraft. <em>Mã nguồn và tài liệu kỹ thuật dự án</em>, 2026.</li>
 </ol>
 
 </body>

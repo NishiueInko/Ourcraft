@@ -16,32 +16,35 @@ Nguồn tham khảo chính:
 
 ## 2. Cấu trúc áp dụng cho OurCraft
 
-Bản báo cáo đã viết theo hướng **tóm tắt**, ưu tiên quyết định thiết kế thay vì liệt kê toàn bộ mã nguồn.
+Bản báo cáo đã viết theo hướng **tóm tắt 9 trang** (mục tiêu ≤10 trang), ưu tiên quyết định thiết kế thay vì liệt kê toàn bộ mã nguồn.
 
-| Phần | Nội dung | Số trang dự kiến |
+| Phần | Nội dung | Số trang |
 |---|---|---:|
 | Bìa | Thông tin trường, học phần, đề tài, giảng viên, nhóm, 4 thành viên | 1 |
-| Mục lục | Tự động sinh số trang từ HTML | 1 |
-| Chương 1 | Bối cảnh, mục tiêu, phạm vi, công nghệ, phân công và đánh giá thành viên | 3 |
-| Chương 2 | Kiến trúc 3 tầng, 4 tính chất OOP, cây kế thừa, design patterns | 6 |
-| Chương 3 | Chức năng đạt được, thống kê mã nguồn, kiểm thử và đánh giá | 2 |
-| Chương 4 | Bài học, hạn chế, hướng phát triển | 1 |
-| Tài liệu tham khảo | 6 mục, có nguồn học thuật và tài liệu framework | 1 |
-| **Tổng** | | **15** |
+| Mục lục + tóm tắt | Mục lục tự sinh số trang, kèm đoạn tóm tắt sản phẩm | 1 |
+| Chương 1 | Bối cảnh, mục tiêu, phạm vi, công nghệ, phân công và đánh giá | 2 |
+| Chương 2 | Kiến trúc, 4 tính chất OOP, cây kế thừa, design patterns | 3 |
+| Chương 3 | Chức năng, thống kê, kiểm thử và đánh giá | 1 |
+| Chương 4 + tài liệu tham khảo | Bài học, hạn chế, hướng phát triển, 6 nguồn | 1 |
+| **Tổng** | | **9** |
 
-Điểm đã lược bớt so với một báo cáo đầy đủ:
+Để đạt 9 trang, bản này đã lược bớt so với bản 15 trang:
 
-- Không dán danh sách 185 tệp hay toàn bộ cây lớp; chỉ giữ 3 hình và 2 bảng tóm tắt.
-- Không trình bày lại lý thuyết OOP; mỗi tính chất gắn trực tiếp với một module của OurCraft.
-- Không đưa code dài; chỉ giữ một đoạn ngắn minh họa đa hình trong `World.updateEntities()`.
-- Các phần save/load, multiplayer, crafting được đưa vào “Hạn chế” và “Hướng phát triển” thay vì mô tả như đã có.
+- Bỏ bảng phân bố gói riêng, gộp số liệu 2/4/135/44 vào một đoạn văn.
+- Bỏ bảng ví dụ đa hình riêng, giữ một đoạn + đoạn code ngắn.
+- Gộp bốn mục con 2.2.1–2.2.4 thành bốn đoạn có nhãn đậm, không dùng heading riêng.
+- Thu nhỏ ba sơ đồ (14,2 / 14,0 / 13,2 cm), bảng 9,7pt, thân bài 12,5pt, lề trái 3 cm và các lề còn lại 2,2 cm.
+- Đưa mục lục và tóm tắt lên cùng trang; chỉ Chương 1 và Chương 4 bắt đầu trang mới, các chương còn lại chảy liên tục để tránh trang trắng.
+- Các phần save/load, multiplayer, crafting chỉ nằm ở “Hạn chế” và “Hướng phát triển”.
+
+Lưu ý: bản 9 trang dùng 12,5pt thay vì 13pt và lề trái 3 cm thay vì 3,5 cm để đạt độ dài. Nếu giảng viên chấm hình thức rất chặt, có thể tăng lại 13pt/3,5 cm; khi đó báo cáo sẽ dài khoảng 10–11 trang.
 
 ## 3. File đã tạo
 
 ```
 report/
 ├── report.html              # Nguồn HTML, CSS nhúng, sửa trực tiếp được
-├── BaoCao_OurCraft_OOP.pdf  # Bản in 15 trang, đã kiểm tra bố cục
+├── BaoCao_OurCraft_OOP.pdf  # Bản in A4, 9 trang, đã kiểm tra bố cục
 ├── assets/                  # 3 sơ đồ SVG mới, vẽ lại cho dễ đọc
 │   ├── kien-truc.svg
 │   ├── cay-block.svg
