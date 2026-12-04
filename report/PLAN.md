@@ -16,7 +16,7 @@ Nguồn tham khảo chính:
 
 ## 2. Cấu trúc áp dụng cho OurCraft
 
-Bản báo cáo đã viết theo hướng **tóm tắt 9 trang** (mục tiêu ≤10 trang), ưu tiên quyết định thiết kế thay vì liệt kê toàn bộ mã nguồn.
+Bản báo cáo đã viết theo hướng **tóm tắt 10 trang A4**, ưu tiên quyết định thiết kế thay vì liệt kê toàn bộ mã nguồn.
 
 | Phần | Nội dung | Số trang |
 |---|---|---:|
@@ -24,11 +24,12 @@ Bản báo cáo đã viết theo hướng **tóm tắt 9 trang** (mục tiêu �
 | Mục lục + tóm tắt | Mục lục tự sinh số trang, kèm đoạn tóm tắt sản phẩm | 1 |
 | Chương 1 | Bối cảnh, mục tiêu, phạm vi, công nghệ, phân công và đánh giá | 2 |
 | Chương 2 | Kiến trúc, 4 tính chất OOP, cây kế thừa, design patterns | 3 |
-| Chương 3 | Chức năng, thống kê, kiểm thử và đánh giá | 1 |
-| Chương 4 + tài liệu tham khảo | Bài học, hạn chế, hướng phát triển, 6 nguồn | 1 |
-| **Tổng** | | **9** |
+| Chương 3 | Chức năng, thống kê, nhóm kiểm thử, đánh giá tổng quan | 2 |
+| Chương 4 | Bài học, hạn chế, hướng phát triển | 1 |
+| Tài liệu tham khảo + Phụ lục A | 6 nguồn, kịch bản kiểm thử thủ công | 1 |
+| **Tổng** | | **10** |
 
-Để đạt 9 trang, bản này đã lược bớt so với bản 15 trang:
+So với bản 15 trang, bản này đã lược bớt và bổ sung:
 
 - Bỏ bảng phân bố gói riêng, gộp số liệu 2/4/135/44 vào một đoạn văn.
 - Bỏ bảng ví dụ đa hình riêng, giữ một đoạn + đoạn code ngắn.
@@ -36,15 +37,16 @@ Bản báo cáo đã viết theo hướng **tóm tắt 9 trang** (mục tiêu �
 - Thu nhỏ ba sơ đồ (14,2 / 14,0 / 13,2 cm), bảng 9,7pt, thân bài 12,5pt, lề trái 3 cm và các lề còn lại 2,2 cm.
 - Đưa mục lục và tóm tắt lên cùng trang; chỉ Chương 1 và Chương 4 bắt đầu trang mới, các chương còn lại chảy liên tục để tránh trang trắng.
 - Các phần save/load, multiplayer, crafting chỉ nằm ở “Hạn chế” và “Hướng phát triển”.
+- Bổ sung Bảng 3.3 (nhóm kiểm thử tiêu biểu), mục 3.4 (đánh giá tổng quan) và Phụ lục A (6 kịch bản kiểm thử thủ công) để trang 8–10 không bị trống.
 
-Lưu ý: bản 9 trang dùng 12,5pt thay vì 13pt và lề trái 3 cm thay vì 3,5 cm để đạt độ dài. Nếu giảng viên chấm hình thức rất chặt, có thể tăng lại 13pt/3,5 cm; khi đó báo cáo sẽ dài khoảng 10–11 trang.
+Lưu ý: bản 10 trang dùng 12,5pt thay vì 13pt và lề trái 3 cm thay vì 3,5 cm để đạt độ dài. Nếu giảng viên chấm hình thức rất chặt, có thể tăng lại 13pt/3,5 cm; khi đó báo cáo sẽ dài khoảng 11–12 trang.
 
 ## 3. File đã tạo
 
 ```
 report/
 ├── report.html              # Nguồn HTML, CSS nhúng, sửa trực tiếp được
-├── BaoCao_OurCraft_OOP.pdf  # Bản in A4, 9 trang, đã kiểm tra bố cục
+├── BaoCao_OurCraft_OOP.pdf  # Bản in A4, 10 trang, đã kiểm tra bố cục
 ├── assets/                  # 3 sơ đồ SVG mới, vẽ lại cho dễ đọc
 │   ├── kien-truc.svg
 │   ├── cay-block.svg
