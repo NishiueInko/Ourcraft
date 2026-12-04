@@ -26,7 +26,7 @@ Bản báo cáo đã viết theo hướng **tóm tắt 10 trang A4**, ưu tiên 
 | Chương 2 | Kiến trúc, 4 tính chất OOP, cây kế thừa, design patterns | 3 |
 | Chương 3 | Chức năng, thống kê, nhóm kiểm thử, đánh giá tổng quan | 2 |
 | Chương 4 | Bài học, hạn chế, hướng phát triển | 1 |
-| Tài liệu tham khảo + Phụ lục A | 6 nguồn, kịch bản kiểm thử thủ công | 1 |
+| Tài liệu tham khảo + Phụ lục A | 6 nguồn, 6 ảnh chụp sản phẩm | 1 |
 | **Tổng** | | **10** |
 
 So với bản 15 trang, bản này đã lược bớt và bổ sung:
@@ -37,7 +37,7 @@ So với bản 15 trang, bản này đã lược bớt và bổ sung:
 - Thu nhỏ ba sơ đồ (14,2 / 14,0 / 13,2 cm), bảng 9,7pt, thân bài 12,5pt, lề trái 3 cm và các lề còn lại 2,2 cm.
 - Đưa mục lục và tóm tắt lên cùng trang; chỉ Chương 1 và Chương 4 bắt đầu trang mới, các chương còn lại chảy liên tục để tránh trang trắng.
 - Các phần save/load, multiplayer, crafting chỉ nằm ở “Hạn chế” và “Hướng phát triển”.
-- Bổ sung Bảng 3.3 (nhóm kiểm thử tiêu biểu), mục 3.4 (đánh giá tổng quan) và Phụ lục A (6 kịch bản kiểm thử thủ công) để trang 8–10 không bị trống.
+- Bổ sung Bảng 3.3 (nhóm kiểm thử tiêu biểu), mục 3.4 (đánh giá tổng quan) và Phụ lục A (6 ảnh chụp sản phẩm) để trang 8–10 không bị trống.
 
 Lưu ý: bản 10 trang dùng 12,5pt thay vì 13pt và lề trái 3 cm thay vì 3,5 cm để đạt độ dài. Nếu giảng viên chấm hình thức rất chặt, có thể tăng lại 13pt/3,5 cm; khi đó báo cáo sẽ dài khoảng 11–12 trang.
 
@@ -50,6 +50,7 @@ report/
 ├── assets/                  # 3 sơ đồ SVG mới, vẽ lại cho dễ đọc
 │   ├── kien-truc.svg
 │   ├── cay-block.svg
+│   ├── game-*.jpg            # 6 ảnh chụp menu/gameplay/túi đồ
 │   └── cay-entity.svg
 ├── make_diagrams.py         # Script sinh lại 3 sơ đồ SVG
 ├── export_pdf.sh            # Script xuất lại PDF
@@ -61,7 +62,7 @@ report/
 1. **Điền thông tin còn trống trên bìa:** tên giảng viên hướng dẫn, nhóm, lớp. Mở `report.html`, tìm dòng `Giảng viên hướng dẫn` và `Nhóm:`.
 2. **Đối chiếu phân công:** bảng 1.2 đang gán vai trò theo thứ tự 4 thành viên trong file `BAO_CAO_OURCRAFT.docx`. Nếu nhóm đổi người phụ trách, sửa cột “Phần việc chính” và “Vai trò chính” trên bìa.
 3. **Kiểm tra điểm đánh giá:** báo cáo đang ghi 10/10 cho cả 4 thành viên, khớp với bản tóm tắt cũ. Nếu giảng viên yêu cầu điểm khác, sửa bảng 1.2.
-4. **Bổ sung ảnh chụp màn hình nếu có:** hiện báo cáo chỉ dùng sơ đồ vì trong repo chưa có ảnh gameplay. Nếu nhóm có ảnh, chèn thêm 1–2 ảnh vào mục 3.1 (giữ nguyên khổ, thêm `figcaption`).
+4. **Ảnh chụp sản phẩm:** 6 ảnh đã nằm trong `assets/game-*.jpg` và được chèn ở Phụ lục A. Nếu muốn thay ảnh, chỉ cần ghi đè đúng tên file rồi xuất lại PDF.
 5. **Kiểm tra yêu cầu riêng của giảng viên:** có thể cần thêm Use Case, sơ đồ lớp chi tiết hoặc phụ lục mã nguồn. Bản này đã có sơ đồ kiến trúc, cây kế thừa và bảng design patterns; nếu cần UML đầy đủ, bổ sung ở phụ lục để không làm tăng phần thân.
 6. **Xuất lại PDF** sau khi sửa (xem mục 5) và mở kiểm tra 3 chỗ: bìa, mục lục, trang cuối.
 
