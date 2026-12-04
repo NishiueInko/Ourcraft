@@ -245,6 +245,20 @@
     text-align: center; margin: -2pt 0 7pt; text-indent: 0;
   }
 
+  /* ===== Lưới ảnh sản phẩm ===== */
+  table.shot-grid {
+    width: 100%; border-collapse: separate; border-spacing: 4pt 3pt;
+    margin: 2pt 0 4pt;
+  }
+  table.shot-grid td { width: 50%; vertical-align: top; padding: 0; }
+  table.shot-grid figure { margin: 0; }
+  table.shot-grid img {
+    width: 100%; display: block; border: 0.5pt solid #cbd5e1;
+  }
+  table.shot-grid figcaption {
+    font-size: 8.8pt; line-height: 1.2; margin-top: 2pt;
+  }
+
   /* ===== Tài liệu tham khảo ===== */
   .refs {
     margin: 0; padding-left: 0; list-style: none;
@@ -318,9 +332,10 @@
     <a class="toc-l2" href="#c4-1">4.1. Bài học rút ra</a>
     <a class="toc-l2" href="#c4-2">4.2. Hạn chế của sản phẩm</a>
     <a class="toc-l2" href="#c4-3">4.3. Hướng phát triển</a>
+    <a class="toc-l2" href="#c4-4">4.4. Đối chiếu mục tiêu và kết quả</a>
 
     <a class="toc-l1" href="#refs">Tài liệu tham khảo</a>
-    <a class="toc-l1" href="#appendix">Phụ lục A. Kịch bản kiểm thử thủ công</a>
+    <a class="toc-l1" href="#appendix">Phụ lục A. Hình ảnh sản phẩm</a>
   </div>
 
   <div class="abstract">
@@ -514,6 +529,9 @@
 <p>Thời gian tới, nhóm dự kiến bổ sung lưu/nạp chunk, bàn chế tạo và chơi nhiều người qua mạng nội bộ. Về hiệu năng, nhóm muốn thử greedy meshing, frustum culling và nén dữ liệu chunk; về nội dung, mở rộng biome, sinh vật, cây trồng và nhiệm vụ, đồng thời hoàn thiện kiểm thử hồi quy hình ảnh.</p>
 <p>Bài tập lớn đã giúp nhóm trải qua đầy đủ vòng đời một dự án hướng đối tượng: phân tích, thiết kế, hiện thực, kiểm thử và đóng gói. Sản phẩm chạy được, kiến trúc rõ ràng và phản ánh trung thực kiến thức nhóm học được từ học phần tại Đại học Bách khoa Hà Nội.</p>
 
+<h2 id="c4-4">4.4. Đối chiếu mục tiêu và kết quả</h2>
+<p>Bốn mục tiêu chính đều đạt: thế giới 4000 × 256 × 2048 với 5 biome, 33 block, 56 item và 23 mob; hai chế độ Creative/Survival chuyển bằng F2; 60 FPS ở 1280 × 720; kiến trúc ba tầng thể hiện đủ bốn tính chất OOP và 20/20 bộ kiểm thử đều pass. Phần chưa đạt là lưu bản đồ, chế tạo vật phẩm và chơi nhiều người, đã nêu ở hướng phát triển.</p>
+
 <!-- ==================== TÀI LIỆU THAM KHẢO ==================== -->
 <h1 id="refs"><span class="chapter-no">PHẦN CUỐI</span>Tài liệu tham khảo</h1>
 
@@ -526,22 +544,56 @@
   <li>[6] Nhóm OurCraft. <em>Mã nguồn và tài liệu kỹ thuật dự án</em>, 2026.</li>
 </ol>
 
-<h1 id="appendix"><span class="chapter-no">PHỤ LỤC A</span>Kịch bản kiểm thử thủ công</h1>
+<h1 id="appendix"><span class="chapter-no">PHỤ LỤC A</span>Hình ảnh sản phẩm</h1>
 
-<p>Bảng A.1 liệt kê các kịch bản kiểm tra nhanh bản build trước khi nộp, bổ sung cho 20 bộ kiểm thử tự động. Mỗi kịch bản được chạy trên cửa sổ 1280 × 720 và ghi lại kết quả thực tế.</p>
+<p>Sáu ảnh dưới đây được chụp từ bản build nộp kèm, bao gồm menu chính, hai biome tiêu biểu, HUD Survival và hai kiểu túi đồ.</p>
 
-<table class="data">
-  <tr><th class="center" style="width: 0.9cm;">STT</th><th style="width: 3.3cm;">Kịch bản</th><th style="width: 4.6cm;">Thao tác</th><th>Kết quả mong đợi</th></tr>
-  <tr><td class="center">1</td><td><strong>Khởi động</strong></td><td>Menu chính → Play</td><td>Vào thế giới, HUD hiển thị, khung hình ổn định 60 FPS.</td></tr>
-  <tr><td class="center">2</td><td><strong>Đào, đặt khối</strong></td><td>Chuột trái/phải lên khối</td><td>Khối biến mất hoặc đặt đúng vị trí; túi đồ và hotbar cập nhật.</td></tr>
-  <tr><td class="center">3</td><td><strong>Chuyển chế độ</strong></td><td>Nhấn F2</td><td>Creative ↔ Survival; HUD, bay và luật phá khối thay đổi đúng.</td></tr>
-  <tr><td class="center">4</td><td><strong>Sinh vật, AI</strong></td><td>Chờ ban đêm hoặc tua F7</td><td>Mob spawn theo biome/ánh sáng, di chuyển, tấn công và rơi loot.</td></tr>
-  <tr><td class="center">5</td><td><strong>Thời tiết</strong></td><td>F6 đổi thời tiết, F8 tua thời gian</td><td>Mưa/tuyết đúng biome, hạt và âm thanh tương ứng.</td></tr>
-  <tr><td class="center">6</td><td><strong>Túi đồ</strong></td><td>E, kéo — thả, tách stack</td><td>Gộp/tách stack đúng, đồng bộ giữa balo và hotbar.</td></tr>
+<table class="shot-grid">
+  <tr>
+    <td>
+      <figure>
+        <img src="assets/game-menu.jpg" alt="Menu chính OurCraft">
+        <figcaption>Hình A.1. Menu chính với logo OurCraft và nhân vật Steve.</figcaption>
+      </figure>
+    </td>
+    <td>
+      <figure>
+        <img src="assets/game-plains-creative.jpg" alt="Thế giới Plains ban ngày">
+        <figcaption>Hình A.2. Thế giới Plains ban ngày ở chế độ Creative.</figcaption>
+      </figure>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <figure>
+        <img src="assets/game-plains-survival.jpg" alt="HUD Survival">
+        <figcaption>Hình A.3. HUD Survival: máu, độ đói và hotbar 9 ô.</figcaption>
+      </figure>
+    </td>
+    <td>
+      <figure>
+        <img src="assets/game-snow.jpg" alt="Biome Snowy Plains">
+        <figcaption>Hình A.4. Biome Snowy Plains với tuyết rơi.</figcaption>
+      </figure>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <figure>
+        <img src="assets/game-inventory-survival.jpg" alt="Túi đồ Survival">
+        <figcaption>Hình A.5. Túi đồ Survival 36 ô và khung giáp.</figcaption>
+      </figure>
+    </td>
+    <td>
+      <figure>
+        <img src="assets/game-inventory-creative.jpg" alt="Kho Creative">
+        <figcaption>Hình A.6. Kho Creative với 5 tab vật phẩm.</figcaption>
+      </figure>
+    </td>
+  </tr>
 </table>
-<p class="tbl-caption">Bảng A.1. Kịch bản kiểm thử thủ công trước khi nộp.</p>
 
-<p>Các kịch bản này không thay thế kiểm thử tự động; chúng dùng để kiểm tra nhanh các luồng mà 20 bộ kiểm thử CPU không chạm tới, đặc biệt là kết xuất, giao diện và âm thanh.</p>
+<p>Các ảnh cho thấy giao diện tiếng Việt, HUD, hai biome và hệ thống vật phẩm đã chạy thực tế, không chỉ là mockup.</p>
 
 </body>
 </html>
