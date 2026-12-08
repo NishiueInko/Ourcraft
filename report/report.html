@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Báo cáo bài tập lớn OOP — OurCraft</title>
+<title>Báo cáo bài tập lớn OOP — OurCraft — Nhóm 19 — Lớp 172863</title>
 <style>
   /* ===== Trang in A4 ===== */
   @page {
@@ -17,7 +17,7 @@
       padding-bottom: 3pt;
     }
     @top-right {
-      content: "OurCraft · HUST";
+      content: "OurCraft · Nhóm 19 · Lớp 172863";
       font-family: "Liberation Serif", serif;
       font-size: 8pt;
       color: #6b7a90;
@@ -283,7 +283,7 @@
   <div class="rule"></div>
 
   <div class="type">BÁO CÁO BÀI TẬP LỚN</div>
-  <div class="course">Học phần: Lập trình hướng đối tượng</div>
+  <div class="course">Học phần: Lập trình hướng đối tượng (IT3100)</div>
 
   <div class="topic-label">ĐỀ TÀI</div>
   <div class="topic">
@@ -292,8 +292,7 @@
   </div>
 
   <div class="meta">
-    <div><span>Giảng viên hướng dẫn:</span> ....................................................</div>
-    <div><span>Nhóm:</span> ......................... &nbsp;&nbsp; <span>Lớp:</span> .........................</div>
+    <div><span>Nhóm số:</span> 19 &nbsp;&nbsp;&nbsp; <span>Lớp:</span> 172863</div>
   </div>
 
   <table class="members">
@@ -359,7 +358,7 @@
   <tr><td>Ngôn ngữ / build</td><td>Java 17 · Gradle</td><td>Biên dịch, đóng gói và chạy 20 bộ kiểm thử qua task <em>regressionChecks</em>.</td></tr>
   <tr><td>Framework</td><td>libGDX 1.13.1</td><td>Vòng lặp game, quản lý tài nguyên, input và lớp trừu tượng đồ họa.</td></tr>
   <tr><td>Đồ họa</td><td>LWJGL 3 · OpenGL 3.3 Core</td><td>Kết xuất chunk, mô hình sinh vật, bầu trời, hạt thời tiết và giao diện.</td></tr>
-  <tr><td>Âm thanh / tài nguyên</td><td>OpenAL · resource pack</td><td>5 bản nhạc, hơn 340 hiệu ứng; texture, font và âm thanh theo cấu trúc pack.</td></tr>
+  <tr><td>Âm thanh / tài nguyên</td><td>OpenAL · resource pack</td><td>5 bản nhạc, 340 hiệu ứng; texture, font và âm thanh theo cấu trúc pack.</td></tr>
 </table>
 <p class="tbl-caption">Bảng 1.1. Công nghệ chính của OurCraft.</p>
 
@@ -369,7 +368,7 @@
 <p>Nhóm chia việc theo miền nghiệp vụ để mỗi thành viên sở hữu trọn một mảng từ dữ liệu đến hành vi. Bốn hợp đồng chung <em>Tickable</em>, <em>Renderable</em>, <em>Interactable</em> và <em>SlotAccess</em> được thống nhất trước khi viết chi tiết, nhờ đó các phần ghép nối mà không phụ thuộc cài đặt cụ thể.</p>
 
 <table class="data">
-  <tr><th style="width: 4.1cm;">Thành viên</th><th>Phần việc chính</th><th class="center" style="width: 2.6cm;">Kết quả</th></tr>
+  <tr><th style="width: 4.1cm;">Thành viên</th><th>Phần việc chính</th><th class="center" style="width: 2.6cm;">Hoàn thành / Điểm</th></tr>
   <tr>
     <td><strong>Nguyễn Tử Khuyến</strong><br>202516408</td>
     <td>Thế giới, địa hình, khí hậu và khối: <em>World</em>, <em>Chunk</em>, <em>ChunkLighting</em>, <em>TerrainGenerator</em>, 5 biome, 33 loại khối, chất lỏng chảy, lá rụng, kim tự tháp sa mạc.</td>
@@ -387,7 +386,7 @@
   </tr>
   <tr>
     <td><strong>Điền Hải Đăng</strong><br>202516334</td>
-    <td>Đồ họa, giao diện, âm thanh và kiểm thử: bầu trời, mây, mưa tuyết, menu tiếng Việt, HUD, túi đồ kéo — thả, 5 bản nhạc, hơn 340 hiệu ứng, 20 bộ kiểm thử.</td>
+    <td>Đồ họa, giao diện, âm thanh và kiểm thử: bầu trời, mây, mưa tuyết, menu tiếng Việt, HUD, túi đồ kéo — thả, 5 bản nhạc, 340 hiệu ứng, 20 bộ kiểm thử.</td>
     <td class="center">100%<br>10/10</td>
   </tr>
 </table>
@@ -477,7 +476,7 @@
   <tr><td><strong>Khối, vật phẩm</strong></td><td>33 loại khối có độ cứng và hành vi riêng; cát/sỏi rơi, nước/dung nham chảy và tương tác, lá rụng; 56 vật phẩm + 32 <em>BlockItem</em>.</td></tr>
   <tr><td><strong>Sinh vật, AI</strong></td><td>23 loài (11 quái vật, 12 động vật); điều hướng tránh vực/lava; sinh sản theo biome và ánh sáng; rơi vật phẩm; thuần hóa và cưỡi; đạn bay có trọng lực.</td></tr>
   <tr><td><strong>Nhân vật</strong></td><td>Creative/Survival chuyển bằng F2; bay, chạy, bơi, lặn; 20 máu, 20 độ đói, 15 giây hơi thở; túi 36 ô và hotbar 9 ô kéo — thả; cung, giáo, đồ ném.</td></tr>
-  <tr><td><strong>Giao diện, âm thanh</strong></td><td>OpenGL 3.3, bầu trời đổi màu, mây, mặt trời, 8 pha mặt trăng, mưa/tuyết; góc nhìn 1/3; menu và HUD tiếng Việt; 5 bản nhạc, hơn 340 hiệu ứng.</td></tr>
+  <tr><td><strong>Giao diện, âm thanh</strong></td><td>OpenGL 3.3, bầu trời đổi màu, mây, mặt trời, 8 pha mặt trăng, mưa/tuyết; góc nhìn 1/3; menu và HUD tiếng Việt; 5 bản nhạc, 340 hiệu ứng.</td></tr>
 </table>
 <p class="tbl-caption">Bảng 3.1. Tóm tắt chức năng đã hoàn thiện.</p>
 
@@ -487,7 +486,7 @@
   <tr><td>Mã nguồn</td><td>185 tệp Java chính · 20 bộ kiểm thử tự động</td></tr>
   <tr><td>Nội dung</td><td>33 block · 56 item · 23 mob · 5 biome · 3 trạng thái thời tiết · 2 chế độ chơi</td></tr>
   <tr><td>Thế giới</td><td>4000 × 256 × 2048 khối · chunk 250 × 16 × 128</td></tr>
-  <tr><td>Hiệu năng, tài nguyên</td><td>60 FPS · cửa sổ 1280 × 720 · 5 bản nhạc · hơn 340 hiệu ứng</td></tr>
+  <tr><td>Hiệu năng, tài nguyên</td><td>60 FPS · cửa sổ 1280 × 720 · 5 bản nhạc · 340 hiệu ứng</td></tr>
 </table>
 <p class="tbl-caption">Bảng 3.2. Thống kê mã nguồn và tài nguyên.</p>
 
